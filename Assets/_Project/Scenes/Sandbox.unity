@@ -941,6 +941,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2320064806445027924, guid: 5b479982959a90c4c920c019f47b4147, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 4090594742847437448, guid: 5b479982959a90c4c920c019f47b4147, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -1391,7 +1395,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62bd3631db8af344fa8ad570d05a5549, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.TestTurret
-  bulletPrefab: {fileID: 0}
+  bulletPrefab: {fileID: 8578032176825912622, guid: f90ec2b4c8726b5449c512205f046c62, type: 3}
   firing: 1
   interval: 0.6
   bulletSpeed: 7
