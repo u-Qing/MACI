@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3263201664158511639
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7887153745974008086}
+  - component: {fileID: 2433453413115065305}
+  - component: {fileID: 3563746447020339986}
+  - component: {fileID: 2277888839264286277}
+  - component: {fileID: 579545860415355475}
+  - component: {fileID: 5729142961051473920}
+  - component: {fileID: 7718420521611162048}
+  - component: {fileID: 6260885860976691008}
+  - component: {fileID: 6620418230767824896}
+  m_Layer: 0
+  m_Name: _Systems
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7887153745974008086
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2433453413115065305
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 042fa1ab2d4118a46ac394bec1a6a24f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.InputHandler
+  dodgeKey: 32
+  skillQKey: 113
+  skillEKey: 101
+  skillRKey: 114
+  pauseKey: 27
+--- !u!114 &3563746447020339986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02367f7f5e1ed9448499efd876bdffe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.GameStateManager
+  pauseOnFocusLost: 1
+--- !u!114 &2277888839264286277
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09bf93cff416e7845afeaaf495a7015f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.DebugTools
+  showOverlay: 1
+--- !u!114 &579545860415355475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 730c38b598a404842b17c9d11592cc68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SaveSystem
+--- !u!114 &5729142961051473920
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdfd8fae7bcc6ef4c8b4341e32237afc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.ResourceSystem
+--- !u!114 &7718420521611162048
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb8648fdd6cc7f04e92646af092ccbf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SkillSystem
+--- !u!114 &6260885860976691008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79ad4bf26338f424cbf7af42acdccbfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.RankSystem
+--- !u!114 &6620418230767824896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc2c2fd9f8ee7f14fa0e3de11200145c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SceneLoader
+  minimumShowTime: 0.5

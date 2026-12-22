@@ -1,0 +1,221 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CyberInvasion
+{
+    /// <summary>
+    /// 追擊（特洛伊木馬、殭屍行程）：靠接觸傷害（Hitbox）攻擊。
+    /// 直線被場景擋住時以格子 A* 繞路；距離夠近時停頓蓄力，再朝鎖定方向撲擊（可側移或閃避躲開）。
+    /// </summary>
+    public class ChaseBehaviour : EnemyBehaviour
+    {
+        [Tooltip("距離玩家小於這個值就停下（貼身時不再推擠）。")]
+        [SerializeField, Min(0f)] private float stopDistance = 0.2f;
+
+        [Header("撲擊")]
+        [SerializeField, Min(0f)] private float lungeRange = 4f;
+        [SerializeField, Min(0f)] private float lungeWindup = 0.4f;
+        [SerializeField, Min(0f)] private float lungeDuration = 0.3f;
+        [SerializeField, Min(1f)] private float lungeSpeedMultiplier = 3.5f;
+        [SerializeField, Min(0f)] private float lungeCooldown = 2.5f;
+
+        private const float CastRadius = 0.46f;
+        private const float CellSize = 0.75f;
+        private const int MaxExpanded = 700;
+        private const float RepathInterval = 0.3f;
+
+        private Transform _visual;
+        private Vector3 _visualScale;
+        private Vector2 _lungeDirection;
+        private float _windupLeft;
+        private float _dashLeft;
+        private float _cooldownLeft;
+        private float _repathLeft;
+        private Vector2 _waypoint;
+
+        protected override void OnBind()
+        {
+            _visual = transform.Find("Body");
+            if (_visual != null)
+            {
+                _visualScale = _visual.localScale;
+            }
+
+            _cooldownLeft = Random.Range(0.5f, lungeCooldown);
+        }
+
+        public override void TickBehaviour(float deltaTime)
+        {
+            _cooldownLeft -= deltaTime;
+            _repathLeft -= deltaTime;
+
+            if (_windupLeft > 0f)
+            {
+                _windupLeft -= deltaTime;
+                Owner.SetDesiredVelocity(Vector2.zero);
+                if (_windupLeft <= 0f)
+                {
+                    SetSwell(1f);
+                    _dashLeft = lungeDuration;
+                }
+
+                return;
+            }
+
+            if (_dashLeft > 0f)
+            {
+                _dashLeft -= deltaTime;
+                Owner.SetDesiredVelocity(_lungeDirection * Data.moveSpeed * lungeSpeedMultiplier);
+                return;
+            }
+
+            Vector2 toTarget;
+            if (!TryGetToTarget(out toTarget) || toTarget.magnitude <= stopDistance)
+            {
+                Owner.SetDesiredVelocity(Vector2.zero);
+                return;
+            }
+
+            Vector2 from = Owner.Position;
+            bool clear = IsClear(from, from + toTarget);
+            if (clear && _cooldownLeft <= 0f && toTarget.magnitude <= lungeRange)
+            {
+                _lungeDirection = toTarget.normalized;
+                _windupLeft = lungeWindup;
+                _cooldownLeft = lungeCooldown + lungeWindup + lungeDuration;
+                SetSwell(1.35f);
+                Owner.SetDesiredVelocity(Vector2.zero);
+                return;
+            }
+
+            Vector2 direction = toTarget;
+            if (!clear)
+            {
+                if (_repathLeft <= 0f || (_waypoint - from).sqrMagnitude < 0.04f)
+                {
+                    _waypoint = FindWaypoint(from, from + toTarget);
+                    _repathLeft = RepathInterval + Random.Range(0f, 0.1f);
+                }
+
+                direction = _waypoint - from;
+            }
+
+            Owner.SetDesiredVelocity(direction.normalized * Data.moveSpeed);
+        }
+
+        private void SetSwell(float factor)
+        {
+            if (_visual != null)
+            {
+                _visual.localScale = _visualScale * factor;
+            }
+        }
+
+        private static int Blocking
+        {
+            get { return 1 << GameLayers.Environment; }
+        }
+
+        private static bool IsClear(Vector2 from, Vector2 to)
+        {
+            Vector2 delta = to - from;
+            return Physics2D.CircleCast(from, CastRadius, delta.normalized, delta.magnitude, Blocking).collider == null;
+        }
+
+        /// <summary>A* 找路，回傳路徑上最遠、且能直線走到的點。找不到完整路徑時走向最接近玩家的格子。</summary>
+        internal static Vector2 FindWaypoint(Vector2 from, Vector2 to)
+        {
+            Vector2Int start = Vector2Int.RoundToInt(from / CellSize);
+            Vector2Int goal = Vector2Int.RoundToInt(to / CellSize);
+            var open = new List<Vector2Int> { start };
+            var cost = new Dictionary<Vector2Int, float> { { start, 0f } };
+            var parent = new Dictionary<Vector2Int, Vector2Int>();
+            var closed = new HashSet<Vector2Int>();
+            Vector2Int best = start;
+
+            while (open.Count > 0 && closed.Count < MaxExpanded)
+            {
+                int index = 0;
+                for (int i = 1; i < open.Count; i++)
+                {
+                    if (cost[open[i]] + Vector2Int.Distance(open[i], goal) <
+                        cost[open[index]] + Vector2Int.Distance(open[index], goal))
+                    {
+                        index = i;
+                    }
+                }
+
+                Vector2Int current = open[index];
+                open.RemoveAt(index);
+                if (!closed.Add(current))
+                {
+                    continue;
+                }
+
+                if (Vector2Int.Distance(current, goal) < Vector2Int.Distance(best, goal))
+                {
+                    best = current;
+                }
+
+                if (Vector2Int.Distance(current, goal) <= 1f)
+                {
+                    best = current;
+                    break;
+                }
+
+                for (int x = -1; x <= 1; x++)
+                {
+                    for (int y = -1; y <= 1; y++)
+                    {
+                        Vector2Int next = current + new Vector2Int(x, y);
+                        if ((x == 0 && y == 0) || closed.Contains(next) || !IsWalkable(next))
+                        {
+                            continue;
+                        }
+
+                        // 斜走時兩側都要能走，避免卡在牆角
+                        if (x != 0 && y != 0 &&
+                            (!IsWalkable(current + new Vector2Int(x, 0)) || !IsWalkable(current + new Vector2Int(0, y))))
+                        {
+                            continue;
+                        }
+
+                        float nextCost = cost[current] + (x != 0 && y != 0 ? 1.414f : 1f);
+                        float known;
+                        if (!cost.TryGetValue(next, out known) || nextCost < known)
+                        {
+                            cost[next] = nextCost;
+                            parent[next] = current;
+                            open.Add(next);
+                        }
+                    }
+                }
+            }
+
+            Vector2Int node = best;
+            while (node != start)
+            {
+                Vector2 point = (Vector2)node * CellSize;
+                if (IsClear(from, point))
+                {
+                    return point;
+                }
+
+                Vector2Int previous = parent[node];
+                if (previous == start)
+                {
+                    return point;
+                }
+
+                node = previous;
+            }
+
+            return to;
+        }
+
+        private static bool IsWalkable(Vector2Int cell)
+        {
+            return Physics2D.OverlapCircle((Vector2)cell * CellSize, CastRadius, Blocking) == null;
+        }
+    }
+}

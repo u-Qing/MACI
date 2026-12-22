@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5e11ddad5bc5f942876d8e710c820e6, type: 3}
+  m_Name: PlayerStats
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.PlayerStats
+  maxHp: 100
+  moveSpeed: 5
+  bulletDamage: 10
+  fireRate: 4
+  bulletSpeed: 18
+  bulletLifetime: 0.7
+  dodgeDuration: 0.3
+  dodgeSpeed: 12
+  dodgeCooldown: 1
+  hurtDuration: 0.2
+  hitInvincibleTime: 0.5

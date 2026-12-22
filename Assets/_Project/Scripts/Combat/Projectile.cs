@@ -1,0 +1,151 @@
+using System;
+using UnityEngine;
+
+namespace CyberInvasion
+{
+    /// <summary>
+    /// 子彈（玩家光束、怪物彈幕共用）。每幀用 CircleCast 掃過這一幀的移動路徑，高速也不會穿牆。
+    /// 能打到哪些圖層由 Layer Collision Matrix 決定：PlayerBullet 打 Enemy、Environment；
+    /// EnemyBullet 打 Player、Environment。子彈本身沒有碰撞體，所以彈幕互相穿透。
+    /// 由 ObjectPool 管理：命中或時間到就呼叫 release 收回。
+    /// </summary>
+    public class Projectile : MonoBehaviour
+    {
+        private static readonly RaycastHit2D[] Hits = new RaycastHit2D[8];
+
+        [SerializeField, Min(0.01f)] private float radius = 0.12f;
+
+        private Vector2 _direction = Vector2.right;
+        private float _speed;
+        private int _damage;
+        private float _lifeLeft;
+        private Transform _owner;
+        private Action<Projectile> _release;
+        private ContactFilter2D _filter;
+        private bool _flying;
+
+        public int Damage
+        {
+            get { return _damage; }
+        }
+
+        public Vector2 Direction
+        {
+            get { return _direction; }
+        }
+
+        public bool IsFlying
+        {
+            get { return _flying; }
+        }
+
+        /// <param name="owner">發射者，路徑上碰到自己的碰撞體會略過。</param>
+        /// <param name="release">收回方法（通常是 pool.Release）；null 時直接停用。</param>
+        public void Launch(Vector2 position, Vector2 direction, float speed, int damage, float lifetime,
+            Transform owner, Action<Projectile> release)
+        {
+            _direction = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector2.right;
+            _speed = Mathf.Max(0f, speed);
+            _damage = damage;
+            _lifeLeft = lifetime;
+            _owner = owner;
+            _release = release;
+
+            transform.position = new Vector3(position.x, position.y, 0f);
+            transform.rotation = Quaternion.Euler(0f, 0f, VectorUtil.Angle(_direction));
+
+            _filter = new ContactFilter2D();
+            _filter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
+            _filter.useTriggers = true;
+            _flying = true;
+        }
+
+        private void Update()
+        {
+            if (!_flying)
+            {
+                return;
+            }
+
+            float dt = Time.deltaTime;
+            if (dt <= 0f)
+            {
+                return;
+            }
+
+            Vector2 origin = transform.position;
+            float distance = _speed * dt;
+            int count = Physics2D.CircleCast(origin, radius, _direction, _filter, Hits, distance);
+
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                Collider2D other = Hits[i].collider;
+                if (other == null || IsOwner(other))
+                {
+                    continue;
+                }
+
+                if (Hits[i].distance < bestDistance)
+                {
+                    bestDistance = Hits[i].distance;
+                    best = i;
+                }
+            }
+
+            if (best >= 0)
+            {
+                Hit(Hits[best].collider, origin + _direction * Hits[best].distance);
+                return;
+            }
+
+            transform.position = origin + _direction * distance;
+            _lifeLeft -= dt;
+            if (_lifeLeft <= 0f)
+            {
+                Despawn();
+            }
+        }
+
+        private bool IsOwner(Collider2D other)
+        {
+            return _owner != null && other.transform.IsChildOf(_owner);
+        }
+
+        private void Hit(Collider2D other, Vector2 point)
+        {
+            transform.position = new Vector3(point.x, point.y, 0f);
+            IDamageable target = other.GetComponentInParent<IDamageable>();
+            if (target != null)
+            {
+                CombatSystem.ApplyDamage(target, _damage);
+            }
+
+            Despawn();
+        }
+
+        public void Despawn()
+        {
+            if (!_flying)
+            {
+                return;
+            }
+
+            _flying = false;
+            if (_release != null)
+            {
+                _release(this);
+            }
+            else
+            {
+                gameObject.SetActive(false);
+            }
+        }
+
+        private void OnDisable()
+        {
+            _flying = false;
+        }
+    }
+}

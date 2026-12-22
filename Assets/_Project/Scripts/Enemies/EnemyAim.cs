@@ -1,0 +1,55 @@
+using UnityEngine;
+
+namespace CyberInvasion
+{
+    /// <summary>怪物與 Boss 共用的瞄準輔助：視線判斷、預判射擊。</summary>
+    public static class EnemyAim
+    {
+        private static int _frame = -1;
+        private static Vector2 _lastPosition;
+        private static float _lastTime;
+        private static Vector2 _velocity;
+        private static PlayerController _tracked;
+
+        /// <summary>兩點之間沒有牆、掩體或閘門。</summary>
+        public static bool HasLineOfSight(Vector2 from, Vector2 to)
+        {
+            Vector2 delta = to - from;
+            return Physics2D.CircleCast(from, 0.15f, delta.normalized, delta.magnitude,
+                1 << GameLayers.Environment).collider == null;
+        }
+
+        /// <summary>依玩家位置變化估計速度；需要瞄準的物件每幀呼叫。</summary>
+        public static void Track(PlayerController player)
+        {
+            if (player == null || _frame == Time.frameCount)
+            {
+                return;
+            }
+
+            Vector2 position = player.transform.position;
+            float elapsed = Time.time - _lastTime;
+            if (_tracked == player && elapsed > 0f && elapsed < 0.2f)
+            {
+                _velocity = Vector2.Lerp(_velocity, (position - _lastPosition) / elapsed, 0.25f);
+            }
+            else
+            {
+                _velocity = Vector2.zero;
+            }
+
+            _tracked = player;
+            _frame = Time.frameCount;
+            _lastPosition = position;
+            _lastTime = Time.time;
+        }
+
+        /// <summary>朝玩家預計到達的位置瞄準；strength 0 = 直接瞄準，1 = 完全預判。</summary>
+        public static Vector2 Lead(Vector2 origin, PlayerController player, float bulletSpeed, float strength)
+        {
+            Vector2 position = player.transform.position;
+            float flight = Mathf.Min(1f, (position - origin).magnitude / Mathf.Max(0.1f, bulletSpeed));
+            return position + _velocity * (flight * strength) - origin;
+        }
+    }
+}

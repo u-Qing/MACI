@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df474562f11ee06428cb1c8947d81c11, type: 3}
+  m_Name: Credits
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.CreditsData
+  title: "\u602A\u7269\u8A0E\u4F10\uFF1A\u8CFD\u535A\u5165\u4FB5"
+  subtitle: "\u8F14\u4EC1\u5927\u5B78 \u8EDF\u9AD4\u5DE5\u7A0B\u6982\u8AD6 \u7B2C 14 \u7D44"
+  sections:
+  - heading: "\u4F01\u5283\u30FB\u7A0B\u5F0F\u30FB\u7F8E\u8853\u30FB\u6E2C\u8A66"
+    lines:
+    - "\u7F85\u96E8\u6DB5"
+  - heading: "\u7D20\u6750\uFF08\u540D\u7A31\uFF5C\u4F5C\u8005\uFF5C\u4F86\u6E90\uFF5C\u6388\u6B0A\uFF09"
+    lines:
+    - "Noto Sans TC\uFF08\u4E2D\u6587\u5B57\u578B\uFF09\uFF5CGoogle\u3001Adobe\uFF5Cfonts.google.com/noto/specimen/Noto+Sans+TC\uFF5CSIL Open Font License 1.1"
+    - "Liberation Sans\uFF08TMP \u9810\u8A2D\u82F1\u6578\u5B57\u578B\uFF09\uFF5CRed Hat\uFF5CUnity TextMeshPro \u5957\u4EF6\uFF5CSIL Open Font License 1.1"
+    - "\u5E7E\u4F55\u4F54\u4F4D\u5716\u5F62\uFF08\u65B9\u584A\u3001\u5713\u3001\u5713\u74B0\uFF09\uFF5C\u7B2C 14 \u7D44\uFF5C\u7A0B\u5F0F\u7522\u751F\uFF08EditorKit.cs\uFF09\uFF5C\u81EA\u88FD"
+    - "\u885D\u64CA\u6CE2\u8207\u8B77\u76FE\u5149\u5708\uFF5C\u7B2C 14 \u7D44\uFF5C\u7A0B\u5F0F\u7522\u751F\uFF08RingEffect.cs\uFF09\uFF5C\u81EA\u88FD"
+  - heading: "\u4F7F\u7528\u5DE5\u5177"
+    lines:
+    - "Unity 6 LTS\uFF08Universal Render Pipeline 2D\uFF09"
+    - TextMeshPro
+    - "Git\uFF0FGitHub"
+  - heading: 
+    lines:
+    - "\u5B8C\u6574\u7D20\u6750\u6E05\u55AE\u898B docs/ASSETS.md\u3000\u611F\u8B1D\u904A\u73A9\uFF01"
