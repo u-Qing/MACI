@@ -12,7 +12,7 @@ namespace CyberInvasion
         [SerializeField, Min(0f)] private float muzzleOffset = 0.5f;
         [SerializeField, Min(0.1f)] private float bulletLifetime = 3f;
 
-        private const float Windup = 0.35f;
+        private const float Windup = 0.4f; // SDD §3.4
 
         private float _cooldown;
         private float _windupLeft;

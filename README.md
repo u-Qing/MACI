@@ -1,6 +1,6 @@
 # 怪物討伐：賽博入侵（Cyber Invasion: Monster Hunt）
 
-軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.7、SDD v2.9、STD v1.8｜期末 2026-12-31
+軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.8、SDD v2.10、STD v1.9｜期末 2026-12-31
 
 ## 目前進度
 
