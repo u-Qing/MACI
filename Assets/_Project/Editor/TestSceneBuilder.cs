@@ -54,7 +54,18 @@ namespace CyberInvasion.EditorTools
                 GameObject playerPrefab = EnsurePlayerPrefab(stats, playerBullet, sprites, report);
                 GameObject uiPrefab = EnsureUIPrefab(sprites, font, report);
 
+                AssetDatabase.SaveAssets(); // 開場景前先寫入磁碟
                 Scene scene = ProjectSetup.OpenOrCreateScene(Paths.SandboxScene, report);
+
+                // 開場景後舊的參照可能已被卸載，重新讀取（Ensure* 對已存在的資產只做載入）
+                sprites = EditorKit.PlaceholderSprites();
+                font = EditorKit.FindChineseFont();
+                stats = EditorKit.LoadOrCreate<PlayerStats>(PlayerStatsPath);
+                playerBullet = EnsureBulletPrefab("PlayerBullet", GameLayers.PlayerBullet, Cyan, sprites.Circle, report);
+                enemyBullet = EnsureBulletPrefab("EnemyBullet_Test", GameLayers.EnemyBullet,
+                    new Color(1f, 0.3f, 0.75f, 1f), sprites.Circle, report);
+                playerPrefab = EnsurePlayerPrefab(stats, playerBullet, sprites, report);
+                uiPrefab = EnsureUIPrefab(sprites, font, report);
 
                 GameObject player = FindRoot(scene, "Player");
                 if (player == null)
