@@ -27,10 +27,10 @@ namespace CyberInvasion
             get { return CoresFromRun + FirstClearBonus; }
         }
 
-        /// <summary>秒數轉成 m:ss。</summary>
+        /// <summary>秒數轉成 m:ss，不足 1 秒進位（與存檔的 bestTimeSec 一致；180.3 秒已超過 3:00，顯示 3:01）。</summary>
         public static string FormatTime(float seconds)
         {
-            int total = UnityEngine.Mathf.Max(0, UnityEngine.Mathf.FloorToInt(seconds));
+            int total = UnityEngine.Mathf.Max(0, UnityEngine.Mathf.CeilToInt(seconds));
             return (total / 60) + ":" + (total % 60).ToString("00");
         }
     }

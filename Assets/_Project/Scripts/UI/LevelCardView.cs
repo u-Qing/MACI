@@ -85,17 +85,7 @@ namespace CyberInvasion
                 return new Color(0.7f, 0.72f, 0.8f);
             }
 
-            switch (rank)
-            {
-                case Rank.S:
-                    return new Color(1f, 0.85f, 0.2f);
-                case Rank.A:
-                    return new Color(0.2f, 0.95f, 1f);
-                case Rank.B:
-                    return new Color(0.55f, 1f, 0.55f);
-                default:
-                    return Color.white;
-            }
+            return ResultUI.RankColor(rank);
         }
     }
 }

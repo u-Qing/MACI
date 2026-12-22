@@ -120,7 +120,8 @@ namespace CyberInvasion
             }
         }
 
-        private static Color RankColor(Rank rank)
+        /// <summary>評級顏色，關卡選擇也使用同一組。</summary>
+        internal static Color RankColor(Rank rank)
         {
             switch (rank)
             {
