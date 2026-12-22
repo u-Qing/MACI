@@ -1,6 +1,6 @@
 # M2 驗收（T10–T15）
 
-對應 STD v1.2。先執行選單 **CyberInvasion/3 建立關卡 1**，開啟 Level1 按 Play。
+對應 STD v1.8。先執行選單 **CyberInvasion/3 建立關卡 1**，開啟 Level1 按 Play。
 左下除錯列第二行會顯示：計時、累積受傷、破壞部位、核心（持有 +本次）、目前 Sector 與波次、Boss 狀態與各部位 HP、Boss 目前招式。
 想直接測 Boss：選 Hierarchy 的 LevelManager，把 **Debug Start Sector** 改成 3（前面的區域視為已清除，閘門打開），測完改回 0。
 

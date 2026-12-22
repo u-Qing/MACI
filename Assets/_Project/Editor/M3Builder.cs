@@ -32,7 +32,8 @@ namespace CyberInvasion.EditorTools
         private static readonly Color L2Floor = new Color(0.03f, 0.08f, 0.09f, 1f);
         private static readonly Color L2Wall = new Color(0.1f, 0.85f, 0.65f, 1f);
         private static readonly Color L2Pillar = new Color(0.15f, 0.45f, 0.95f, 1f);
-        private static readonly Color PanelColor = new Color(0.02f, 0.03f, 0.08f, 0.96f);
+        // 必須完全不透明：Linear 色彩空間下 0.96 仍會透出後面的亮色文字
+        private static readonly Color PanelColor = new Color(0.02f, 0.03f, 0.08f, 1f);
 
         private static readonly Level1Builder.RoomSpec[] L2Rooms =
         {
@@ -133,7 +134,7 @@ namespace CyberInvasion.EditorTools
                 s.type = SkillType.Active;
                 s.effect = SkillEffect.Shockwave;
                 s.slot = 0;
-                s.cost = 10;
+                s.cost = 20;
                 s.cooldown = 5f;
                 s.value = 30f;
                 s.radius = 3f;
@@ -146,7 +147,7 @@ namespace CyberInvasion.EditorTools
                 s.type = SkillType.Active;
                 s.effect = SkillEffect.Shield;
                 s.slot = 1;
-                s.cost = 15;
+                s.cost = 30;
                 s.cooldown = 8f;
                 s.value = 30f;
                 s.duration = 3f;
@@ -160,7 +161,7 @@ namespace CyberInvasion.EditorTools
                 s.type = SkillType.Active;
                 s.effect = SkillEffect.Overload;
                 s.slot = 2;
-                s.cost = 20;
+                s.cost = 40;
                 s.cooldown = 15f;
                 s.value = 1.5f;
                 s.duration = 5f;
@@ -173,7 +174,7 @@ namespace CyberInvasion.EditorTools
                 s.description = "最大 HP +20";
                 s.type = SkillType.Passive;
                 s.effect = SkillEffect.MaxHp;
-                s.cost = 10;
+                s.cost = 20;
                 s.cooldown = 0f;
                 s.value = 20f;
                 s.radius = 0f;
@@ -185,7 +186,7 @@ namespace CyberInvasion.EditorTools
                 s.description = "攻擊力 +20%（子彈與衝擊波）";
                 s.type = SkillType.Passive;
                 s.effect = SkillEffect.Damage;
-                s.cost = 15;
+                s.cost = 30;
                 s.cooldown = 0f;
                 s.value = 0.2f;
                 s.radius = 0f;
@@ -197,7 +198,7 @@ namespace CyberInvasion.EditorTools
                 s.description = "高能核心的吸附範圍 ×2";
                 s.type = SkillType.Passive;
                 s.effect = SkillEffect.PickupRange;
-                s.cost = 10;
+                s.cost = 20;
                 s.cooldown = 0f;
                 s.value = 2f;
                 s.radius = 0f;

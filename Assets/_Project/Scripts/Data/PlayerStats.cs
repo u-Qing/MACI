@@ -19,7 +19,7 @@ namespace CyberInvasion
         [Min(0)] public int bulletDamage = 10;
         [Min(0.1f)] public float fireRate = 4f;
         [Min(0.1f)] public float bulletSpeed = 18f;
-        [Min(0.1f)] public float bulletLifetime = 1.2f;
+        [Min(0.1f)] public float bulletLifetime = 0.7f;
 
         [Header("閃避：無敵 0.3 秒、冷卻 1.0 秒")]
         [Min(0.05f)] public float dodgeDuration = 0.3f;
