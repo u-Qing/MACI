@@ -414,7 +414,7 @@ namespace CyberInvasion
                 bodyRenderer.color = new Color(0.35f, 0.35f, 0.4f, 1f);
             }
 
-            Debug.Log("[Player] Die（GameOver 與重試流程於 T14 加入）");
+            Debug.Log("[Player] Die");
             if (OnDied != null)
             {
                 OnDied();

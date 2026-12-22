@@ -113,7 +113,8 @@ namespace CyberInvasion
                 Break();
             }
 
-            return _boss.ApplyTotalDamage(amount);
+            // 總 HP 扣的量和部位相同，最後一發超出部位 HP 的部分不算（FR-4.8、TC-BRK-01）
+            return _boss.ApplyTotalDamage(partDealt);
         }
 
         private void Break()

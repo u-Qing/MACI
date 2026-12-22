@@ -161,7 +161,7 @@ namespace CyberInvasion
             scaler.matchWidthOrHeight = 1f; // 以高度為準（TC-UI-01：16:9、21:9）
             _overlay.AddComponent<GraphicRaycaster>();
 
-            RectTransform background = CreateImage(_overlay.transform, "Background", new Color(0.02f, 0.02f, 0.06f, 0.96f));
+            RectTransform background = CreateImage(_overlay.transform, "Background", new Color(0.02f, 0.02f, 0.06f, 1f));
             Stretch(background);
 
             RectTransform barBack = CreateImage(_overlay.transform, "Bar", new Color(1f, 1f, 1f, 0.12f));
