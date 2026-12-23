@@ -24,7 +24,7 @@ namespace CyberInvasion.EditorTools
         public const string SandboxScene = "Sandbox";
 
         /// <summary>Build Settings 的順序；Sandbox 是 M1 測試場景，放最後。</summary>
-        public static readonly string[] SceneNames = { "MainMenu", "LevelSelect", "Level1", "Level2", SandboxScene };
+        public static readonly string[] SceneNames = { "MainMenu", "LevelSelect", "Level1", "Level2", "Level3", "Level4", "Level5", SandboxScene };
 
         public static bool IsGameplayScene(string name)
         {
@@ -45,6 +45,27 @@ namespace CyberInvasion.EditorTools
             public Sprite Square;
             public Sprite Circle;
             public Sprite Ring;
+        }
+
+        /// <summary>背景執行（自動測試）時設為 true：對話框改寫到 Console，兩個按鈕的詢問一律選「取消」。</summary>
+        public const string QuietKey = "CyberInvasion.Quiet";
+
+        public static bool Quiet
+        {
+            get { return SessionState.GetBool(QuietKey, false); }
+        }
+
+        public static bool Dialog(string title, string message, string ok, string cancel = null)
+        {
+            if (Quiet)
+            {
+                Debug.Log("[Dialog] " + title + "\n" + message);
+                return cancel == null;
+            }
+
+            return cancel == null
+                ? EditorUtility.DisplayDialog(title, message, ok)
+                : EditorUtility.DisplayDialog(title, message, ok, cancel);
         }
 
         public static void EnsureFolder(string path)

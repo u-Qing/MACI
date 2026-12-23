@@ -1,0 +1,9 @@
+{
+  "saveVersion": "0.9.0",
+  "energyCores": 35,
+  "cyberChips": 2,
+  "unlockedSkills": ["skill_shockwave", "skill_armor"],
+  "bestRank": { "level1": "B" },
+  "bestTimeSec": { "level1": 310 },
+  "progress": { "levelsCleared": 1 }
+}

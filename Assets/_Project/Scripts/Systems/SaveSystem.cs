@@ -73,6 +73,10 @@ namespace CyberInvasion
                 case SaveReadResult.Loaded:
                     Debug.Log("[Save] " + message + "：" + SavePath);
                     break;
+                case SaveReadResult.RecoveredFromBackup:
+                case SaveReadResult.ResetByVersion:
+                    Debug.LogWarning("[Save] " + message);
+                    break;
                 case SaveReadResult.Missing:
                     Debug.Log("[Save] " + message);
                     break;
@@ -131,6 +135,15 @@ namespace CyberInvasion
 
             Data = SaveData.CreateDefault();
             LastReadResult = SaveReadResult.Missing;
+        }
+
+        /// <summary>玩家在設定畫面清除進度（FR-9.14）：關卡、資源、技能、圖鑑、成就與劇情全部重來，設定保留。</summary>
+        public void ClearProgress()
+        {
+            SaveData previous = Data;
+            ResetSave(); // 連同備份一起刪除，之後不會又從備份復原
+            Data = SaveData.CreateKeepingSettings(previous);
+            Save();
         }
     }
 }

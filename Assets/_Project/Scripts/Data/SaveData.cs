@@ -22,6 +22,18 @@ namespace CyberInvasion
             return new SaveData();
         }
 
+        /// <summary>全新的進度，但沿用原本的設定（音量、泛光、震動）。</summary>
+        public static SaveData CreateKeepingSettings(SaveData previous)
+        {
+            SaveData fresh = CreateDefault();
+            if (previous != null && previous.settings != null)
+            {
+                fresh.settings = previous.settings;
+            }
+
+            return fresh;
+        }
+
         /// <summary>是否通關過這一關（有最佳評級紀錄就算）。用來判斷首次通關。</summary>
         public bool HasCleared(string levelId)
         {
@@ -38,6 +50,21 @@ namespace CyberInvasion
             }
 
             return Enum.TryParse(text, out rank);
+        }
+
+        public bool HasSeen(string key)
+        {
+            return playerData.seen != null && playerData.seen.ContainsKey(key);
+        }
+
+        public void MarkSeen(string key)
+        {
+            if (playerData.seen == null)
+            {
+                playerData.seen = new Dictionary<string, int>();
+            }
+
+            playerData.seen[key] = 1;
         }
 
         /// <summary>
@@ -95,6 +122,15 @@ namespace CyberInvasion
         public Dictionary<string, int> unlockedSkills = new Dictionary<string, int>();
         public Dictionary<string, string> bestRank = new Dictionary<string, string>();
         public Dictionary<string, int> bestTimeSec = new Dictionary<string, int>();
+
+        /// <summary>各怪物累計擊敗數，鍵為怪物 id（怪物圖鑑，FR-9.7）。</summary>
+        public Dictionary<string, int> kills = new Dictionary<string, int>();
+
+        /// <summary>已解鎖的成就，值固定為 1（FR-9.8）。</summary>
+        public Dictionary<string, int> achievements = new Dictionary<string, int>();
+
+        /// <summary>看過的劇情與教學，值固定為 1，看過就不再自動播放（FR-9.5、9.6）。</summary>
+        public Dictionary<string, int> seen = new Dictionary<string, int>();
     }
 
     [Serializable]
@@ -102,5 +138,12 @@ namespace CyberInvasion
     {
         public float masterVolume = 0.8f;
         public bool bloomEnabled = true;
+
+        /// <summary>音樂與音效的音量，各自再乘上主音量（FR-7.4）。</summary>
+        public float musicVolume = 1f;
+        public float sfxVolume = 1f;
+
+        /// <summary>受擊、部位破壞、擊敗 Boss 時的畫面震動與短暫停頓（FR-9.2）。</summary>
+        public bool screenShake = true;
     }
 }

@@ -6,8 +6,9 @@ namespace CyberInvasion
     /// <summary>
     /// 追擊（特洛伊木馬、殭屍行程）：靠接觸傷害（Hitbox）攻擊。
     /// 直線被場景擋住時以格子 A* 繞路；距離夠近時停頓蓄力，再朝鎖定方向撲擊（可側移或閃避躲開）。
+    /// 已有自己的衝刺或自爆能力的怪物（過擬合幻影、零日突擊兵、野蠻指標錯誤）只追擊、不撲擊。
     /// </summary>
-    public class ChaseBehaviour : EnemyBehaviour
+    public class ChaseBehaviour : EnemyBehaviour, IChargeCue
     {
         [Tooltip("距離玩家小於這個值就停下（貼身時不再推擠）。")]
         [SerializeField, Min(0f)] private float stopDistance = 0.2f;
@@ -32,9 +33,17 @@ namespace CyberInvasion
         private float _cooldownLeft;
         private float _repathLeft;
         private Vector2 _waypoint;
+        private bool _canLunge;
+
+        /// <summary>撲擊前的蓄力，外觀換成蓄力臉。</summary>
+        public bool IsCharging
+        {
+            get { return _windupLeft > 0f; }
+        }
 
         protected override void OnBind()
         {
+            _canLunge = GetComponent<DashBehaviour>() == null && GetComponent<ExplodeBehaviour>() == null;
             _visual = transform.Find("Body");
             if (_visual != null)
             {
@@ -78,7 +87,7 @@ namespace CyberInvasion
 
             Vector2 from = Owner.Position;
             bool clear = IsClear(from, from + toTarget);
-            if (clear && _cooldownLeft <= 0f && toTarget.magnitude <= lungeRange)
+            if (_canLunge && clear && _cooldownLeft <= 0f && toTarget.magnitude <= lungeRange)
             {
                 _lungeDirection = toTarget.normalized;
                 _windupLeft = lungeWindup;

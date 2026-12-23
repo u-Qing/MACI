@@ -26,7 +26,27 @@ namespace CyberInvasion
         Damage,
 
         /// <summary>磁吸模組（value = 拾取範圍倍率）。</summary>
-        PickupRange
+        PickupRange,
+
+        // ---- 進階節點（P2，FR-3.3）----
+
+        /// <summary>餘震（value = 衝擊波半徑加成）。</summary>
+        ShockwaveRadius,
+
+        /// <summary>強化護盾（value = 護盾吸收加成）。</summary>
+        ShieldAmount,
+
+        /// <summary>超頻核心（value = 過載秒數加成）。</summary>
+        OverloadDuration,
+
+        /// <summary>奈米修復（value = 每擊敗一隻怪物回復的 HP）。</summary>
+        KillHeal,
+
+        /// <summary>高速彈匣（value = 射速加成比例，0.15 = +15%）。</summary>
+        FireRate,
+
+        /// <summary>輕量化（value = 移動速度加成比例）。</summary>
+        MoveSpeed
     }
 
     /// <summary>

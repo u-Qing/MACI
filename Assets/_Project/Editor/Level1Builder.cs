@@ -83,7 +83,7 @@ namespace CyberInvasion.EditorTools
 
             if (!File.Exists(Paths.Scene("Level1")))
             {
-                EditorUtility.DisplayDialog("請先做專案設定", "找不到 Level1 場景。請先執行選單 CyberInvasion/1 專案設定。", "確定");
+                EditorKit.Dialog("請先做專案設定", "找不到 Level1 場景。請先執行選單 CyberInvasion/1 專案設定。", "確定");
                 return;
             }
 
@@ -112,13 +112,13 @@ namespace CyberInvasion.EditorTools
 
                 AssetDatabase.SaveAssets();
                 Debug.Log("[CyberInvasion] 關卡 1\n" + report);
-                EditorUtility.DisplayDialog("關卡 1", report +
+                EditorKit.Dialog("關卡 1", report +
                     "\n按 Play 開始。LevelManager 的 Debug Start Sector 填 3 可以直接從 Boss 區開始。", "確定");
             }
             catch (System.Exception exception)
             {
                 Debug.LogException(exception);
-                EditorUtility.DisplayDialog("建立關卡 1 失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
+                EditorKit.Dialog("建立關卡 1 失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
             }
         }
 
@@ -664,7 +664,7 @@ namespace CyberInvasion.EditorTools
 
             if (leftovers.Count > 0)
             {
-                bool remove = EditorUtility.DisplayDialog("移除 M1 測試物件",
+                bool remove = EditorKit.Dialog("移除 M1 測試物件",
                     "Level1 裡有 M1 的測試物件（場地、測試靶、假人、砲台）。要移除並改建正式關卡嗎？\nM1 測試請改用選單 2 建立的 Sandbox 場景。",
                     "移除並繼續", "取消");
                 if (!remove)

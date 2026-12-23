@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System.Collections;
-using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,13 +7,11 @@ namespace CyberInvasion
 {
     /// <summary>
     /// TC-SKL-USE、TC-HIT-03、TC-RNK-07 量測工具（只在編輯器有作用，不會進建置版）。
-    /// 先在技能樹解鎖 Q、E、R，進入關卡後執行選單 CyberInvasion/工具/技能量測。
+    /// 進入關卡後執行選單 CyberInvasion/工具/技能量測；使用全新的測試存檔，並暫時開啟所有主動技能（和按 F4 相同）。
     /// 技能由 PlayerSkillController.TryCast 施放（和按 Q、E、R 同一段程式），數值取自遊戲的實際狀態。
     /// </summary>
     public class SkillProbe : MonoBehaviour
     {
-        private const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
-
         private PlayerController _player;
         private PlayerSkillController _skills;
         private ShieldAbsorber _shield;
@@ -39,6 +36,9 @@ namespace CyberInvasion
             _skills = _player.GetComponent<PlayerSkillController>();
             _shield = _player.GetComponent<ShieldAbsorber>();
             _trojan = FindMelee();
+            TestSave.Use(true);
+            _skills.DebugUnlockAll = true;
+            yield return null;
             Debug.Log(string.Format("[SkillProbe] 開始：HP 上限 {0}，傷害 ×{1}，拾取範圍 ×{2}",
                 _player.MaxHp, _player.DamageMultiplier, _player.PickupRangeMultiplier));
 
@@ -48,6 +48,7 @@ namespace CyberInvasion
             yield return Overload();
             ShockwaveOnBoss();
             Debug.Log("[SkillProbe] 結束");
+            TestSave.Restore();
             Destroy(gameObject);
         }
 
@@ -137,46 +138,26 @@ namespace CyberInvasion
             yield return new WaitForSeconds(1f);
         }
 
+        /// <summary>只量持續時間與冷卻；射速（平時 4、過載 6 發／秒）由「P1 回歸量測」按住射擊鍵量測。</summary>
         private IEnumerator Overload()
         {
-            MethodInfo fire = typeof(PlayerController).GetMethod("FireTick", Private);
-            FieldInfo cooldown = typeof(PlayerController).GetField("_fireCooldown", Private);
-            int normal = 0;
-            float time = 0f;
-            while (time < 3f)
-            {
-                normal += Fire(fire, cooldown);
-                yield return null;
-                time += Time.deltaTime;
-            }
-
-            float normalRate = normal / time;
             bool cast = _skills.TryCast(2);
             StartCoroutine(MeasureCooldown(2, "R", 15f));
-            int boosted = 0;
-            time = 0f;
+            float rate = _player.FireRateMultiplier;
+            float time = 0f;
             while (_skills.OverloadActive)
             {
-                boosted += Fire(fire, cooldown);
                 yield return null;
                 time += Time.deltaTime;
             }
 
-            Debug.Log(string.Format("[SkillProbe] R 過載（施放 {0}）：平時 {1:F2} 發/秒，過載 {2:F2} 發/秒（×{3:F2}，應為 1.5），持續 {4:F2} 秒（應為 5）",
-                cast, normalRate, boosted / time, boosted / time / normalRate, time));
+            Debug.Log(string.Format("[SkillProbe] R 過載（施放 {0}）：射速倍率 ×{1}（應為 1.5），持續 {2:F2} 秒（應為 5）", cast, rate, time));
             while (_skills.CooldownRemaining(2) > 0f)
             {
                 yield return null;
             }
 
             yield return null;
-        }
-
-        private int Fire(MethodInfo fire, FieldInfo cooldown)
-        {
-            float before = (float)cooldown.GetValue(_player);
-            fire.Invoke(_player, null);
-            return (float)cooldown.GetValue(_player) > before ? 1 : 0;
         }
 
         /// <summary>Boss 身體與部位都在範圍內時只扣一次（部位與總 HP 同量）。</summary>

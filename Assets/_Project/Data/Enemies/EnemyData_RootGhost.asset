@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a10759cd4619f454e8ebb7e1ece7be6f, type: 3}
+  m_Name: EnemyData_RootGhost
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
+  id: root_ghost
+  displayName: "Root \u5E7D\u9748"
+  maxHp: 150
+  moveSpeed: 2
+  contactDamage: 10
+  bulletDamage: 10
+  bulletSpeed: 8
+  fireInterval: 1.8
+  attackRange: 10
+  keepDistanceMin: 4.5
+  keepDistanceMax: 7.5
+  abilityDamage: 12
+  abilityCooldown: 3
+  abilityWindup: 0.8
+  abilityDuration: 0
+  abilityRange: 14
+  coreDropMin: 5
+  coreDropMax: 5
+  hurtDuration: 0.2
+  hurtCooldown: 1

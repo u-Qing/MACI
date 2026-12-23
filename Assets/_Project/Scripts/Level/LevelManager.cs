@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -6,18 +8,28 @@ namespace CyberInvasion
     /// <summary>
     /// 關卡流程（SDD §3.5、§3.16）。每個關卡場景放一個。
     /// - 開始：丟棄上一次的拾取緩衝、開始計時（玩家可操作時）、預先建立彈幕與特效的物件池。
-    /// - 玩家死亡：失敗、無評級、緩衝丟棄、GameOver（FR-1.7、1.10）。
-    /// - Boss 死亡：收取場上核心 → 停止計時與評級 → 判斷首次通關 → 合併資源 → 更新最佳紀錄 → 存檔 → Victory。
+    /// - 玩家死亡：失敗、無評級、緩衝丟棄，defeatDelay 秒後 GameOver（FR-1.7、1.10）。
+    /// - Boss 死亡：清掉剩下的怪物與彈幕、玩家不再受傷 → 收取場上核心 → 停止計時與評級 → 判斷首次通關
+    ///   → 合併資源 → 更新最佳紀錄 → 存檔 → 擊敗演出 victoryDelay 秒（FR-9.4）→ Victory。
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public class LevelManager : MonoBehaviour
     {
         [SerializeField] private LevelData level;
         [SerializeField] private BossController boss;
+        [Tooltip("Boss 死亡到結算畫面之間的秒數（實際時間）。結果在演出前就已計算並存檔。")]
+        [SerializeField, Min(0f)] private float victoryDelay = 1.8f;
+        [Tooltip("玩家死亡到失敗畫面之間的秒數（實際時間），讓玩家看到自己是怎麼倒下的。")]
+        [SerializeField, Min(0f)] private float defeatDelay = 0.9f;
         [Header("除錯")]
         [Tooltip("從第幾個 Sector 開始（0 = 正常開始）。前面的 Sector 視為已清除，玩家移到該 Sector 的入口。")]
         [SerializeField, Min(0)] private int debugStartSector;
 
+        // 上一場抽到的守關者；重試與重玩都會重新載入場景，所以要用靜態欄位記住
+        private static int[] _lastGuardians;
+
+        private readonly List<BossController> _guardianPool = new List<BossController>();
+        private int[] _guardianBySector = new int[0];
         private Sector[] _sectors = new Sector[0];
         private PlayerController _player;
         private Action<Sector> _onSectorActivated;
@@ -35,6 +47,12 @@ namespace CyberInvasion
         }
 
         public Sector CurrentSector { get; private set; }
+
+        /// <summary>這一關的所有區域，依順序排列（小地圖用）。</summary>
+        public IReadOnlyList<Sector> Sectors
+        {
+            get { return _sectors; }
+        }
 
         public bool Ended { get; private set; }
 
@@ -58,6 +76,8 @@ namespace CyberInvasion
             {
                 sector.Activated += _onSectorActivated;
             }
+
+            DrawGuardians();
         }
 
         private void Start()
@@ -71,6 +91,7 @@ namespace CyberInvasion
             if (boss != null)
             {
                 boss.OnDied += HandleBossDied;
+                boss.OnPartBroken += HandlePartBroken;
             }
 
             PrewarmPools();
@@ -97,6 +118,7 @@ namespace CyberInvasion
             if (boss != null)
             {
                 boss.OnDied -= HandleBossDied;
+                boss.OnPartBroken -= HandlePartBroken;
             }
 
             foreach (Sector sector in _sectors)
@@ -113,6 +135,67 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>第五關：每次進場重新抽守關者，分配給各區（FR-1.3、TC-LVL-10）。</summary>
+        private void DrawGuardians()
+        {
+            if (level == null || level.guardianPool == null)
+            {
+                return;
+            }
+
+            foreach (BossController prefab in level.guardianPool)
+            {
+                if (prefab != null)
+                {
+                    _guardianPool.Add(prefab);
+                }
+            }
+
+            int count = GuardianRules.CountGuarded(level.sectors);
+            if (count == 0 || _guardianPool.Count == 0)
+            {
+                return;
+            }
+
+            int[] drawn = GuardianRules.Draw(_guardianPool.Count, count, _lastGuardians, max => UnityEngine.Random.Range(0, max));
+            _lastGuardians = drawn;
+            _guardianBySector = GuardianRules.Assign(level.sectors, drawn);
+
+            var names = new List<string>();
+            foreach (int index in drawn)
+            {
+                names.Add(_guardianPool[index].Data != null ? _guardianPool[index].Data.displayName : _guardianPool[index].name);
+            }
+
+            Debug.Log("[Level] 本場守關者：" + string.Join(" → ", names.ToArray()));
+        }
+
+        /// <summary>這一區的守關者 prefab；沒有時回傳 null。</summary>
+        public BossController GuardianFor(int sectorIndex)
+        {
+            if (sectorIndex < 0 || sectorIndex >= _guardianBySector.Length || _guardianBySector[sectorIndex] < 0)
+            {
+                return null;
+            }
+
+            return _guardianPool[_guardianBySector[sectorIndex]];
+        }
+
+        /// <summary>守關者登場：破壞牠的部位一樣得到晶片，但不計入評級。</summary>
+        public void RegisterGuardian(BossController guardian)
+        {
+            guardian.OnPartBroken += HandlePartBroken;
+        }
+
+        /// <summary>破壞部位：每個 1 晶片，先進本次緩衝（FR-3.5、TC-RES-05）。</summary>
+        private static void HandlePartBroken(BodyPart part)
+        {
+            if (ResourceSystem.Instance != null)
+            {
+                ResourceSystem.Instance.AddRunChips(1);
+            }
+        }
+
         private void HandlePlayerDied()
         {
             if (Ended)
@@ -121,16 +204,28 @@ namespace CyberInvasion
             }
 
             Ended = true;
+            if (ResourceSystem.Instance != null)
+            {
+                ResourceSystem.Instance.DiscardRun();
+            }
+
+            Debug.Log("[Level] 失敗：玩家 HP 歸零，無評級，本次拾取的資源不保留");
+            StartCoroutine(FinishDefeat());
+        }
+
+        /// <summary>
+        /// 下一個影格才停止計時：致命的那一擊要等 CombatSystem 通知 RankSystem 之後，才會算進傷害（TC-EXP-17）。
+        /// </summary>
+        private IEnumerator FinishDefeat()
+        {
             RankSystem rank = RankSystem.Instance;
+            yield return null;
             if (rank != null)
             {
                 rank.StopTimer();
             }
 
-            if (ResourceSystem.Instance != null)
-            {
-                ResourceSystem.Instance.DiscardRun();
-            }
+            yield return WaitInGameplay(defeatDelay);
 
             LastResult = new LevelResult
             {
@@ -144,7 +239,6 @@ namespace CyberInvasion
                 TotalParts = boss != null ? boss.TotalParts : 0
             };
 
-            Debug.Log("[Level] 失敗：玩家 HP 歸零，無評級，本次拾取的資源不保留");
             Finish(GameState.GameOver);
         }
 
@@ -156,6 +250,12 @@ namespace CyberInvasion
             }
 
             Ended = true;
+            if (_player != null)
+            {
+                _player.Invulnerable = true; // 勝負已定，擊敗演出期間不會再倒下
+            }
+
+            ClearHostiles();
 
             // 規格補充 G：先把場上沒撿的核心（含 Boss 掉落）收進緩衝
             int collected = CorePickup.CollectAll();
@@ -175,12 +275,17 @@ namespace CyberInvasion
             // 依「更新前」的存檔判斷首次通關
             SaveSystem save = SaveSystem.Instance;
             bool firstClear = save == null || !save.Data.HasCleared(levelId);
+            Rank previousRank = Rank.C;
+            bool hadRank = save != null && save.Data.TryGetBestRank(levelId, out previousRank);
+            int rankChips = ChipRules.RankChips(hadRank, previousRank, result);
 
             ResourceSystem resources = ResourceSystem.Instance;
             int fromRun = resources != null ? resources.RunCores : 0;
             int bonus = firstClear && level != null ? level.firstClearCores : 0;
+            int partChips = resources != null ? resources.RunChips : 0;
             if (resources != null)
             {
+                resources.AddRunChips(rankChips);
                 resources.CommitRun(level, firstClear);
             }
 
@@ -205,6 +310,8 @@ namespace CyberInvasion
                 CoresFromRun = fromRun,
                 FirstClearBonus = bonus,
                 FirstClear = firstClear,
+                ChipsFromParts = partChips,
+                ChipsFromRank = rankChips,
                 NewBestRank = newBest
             };
 
@@ -212,7 +319,47 @@ namespace CyberInvasion
                 "[Level] 通關：評級 {0}，時間 {1}，傷害比 {2:P0}，破壞部位 {3}/{4}，核心 +{5}（結算時自動收取 {6}，首次通關 +{7}）",
                 result, LevelResult.FormatTime(seconds), LastResult.DamageRatio, LastResult.PartsBroken, totalParts,
                 LastResult.CoresGained, collected, bonus));
+            StartCoroutine(FinishVictory());
+        }
+
+        /// <summary>擊敗演出結束後才顯示結算；暫停期間不倒數。</summary>
+        private IEnumerator FinishVictory()
+        {
+            yield return WaitInGameplay(victoryDelay);
             Finish(GameState.Victory);
+        }
+
+        /// <summary>等待指定的實際秒數（至少一個影格）；暫停期間不倒數。</summary>
+        private static IEnumerator WaitInGameplay(float seconds)
+        {
+            float left = seconds;
+            do
+            {
+                yield return null;
+                GameStateManager state = GameStateManager.Instance;
+                if (state == null || state.State == GameState.Gameplay)
+                {
+                    left -= Time.unscaledDeltaTime;
+                }
+            }
+            while (left > 0f);
+        }
+
+        /// <summary>Boss 已經死了：召喚物與跳過的怪物一起消滅（核心隨後自動收取），飛行中的子彈收回。</summary>
+        private static void ClearHostiles()
+        {
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                enemy.Kill();
+            }
+
+            foreach (Projectile bullet in FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+            {
+                if (bullet.IsFlying)
+                {
+                    bullet.Despawn();
+                }
+            }
         }
 
         private void Finish(GameState state)
@@ -258,6 +405,15 @@ namespace CyberInvasion
                 }
             }
 
+            foreach (int index in _guardianBySector)
+            {
+                if (index >= 0)
+                {
+                    PoolRegistry.Prewarm(_guardianPool[index].BulletPrefab, 80);
+                    PoolRegistry.Prewarm(_guardianPool[index].PartBreakEffect, 4);
+                }
+            }
+
             if (boss != null)
             {
                 PoolRegistry.Prewarm(boss.BulletPrefab, 80);
@@ -273,6 +429,11 @@ namespace CyberInvasion
             if (shooter != null)
             {
                 PoolRegistry.Prewarm(shooter.BulletPrefab, 50);
+            }
+
+            foreach (IPoolUser user in prefab.GetComponents<IPoolUser>())
+            {
+                user.PrewarmPools();
             }
 
             PoolRegistry.Prewarm(prefab.CorePickupPrefab, 20);

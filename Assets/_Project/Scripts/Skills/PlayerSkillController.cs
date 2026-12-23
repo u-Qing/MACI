@@ -32,6 +32,14 @@ namespace CyberInvasion
         private float _overloadLeft;
         private float _overloadMultiplier = 1f;
         private SkillSystem _subscribed;
+        private float _baseFireRate = 1f;
+        private float _shockwaveRadiusBonus;
+        private int _shieldBonus;
+        private float _overloadBonusSeconds;
+        private int _killHeal;
+
+        /// <summary>成功施放時觸發，參數為 0 = Q、1 = E、2 = R（音效用）。</summary>
+        public static event System.Action<int> Casted;
 
         public bool OverloadActive
         {
@@ -92,10 +100,12 @@ namespace CyberInvasion
         private void OnEnable()
         {
             Subscribe();
+            CombatSystem.DamageApplied += HandleDamageApplied;
         }
 
         private void OnDisable()
         {
+            CombatSystem.DamageApplied -= HandleDamageApplied;
             if (_subscribed != null)
             {
                 _subscribed.SkillsChanged -= HandleSkillsChanged;
@@ -121,6 +131,28 @@ namespace CyberInvasion
 
             skills.SkillsChanged += HandleSkillsChanged;
             _subscribed = skills;
+        }
+
+        /// <summary>奈米修復：擊敗怪物時回血。</summary>
+        private void HandleDamageApplied(IDamageable target, int dealt)
+        {
+            if (_killHeal > 0 && target is EnemyBase && !target.IsAlive)
+            {
+                _player.Heal(_killHeal);
+            }
+        }
+
+        /// <summary>所有主動技能的冷卻多等 seconds 秒（對抗性擾動狙擊手的干擾彈）。</summary>
+        public void Jam(float seconds)
+        {
+            for (int slot = 0; slot < _cooldowns.Length; slot++)
+            {
+                SkillNodeData skill = FindActive(slot);
+                if (skill != null && IsUsable(skill))
+                {
+                    _cooldowns[slot].Extend(seconds);
+                }
+            }
         }
 
         private void HandleSkillsChanged()
@@ -191,27 +223,32 @@ namespace CyberInvasion
                     CastShockwave(skill);
                     break;
                 case SkillEffect.Shield:
-                    _shield.Activate(Mathf.RoundToInt(skill.value), skill.duration);
+                    _shield.Activate(Mathf.RoundToInt(skill.value) + _shieldBonus, skill.duration);
                     break;
                 case SkillEffect.Overload:
                     _overloadMultiplier = Mathf.Max(1f, skill.value);
-                    _overloadLeft = skill.duration;
-                    _player.FireRateMultiplier = _overloadMultiplier;
-                    Debug.Log("[Skill] 過載：攻速 ×" + _overloadMultiplier + "，" + skill.duration + " 秒");
+                    _overloadLeft = skill.duration + _overloadBonusSeconds;
+                    _player.FireRateMultiplier = _baseFireRate * _overloadMultiplier;
+                    Debug.Log("[Skill] 過載：攻速 ×" + _overloadMultiplier + "，" + _overloadLeft + " 秒");
                     break;
                 default:
                     return false;
             }
 
-            _cooldowns[slot].Start(skill.cooldown);
+            _cooldowns[slot].Start(SkillLevels.Cooldown(skill, LevelOf(skill)));
+            if (Casted != null)
+            {
+                Casted(slot);
+            }
+
             return true;
         }
 
         private void CastShockwave(SkillNodeData skill)
         {
             Vector2 center = transform.position;
-            float radius = Mathf.Max(0.1f, skill.radius);
-            int damage = Mathf.RoundToInt(skill.value * _player.DamageMultiplier);
+            float radius = Mathf.Max(0.1f, skill.radius + _shockwaveRadiusBonus);
+            int damage = Mathf.RoundToInt(SkillLevels.Value(skill, LevelOf(skill)) * _player.DamageMultiplier);
             if (_ring != null)
             {
                 _ring.Play(center, radius, shockwaveColor);
@@ -301,7 +338,7 @@ namespace CyberInvasion
             {
                 // 死亡時由 PlayerController 處理外觀，這裡只收掉加成
                 _overloadLeft = 0f;
-                _player.FireRateMultiplier = 1f;
+                _player.FireRateMultiplier = _baseFireRate;
                 return;
             }
 
@@ -314,7 +351,7 @@ namespace CyberInvasion
             if (_overloadLeft <= 0f)
             {
                 _overloadLeft = 0f;
-                _player.FireRateMultiplier = 1f;
+                _player.FireRateMultiplier = _baseFireRate;
                 if (_bodyRenderer != null)
                 {
                     _bodyRenderer.color = _bodyBaseColor;
@@ -330,6 +367,12 @@ namespace CyberInvasion
             int hpBonus = 0;
             float damage = 1f;
             float pickup = 1f;
+            float fireRate = 1f;
+            float moveSpeed = 1f;
+            _shockwaveRadiusBonus = 0f;
+            _shieldBonus = 0;
+            _overloadBonusSeconds = 0f;
+            _killHeal = 0;
             SkillSystem skills = SkillSystem.Instance;
             if (skills != null)
             {
@@ -340,16 +383,35 @@ namespace CyberInvasion
                         continue;
                     }
 
+                    float value = SkillLevels.Value(skill, LevelOf(skill));
                     switch (skill.effect)
                     {
                         case SkillEffect.MaxHp:
-                            hpBonus += Mathf.RoundToInt(skill.value);
+                            hpBonus += Mathf.RoundToInt(value);
                             break;
                         case SkillEffect.Damage:
-                            damage += skill.value;
+                            damage += value;
                             break;
                         case SkillEffect.PickupRange:
-                            pickup *= Mathf.Max(1f, skill.value);
+                            pickup *= Mathf.Max(1f, value);
+                            break;
+                        case SkillEffect.ShockwaveRadius:
+                            _shockwaveRadiusBonus += value;
+                            break;
+                        case SkillEffect.ShieldAmount:
+                            _shieldBonus += Mathf.RoundToInt(value);
+                            break;
+                        case SkillEffect.OverloadDuration:
+                            _overloadBonusSeconds += value;
+                            break;
+                        case SkillEffect.KillHeal:
+                            _killHeal += Mathf.RoundToInt(value);
+                            break;
+                        case SkillEffect.FireRate:
+                            fireRate += value;
+                            break;
+                        case SkillEffect.MoveSpeed:
+                            moveSpeed += value;
                             break;
                     }
                 }
@@ -358,6 +420,9 @@ namespace CyberInvasion
             _player.SetMaxHpBonus(hpBonus);
             _player.DamageMultiplier = damage;
             _player.PickupRangeMultiplier = pickup;
+            _player.MoveSpeedMultiplier = moveSpeed;
+            _baseFireRate = fireRate;
+            _player.FireRateMultiplier = OverloadActive ? fireRate * _overloadMultiplier : fireRate;
         }
 
         private void RefreshLabels()
@@ -370,10 +435,9 @@ namespace CyberInvasion
             for (int slot = 0; slot < 3; slot++)
             {
                 SkillNodeData skill = FindActive(slot);
-                string key = SkillNodeData.SlotKey(slot);
-                string text = skill == null ? key :
-                    (IsUsable(skill) ? key + "\n<size=45%>" + skill.displayName + "</size>" :
-                        "<color=#6E7385>" + key + "\n<size=45%>未解鎖</size></color>");
+                // 按鍵由 HUD 的鍵帽顯示，這裡只寫技能名稱
+                string text = skill == null ? string.Empty
+                    : IsUsable(skill) ? skill.displayName : "<color=#7C87A6>未解鎖</color>";
                 HUD.Instance.SetSkillLabel(slot, text);
             }
         }
@@ -387,6 +451,12 @@ namespace CyberInvasion
 
             SkillSystem skills = SkillSystem.Instance;
             return skills != null && skills.IsUnlocked(skill.id);
+        }
+
+        private int LevelOf(SkillNodeData skill)
+        {
+            SkillSystem skills = SkillSystem.Instance;
+            return Mathf.Max(1, skills != null ? skills.GetLevel(skill.id) : 1);
         }
 
         private static SkillNodeData FindActive(int slot)

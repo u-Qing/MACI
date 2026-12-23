@@ -26,6 +26,16 @@ namespace CyberInvasion
             Remaining = Duration;
         }
 
+        /// <summary>多等 seconds 秒（技能被干擾）；可用中的技能也會進入冷卻。</summary>
+        public void Extend(float seconds)
+        {
+            if (seconds > 0f)
+            {
+                Remaining += seconds;
+                Duration = Mathf.Max(Duration, Remaining);
+            }
+        }
+
         public void Tick(float deltaTime)
         {
             if (Remaining > 0f && deltaTime > 0f)

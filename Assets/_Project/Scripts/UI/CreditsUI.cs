@@ -17,7 +17,10 @@ namespace CyberInvasion
         [SerializeField] private Button backButton;
         [SerializeField, Min(0f)] private float autoScrollSpeed = 0.04f;
 
+        private const float ScrollDelay = 2f; // 先停一下，標題才看得清楚
+
         private bool _autoScroll;
+        private float _delayLeft;
 
         public bool IsOpen
         {
@@ -57,6 +60,7 @@ namespace CyberInvasion
             }
 
             _autoScroll = true;
+            _delayLeft = ScrollDelay;
             SetState(GameState.Credits);
         }
 
@@ -85,6 +89,12 @@ namespace CyberInvasion
                 return;
             }
 #endif
+
+            if (_delayLeft > 0f)
+            {
+                _delayLeft -= Time.unscaledDeltaTime;
+                return;
+            }
 
             scroll.verticalNormalizedPosition = Mathf.Max(0f, scroll.verticalNormalizedPosition - autoScrollSpeed * Time.unscaledDeltaTime);
         }

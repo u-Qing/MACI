@@ -15,6 +15,7 @@ namespace CyberInvasion
         [SerializeField] private RectTransform listRoot;
         [SerializeField] private SkillNodeView nodeTemplate;
         [SerializeField] private TMP_Text coreText;
+        [SerializeField] private TMP_Text chipText;
         [SerializeField] private TMP_Text messageText;
         [SerializeField] private Button closeButton;
 
@@ -59,7 +60,7 @@ namespace CyberInvasion
             panel.SetActive(true);
             Subscribe();
             Build();
-            ShowMessage(SkillSystem.Instance == null ? "沒有 SkillSystem：請從 _Systems 啟動（Bootstrap）" : "選擇要解鎖的技能");
+            ShowMessage(SkillSystem.Instance == null ? "沒有 SkillSystem：請從 _Systems 啟動（Bootstrap）" : "核心解鎖技能，晶片提升等級；下排進階節點要先解鎖上排");
             if (GameStateManager.Instance != null)
             {
                 GameStateManager.Instance.SetState(GameState.SkillTree);
@@ -102,6 +103,36 @@ namespace CyberInvasion
             RefreshAll();
         }
 
+        /// <summary>按鈕：未解鎖就解鎖，已解鎖就升級（FR-3.5）。</summary>
+        private void Press(SkillNodeData node)
+        {
+            SkillSystem skills = SkillSystem.Instance;
+            if (skills == null || node == null)
+            {
+                return;
+            }
+
+            if (!skills.IsUnlocked(node.id))
+            {
+                Unlock(node);
+                return;
+            }
+
+            UpgradeCheck result;
+            if (skills.TryUpgrade(node.id, out result))
+            {
+                int level = skills.GetLevel(node.id);
+                AudioManager.PlaySfx(Sfx.SkillUnlock);
+                ShowMessage("「" + node.displayName + "」升到 Lv" + level + "：" + SkillLevels.Describe(node, level));
+            }
+            else
+            {
+                ShowMessage(result == UpgradeCheck.MaxLevel ? "已經是最高等級" : "晶片不足：破壞 Boss 部位、提高關卡評級可以獲得");
+            }
+
+            RefreshAll();
+        }
+
         private void Build()
         {
             foreach (SkillNodeView view in _views)
@@ -126,7 +157,7 @@ namespace CyberInvasion
                     SkillNodeView view = Instantiate(nodeTemplate, listRoot);
                     view.name = "Node_" + node.id;
                     view.gameObject.SetActive(true);
-                    view.Bind(node, Unlock);
+                    view.Bind(node, Press);
                     _views.Add(view);
                 }
             }
@@ -144,12 +175,26 @@ namespace CyberInvasion
                     continue;
                 }
 
-                view.Refresh(skills.IsUnlocked(view.Node.id), skills.CheckUnlock(view.Node.id));
+                string id = view.Node.id;
+                view.Refresh(skills.GetLevel(id), skills.CheckUnlock(id), skills.CheckUpgrade(id));
             }
 
             if (coreText != null)
             {
                 coreText.text = "高能核心 " + CurrentCores();
+            }
+
+            if (chipText != null)
+            {
+                chipText.text = "賽博晶片 " + (ResourceSystem.Instance != null ? ResourceSystem.Instance.CyberChips : 0);
+            }
+        }
+
+        private void HandleResources(int held, int run)
+        {
+            if (IsOpen)
+            {
+                RefreshAll();
             }
         }
 
@@ -163,6 +208,10 @@ namespace CyberInvasion
 
             skills.SkillsChanged += RefreshAll;
             _subscribed = skills;
+            if (ResourceSystem.Instance != null)
+            {
+                ResourceSystem.Instance.CoresChanged += HandleResources; // 核心或晶片變動時，可解鎖的狀態跟著更新
+            }
         }
 
         private void Unsubscribe()
@@ -170,6 +219,11 @@ namespace CyberInvasion
             if (_subscribed != null)
             {
                 _subscribed.SkillsChanged -= RefreshAll;
+                if (ResourceSystem.Instance != null)
+                {
+                    ResourceSystem.Instance.CoresChanged -= HandleResources;
+                }
+
                 _subscribed = null;
             }
         }

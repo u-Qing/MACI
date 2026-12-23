@@ -77,6 +77,8 @@ namespace CyberInvasion
                     const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                     typeof(LevelManager).GetField("debugStartSector", flags).SetValue(level, sector.Index);
                     typeof(LevelManager).GetMethod("ApplyDebugStart", flags).Invoke(level, null);
+                    // 有些關卡的入口在觸發區外，直接站進去
+                    PlayerController.Instance.Teleport(sector.GetComponent<Collider2D>().bounds.center + Vector3.left * 6f);
                 }
             }
 
@@ -160,9 +162,9 @@ namespace CyberInvasion
             if (_pauseTimer > 0f)
             {
                 _pauseTimer -= dt;
-                if (_pauseTimer <= 0f)
+                if (_pauseTimer <= 0f && !SessionState.GetBool("CyberInvasion.Quiet", false))
                 {
-                    EditorApplication.isPaused = true;
+                    EditorApplication.isPaused = true; // 停下來看破壞特效；自動測試時不停
                 }
             }
 

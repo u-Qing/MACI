@@ -112,6 +112,9 @@ namespace CyberInvasion
     /// <summary>Boss 彈幕方向計算（純函式，EditMode 測試）。</summary>
     public static class BossAttackMath
     {
+        /// <summary>螺旋彈幕每一輪轉多少度。</summary>
+        public const float SpiralStep = 13f;
+
         /// <summary>
         /// 一輪子彈的方向（單位向量）。
         /// AimedBurst：全部朝 aim；Spread：以 aim 為中心平均分布在 spreadAngle 內；
@@ -146,6 +149,15 @@ namespace CyberInvasion
                     for (int i = 0; i < count; i++)
                     {
                         result[i] = VectorUtil.Rotate(Vector2.right, offset + step * i);
+                    }
+
+                    break;
+
+                case BossAttackPattern.Spiral:
+                    float armStep = 360f / count;
+                    for (int i = 0; i < count; i++)
+                    {
+                        result[i] = VectorUtil.Rotate(Vector2.right, waveIndex * SpiralStep + armStep * i);
                     }
 
                     break;

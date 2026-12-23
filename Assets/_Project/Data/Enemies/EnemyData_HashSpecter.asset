@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a10759cd4619f454e8ebb7e1ece7be6f, type: 3}
+  m_Name: EnemyData_HashSpecter
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
+  id: hash_specter
+  displayName: "\u96DC\u6E4A\u5E72\u64FE\u5668"
+  maxHp: 20
+  moveSpeed: 2
+  contactDamage: 8
+  bulletDamage: 5
+  bulletSpeed: 7.5
+  fireInterval: 1.7
+  attackRange: 10
+  keepDistanceMin: 5
+  keepDistanceMax: 8
+  abilityDamage: 10
+  abilityCooldown: 4
+  abilityWindup: 0.5
+  abilityDuration: 1
+  abilityRange: 6
+  coreDropMin: 1
+  coreDropMax: 2
+  hurtDuration: 0.2
+  hurtCooldown: 1

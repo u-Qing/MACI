@@ -930,6 +930,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2392203485701952104}
   - component: {fileID: 8104701021095161443}
+  - component: {fileID: 4131292007813782074}
   m_Layer: 0
   m_Name: FX_PartBreak
   m_TagString: Untagged
@@ -1031,6 +1032,19 @@ MonoBehaviour:
   sparkSpeedMax: 9
   bitRadius: 0.9
   bitFallSpeed: 1.2
+--- !u!114 &4131292007813782074
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2499545785757193546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f49fa5880bea11340908bd0402316144, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SfxOnSpawn
+  sound: 5
 --- !u!1 &2586338487119585891
 GameObject:
   m_ObjectHideFlags: 0

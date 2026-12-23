@@ -11,6 +11,14 @@ namespace CyberInvasion
         NotEnoughCores
     }
 
+    public enum UpgradeCheck
+    {
+        Ok,
+        Locked,
+        MaxLevel,
+        NotEnoughChips
+    }
+
     /// <summary>技能節點的執行期狀態（SDD §3.6：從存檔建立的記憶體個體，不寫回 SO）。</summary>
     public class RuntimeSkillState
     {
@@ -22,7 +30,7 @@ namespace CyberInvasion
 
         public SkillNodeData Node { get; private set; }
 
-        /// <summary>0 = 未解鎖，1 = 解鎖（Lv2、Lv3 為 P2）。</summary>
+        /// <summary>0 = 未解鎖，1–3 = 等級。</summary>
         public int Level { get; set; }
 
         public bool Unlocked
@@ -57,6 +65,35 @@ namespace CyberInvasion
             }
 
             return UnlockCheck.Ok;
+        }
+
+        /// <summary>升到下一級要多少晶片；已滿級回傳 0。</summary>
+        public static int UpgradeCost(SkillNodeData node, int level)
+        {
+            int index = level - 1;
+            return node != null && node.levelChipCosts != null && index >= 0 && index < node.levelChipCosts.Length
+                ? node.levelChipCosts[index] : 0;
+        }
+
+        public static int MaxLevel(SkillNodeData node)
+        {
+            return 1 + (node != null && node.levelChipCosts != null ? node.levelChipCosts.Length : 0);
+        }
+
+        /// <summary>能不能用晶片升級（FR-3.5、TC-SKL-03）。</summary>
+        public static UpgradeCheck CanUpgrade(SkillNodeData node, int level, int chips)
+        {
+            if (node == null || level <= 0)
+            {
+                return UpgradeCheck.Locked;
+            }
+
+            if (level >= MaxLevel(node))
+            {
+                return UpgradeCheck.MaxLevel;
+            }
+
+            return chips < UpgradeCost(node, level) ? UpgradeCheck.NotEnoughChips : UpgradeCheck.Ok;
         }
 
         public static string Describe(UnlockCheck check, SkillNodeData node)

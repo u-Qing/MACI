@@ -158,7 +158,7 @@ namespace CyberInvasion
             var scaler = _overlay.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 1f; // 以高度為準（TC-UI-01：16:9、21:9）
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand; // 21:9 與 16:10 都不裁切（TC-UI-01）
             _overlay.AddComponent<GraphicRaycaster>();
 
             RectTransform background = CreateImage(_overlay.transform, "Background", new Color(0.02f, 0.02f, 0.06f, 1f));

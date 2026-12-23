@@ -1,0 +1,1082 @@
+fileFormatVersion: 2
+guid: 9ccf27b3e387f714087aa2d097925cb2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4281289743834245817
+    second: warn_stripe_0
+  - first:
+      213: 5421050314443723684
+    second: warn_stripe_1
+  - first:
+      213: 6552992158208563399
+    second: warn_stripe_2
+  - first:
+      213: 338795902097973570
+    second: warn_stripe_3
+  - first:
+      213: -273603698266026566
+    second: warn_stripe_4
+  - first:
+      213: -3091858925312041605
+    second: warn_stripe_5
+  - first:
+      213: -1601008714789813981
+    second: warn_stripe_6
+  - first:
+      213: -9092417586209505419
+    second: warn_stripe_7
+  - first:
+      213: 3744091954237818457
+    second: warn_stripe_8
+  - first:
+      213: -18726964098895334
+    second: warn_stripe_9
+  - first:
+      213: -7281763555053299527
+    second: warn_stripe_10
+  - first:
+      213: -5692221895165241592
+    second: warn_stripe_11
+  - first:
+      213: 9163241474301524977
+    second: warn_stripe_12
+  - first:
+      213: 5526468292817187976
+    second: warn_stripe_13
+  - first:
+      213: 7997220281372135840
+    second: warn_stripe_14
+  - first:
+      213: -7655177996527764291
+    second: warn_stripe_15
+  - first:
+      213: -6570144139271192163
+    second: warn_stripe_16
+  - first:
+      213: -2531595856009368727
+    second: warn_stripe_17
+  - first:
+      213: 8978508890879645627
+    second: warn_stripe_18
+  - first:
+      213: -5556075713000019901
+    second: warn_stripe_19
+  - first:
+      213: 462395117612228613
+    second: warn_stripe_20
+  - first:
+      213: 7054746122863255591
+    second: warn_stripe_21
+  - first:
+      213: 4427696943344222319
+    second: warn_stripe_22
+  - first:
+      213: 5089691040408399914
+    second: warn_stripe_23
+  - first:
+      213: 8602340735504074157
+    second: warn_stripe_24
+  - first:
+      213: 5640601626395961711
+    second: warn_stripe_25
+  - first:
+      213: -9108711000357833521
+    second: warn_stripe_26
+  - first:
+      213: -5881156486974934162
+    second: warn_stripe_27
+  - first:
+      213: -5271770288888929184
+    second: warn_stripe_28
+  - first:
+      213: -1473486948913244649
+    second: warn_stripe_29
+  - first:
+      213: 8656952724773055404
+    second: warn_stripe_30
+  - first:
+      213: -7238271899622217372
+    second: warn_stripe_31
+  - first:
+      213: 2251418037602818879
+    second: warn_stripe_32
+  - first:
+      213: -8814103062395624873
+    second: warn_stripe_33
+  - first:
+      213: -9039019960146004121
+    second: warn_stripe_34
+  - first:
+      213: -6779975994057406178
+    second: warn_stripe_35
+  - first:
+      213: -8046286164799803298
+    second: warn_stripe_36
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: warn_stripe_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7459c3649adc594c0800000000000000
+      internalID: -4281289743834245817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_1
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a310fdf9807b3b40800000000000000
+      internalID: 5421050314443723684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_2
+      rect:
+        serializedVersion: 2
+        x: 103
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c811fd06a7e0fa50800000000000000
+      internalID: 6552992158208563399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_3
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24168e3f315a3b400800000000000000
+      internalID: 338795902097973570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_4
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abdce93d2e6f33cf0800000000000000
+      internalID: -273603698266026566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_5
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7d972550b28715d0800000000000000
+      internalID: -3091858925312041605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_6
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32106a07e0318c9e0800000000000000
+      internalID: -1601008714789813981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_7
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 57fb778016e31d180800000000000000
+      internalID: -9092417586209505419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_8
+      rect:
+        serializedVersion: 2
+        x: 535
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9564eba9bcfa5f330800000000000000
+      internalID: 3744091954237818457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_9
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a12f925ece77dbff0800000000000000
+      internalID: -18726964098895334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_10
+      rect:
+        serializedVersion: 2
+        x: 679
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b899aa80aaf1fa90800000000000000
+      internalID: -7281763555053299527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_11
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80799f3585a2101b0800000000000000
+      internalID: -5692221895165241592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_12
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fb7eda629f5a2f70800000000000000
+      internalID: 9163241474301524977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_13
+      rect:
+        serializedVersion: 2
+        x: 895
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 884f3dfb1a5f1bc40800000000000000
+      internalID: 5526468292817187976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_14
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a15cbd8975dbfe60800000000000000
+      internalID: 7997220281372135840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_15
+      rect:
+        serializedVersion: 2
+        x: 1039
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbc7398cb2853c590800000000000000
+      internalID: -7655177996527764291
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_16
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9140a727b822d4a0800000000000000
+      internalID: -6570144139271192163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_17
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96be5bf5bf6fddcd0800000000000000
+      internalID: -2531595856009368727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_18
+      rect:
+        serializedVersion: 2
+        x: 1255
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb7519d14421a9c70800000000000000
+      internalID: 8978508890879645627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_19
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 348657d839ad4e2b0800000000000000
+      internalID: -5556075713000019901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_20
+      rect:
+        serializedVersion: 2
+        x: 1399
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 500e62bd8e1ca6600800000000000000
+      internalID: 462395117612228613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_21
+      rect:
+        serializedVersion: 2
+        x: 1471
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72024d9983e77e160800000000000000
+      internalID: 7054746122863255591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_22
+      rect:
+        serializedVersion: 2
+        x: 1543
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f608d1939e6527d30800000000000000
+      internalID: 4427696943344222319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_23
+      rect:
+        serializedVersion: 2
+        x: 1615
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a20f700f80732a640800000000000000
+      internalID: 5089691040408399914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_24
+      rect:
+        serializedVersion: 2
+        x: 1687
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da5c7906257a16770800000000000000
+      internalID: 8602340735504074157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_25
+      rect:
+        serializedVersion: 2
+        x: 1759
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6962d44b41774e40800000000000000
+      internalID: 5640601626395961711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_26
+      rect:
+        serializedVersion: 2
+        x: 1831
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc47afdea9b579180800000000000000
+      internalID: -9108711000357833521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_27
+      rect:
+        serializedVersion: 2
+        x: 1903
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e63ff55b55fe16ea0800000000000000
+      internalID: -5881156486974934162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_28
+      rect:
+        serializedVersion: 2
+        x: 1975
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06421517ad8e6d6b0800000000000000
+      internalID: -5271770288888929184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_29
+      rect:
+        serializedVersion: 2
+        x: 2047
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7161ad44d6f1d8be0800000000000000
+      internalID: -1473486948913244649
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_30
+      rect:
+        serializedVersion: 2
+        x: 2119
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caba27df2aca32870800000000000000
+      internalID: 8656952724773055404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_31
+      rect:
+        serializedVersion: 2
+        x: 2191
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 469635bae0e7c8b90800000000000000
+      internalID: -7238271899622217372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_32
+      rect:
+        serializedVersion: 2
+        x: 2263
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3b1934d6c4ae3f10800000000000000
+      internalID: 2251418037602818879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_33
+      rect:
+        serializedVersion: 2
+        x: 2335
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 752e930c6f30ea580800000000000000
+      internalID: -8814103062395624873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_34
+      rect:
+        serializedVersion: 2
+        x: 2407
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 767f4ddac33fe8280800000000000000
+      internalID: -9039019960146004121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_35
+      rect:
+        serializedVersion: 2
+        x: 2479
+        y: 0
+        width: 62
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e19488851cfa8e1a0800000000000000
+      internalID: -6779975994057406178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warn_stripe_36
+      rect:
+        serializedVersion: 2
+        x: 2551
+        y: 0
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e50b7f93d59d55090800000000000000
+      internalID: -8046286164799803298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      warn_stripe_0: -4281289743834245817
+      warn_stripe_1: 5421050314443723684
+      warn_stripe_10: -7281763555053299527
+      warn_stripe_11: -5692221895165241592
+      warn_stripe_12: 9163241474301524977
+      warn_stripe_13: 5526468292817187976
+      warn_stripe_14: 7997220281372135840
+      warn_stripe_15: -7655177996527764291
+      warn_stripe_16: -6570144139271192163
+      warn_stripe_17: -2531595856009368727
+      warn_stripe_18: 8978508890879645627
+      warn_stripe_19: -5556075713000019901
+      warn_stripe_2: 6552992158208563399
+      warn_stripe_20: 462395117612228613
+      warn_stripe_21: 7054746122863255591
+      warn_stripe_22: 4427696943344222319
+      warn_stripe_23: 5089691040408399914
+      warn_stripe_24: 8602340735504074157
+      warn_stripe_25: 5640601626395961711
+      warn_stripe_26: -9108711000357833521
+      warn_stripe_27: -5881156486974934162
+      warn_stripe_28: -5271770288888929184
+      warn_stripe_29: -1473486948913244649
+      warn_stripe_3: 338795902097973570
+      warn_stripe_30: 8656952724773055404
+      warn_stripe_31: -7238271899622217372
+      warn_stripe_32: 2251418037602818879
+      warn_stripe_33: -8814103062395624873
+      warn_stripe_34: -9039019960146004121
+      warn_stripe_35: -6779975994057406178
+      warn_stripe_36: -8046286164799803298
+      warn_stripe_4: -273603698266026566
+      warn_stripe_5: -3091858925312041605
+      warn_stripe_6: -1601008714789813981
+      warn_stripe_7: -9092417586209505419
+      warn_stripe_8: 3744091954237818457
+      warn_stripe_9: -18726964098895334
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

@@ -16,6 +16,13 @@ namespace CyberInvasion
         public int FirstClearBonus;
         public bool FirstClear;
         public bool NewBestRank;
+        public int ChipsFromParts;
+        public int ChipsFromRank;
+
+        public int ChipsGained
+        {
+            get { return ChipsFromParts + ChipsFromRank; }
+        }
 
         public float DamageRatio
         {

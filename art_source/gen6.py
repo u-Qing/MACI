@@ -1,0 +1,10 @@
+"""進階技能圖示 6 張（FR-3.3）。樣式沿用 gen.py 的技能圖示。"""
+src=open('gen.py').read();exec(src.split("# ---------- 玩家 ----------")[0])
+i=src.index('def icon(');exec(src[i:src.index("icon('skill_shockwave'")])
+arc=lambda r,w,c,o=1:f'<circle cx="128" cy="128" r="{r}" fill="none" stroke="{c}" stroke-width="{w}" opacity="{o}"/>'
+icon('skill_aftershock','#2fe0ff','#0d4a66','<circle cx="128" cy="128" r="13" fill="#fff"/>'+arc(30,8,'#9ff3ff')+arc(50,7,'#9ff3ff',.8)+arc(69,6,'#9ff3ff',.6)+''.join(f'<path transform="rotate({a} 128 128)" d="M128 44l-13 17h26z" fill="#fff"/>' for a in(0,90,180,270)))
+icon('skill_barrier','#4f8dff','#16307a','<path d="M108 60q22 16 46 16 2 64-46 96-48-32-46-96 24 0 46-16z" fill="#13307e" stroke="#8fb4ff" stroke-width="7"/><path d="M148 70q22 16 46 16 2 64-46 96-48-32-46-96 24 0 46-16z" fill="#1c3fa8" stroke="url(#gl)" stroke-width="9"/><path d="M148 104v46M125 127h46" stroke="#fff" stroke-width="12"/>')
+icon('skill_overclock','#ff4f9a','#6a0f40','<circle cx="128" cy="134" r="56" fill="#4a0a2e" stroke="url(#gl)" stroke-width="10"/><path d="M116 58h24M128 58v18M172 82l12-12" stroke="#ffc1da" stroke-width="11"/><path d="M128 134l26-28" stroke="#fff" stroke-width="11"/><circle cx="128" cy="134" r="9" fill="#fff"/><path d="M128 92v8M128 168v8M86 134h8M162 134h8" stroke="#ffc1da" stroke-width="7"/>')
+icon('skill_nanites','#4dffa0','#0c5236','<path d="M128 186q-64-44-64-84 0-32 32-32 22 0 32 22 10-22 32-22 32 0 32 32 0 40-64 84z" fill="#0f7a4d" stroke="url(#gl)" stroke-width="9"/><path d="M78 126h26l10-22 18 44 12-22h34" stroke="#fff" stroke-width="9" fill="none"/>')
+icon('skill_rapid','#ffb02e','#6a3a06',''.join(f'<path d="M{x} 182v-66q0-28 14-44 14 16 14 44v66z" fill="url(#gl)" stroke="#6a3a06" stroke-width="5"/><path d="M{x} 160h28" stroke="#6a3a06" stroke-width="6"/>' for x in(74,114,154)))
+icon('skill_light','#b57bff','#3f1680','<path d="M70 160q58 6 74-34l14-44 28 10-6 50q30 4 30 26v12H70z" fill="#8a3df0" stroke="#f0e2ff" stroke-width="7" transform="translate(-10 0)"/><path d="M54 96h44M44 118h42M58 140h24" stroke="#ffe14a" stroke-width="9"/>')

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SkillNodeData
   id: skill_shield
   displayName: "\u96FB\u78C1\u8B77\u76FE"
-  description: "\u5C55\u958B\u8B77\u76FE 3 \u79D2\uFF0C\u6700\u591A\u5438\u6536 30 \u50B7\u5BB3"
+  description: "\u8B77\u76FE 3 \u79D2\uFF0C\u6700\u591A\u5438\u6536 30 \u50B7\u5BB3"
   type: 0
   effect: 1
   slot: 1

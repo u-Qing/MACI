@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a10759cd4619f454e8ebb7e1ece7be6f, type: 3}
+  m_Name: EnemyData_Sentinel
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
+  id: sentinel
+  displayName: "\u81EA\u4E3B\u9632\u885B\u5DE1\u5F0B\u8005"
+  maxHp: 20
+  moveSpeed: 2
+  contactDamage: 8
+  bulletDamage: 5
+  bulletSpeed: 8
+  fireInterval: 2
+  attackRange: 12
+  keepDistanceMin: 5
+  keepDistanceMax: 8
+  abilityDamage: 5
+  abilityCooldown: 2.4
+  abilityWindup: 0.75
+  abilityDuration: 0
+  abilityRange: 12
+  coreDropMin: 1
+  coreDropMax: 2
+  hurtDuration: 0.2
+  hurtCooldown: 1

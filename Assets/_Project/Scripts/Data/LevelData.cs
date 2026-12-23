@@ -56,6 +56,8 @@ namespace CyberInvasion
         public string displayName = "Sector";
         public SectorType type = SectorType.Encounter;
         public WaveConfig[] waves = new WaveConfig[0];
+        [Tooltip("清光所有波次後出現一隻守關者，從 guardianPool 隨機抽選（第五關，FR-1.3）。")]
+        public bool guardian;
     }
 
     /// <summary>
@@ -82,6 +84,12 @@ namespace CyberInvasion
 
         [Header("Sector（3–4 個）")]
         public SectorConfig[] sectors = new SectorConfig[0];
+
+        [Header("第五關完整版（FR-1.3）")]
+        [Tooltip("守關者的抽選池：前四關 Boss 的菁英版 prefab。其他關卡留空。")]
+        public BossController[] guardianPool = new BossController[0];
+        [Tooltip("同時存在的地面危害區上限；0 = 使用預設值。")]
+        [Min(0)] public int maxHazardZones;
 
         public SectorConfig GetSector(int index)
         {

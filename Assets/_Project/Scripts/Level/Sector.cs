@@ -7,7 +7,8 @@ namespace CyberInvasion
     /// <summary>
     /// 關卡區域（FR-1.4、SDD §3.5）。觸發區放 Trigger 圖層，只偵測玩家。
     /// 流程：玩家進入 →（封鎖戰／Boss 區關閘門）→ 依 LevelData 的波次生成 → 敵人數歸零 → 下一波 → 全部清光開閘門。
-    /// Boss 區：啟動場景中的 Boss，Boss 死亡即清除。
+    /// 第五關（FR-1.3）：波次清光後再出現一隻守關者，擊敗牠才算清除。
+    /// Boss 區：啟動場景中的 Boss，Boss 死亡即清除；Boss 召喚或複製出來的怪物不影響。
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class Sector : MonoBehaviour
@@ -28,8 +29,14 @@ namespace CyberInvasion
         [SerializeField] private BossController boss;
         [Tooltip("除錯從這個 Sector 開始時，玩家出現的位置。")]
         [SerializeField] private Transform entryPoint;
+        [Tooltip("通往下一區的門口（小地圖箭頭用）；最後一區留空。")]
+        [SerializeField] private Transform exitPoint;
+        [Tooltip("守關者出現的位置（第五關）；留空時用區域中心。")]
+        [SerializeField] private Transform guardPoint;
         [SerializeField, Min(0.1f)] private float spawnRadius = 0.5f;
         [SerializeField, Min(0f)] private float waveDelay = 0.8f;
+        [Tooltip("守關者登場前的警示秒數，讓玩家離開牠出現的位置。")]
+        [SerializeField, Min(0f)] private float guardianDelay = 1.8f;
 
         private readonly List<EnemyBase> _alive = new List<EnemyBase>();
         private readonly List<Vector2> _reserved = new List<Vector2>();
@@ -37,6 +44,9 @@ namespace CyberInvasion
         private int _waveIndex = -1;
         private float _waveDelayLeft;
         private bool _waitingNextWave;
+        private BossController _guardianPrefab;
+        private BossController _guardian;
+        private CircleMark _guardianMark;
 
         public event Action<Sector> Activated;
         public event Action<Sector> Cleared;
@@ -74,14 +84,42 @@ namespace CyberInvasion
             get { return Mathf.Max(0, _waveIndex + 1); }
         }
 
+        /// <summary>總波數；守關者算最後一波。</summary>
         public int WaveCount
         {
+            get { return MobWaveCount + (_guardianPrefab != null ? 1 : 0); }
+        }
+
+        private int MobWaveCount
+        {
             get { return Config != null && Config.waves != null ? Config.waves.Length : 0; }
+        }
+
+        /// <summary>正在等守關者登場，或正在和守關者戰鬥。</summary>
+        public bool InGuardianWave
+        {
+            get { return State == Phase.Running && _guardianPrefab != null && _waveIndex == MobWaveCount; }
         }
 
         public int AliveCount
         {
             get { return _alive.Count; }
+        }
+
+        /// <summary>這一區目前場上的怪物。</summary>
+        public IReadOnlyList<EnemyBase> Enemies
+        {
+            get { return _alive; }
+        }
+
+        private static bool LevelEnded
+        {
+            get { return LevelManager.Instance != null && LevelManager.Instance.Ended; }
+        }
+
+        public Transform ExitPoint
+        {
+            get { return exitPoint; }
         }
 
         public Transform EntryPoint
@@ -99,6 +137,7 @@ namespace CyberInvasion
         {
             LevelManager manager = LevelManager.Instance;
             Config = manager != null && manager.Level != null ? manager.Level.GetSector(sectorIndex) : null;
+            _guardianPrefab = manager != null ? manager.GuardianFor(sectorIndex) : null;
             if (Config == null && boss == null)
             {
                 Debug.LogWarning(name + "：LevelData 沒有第 " + sectorIndex + " 個 Sector 的設定。");
@@ -110,6 +149,11 @@ namespace CyberInvasion
             if (boss != null)
             {
                 boss.OnDied -= HandleBossDied;
+            }
+
+            if (_guardian != null)
+            {
+                _guardian.OnDied -= HandleGuardianDied;
             }
 
             foreach (EnemyBase enemy in _alive)
@@ -136,7 +180,7 @@ namespace CyberInvasion
 
         private void Update()
         {
-            if (State != Phase.Running || !_waitingNextWave)
+            if (State != Phase.Running || !_waitingNextWave || LevelEnded)
             {
                 return;
             }
@@ -151,7 +195,18 @@ namespace CyberInvasion
             if (_waveDelayLeft <= 0f)
             {
                 _waitingNextWave = false;
-                SpawnWave(_waveIndex);
+                if (InGuardianWave)
+                {
+                    SpawnGuardian();
+                }
+                else
+                {
+                    SpawnWave(_waveIndex);
+                }
+            }
+            else if (InGuardianWave)
+            {
+                ShowGuardianMark();
             }
         }
 
@@ -194,6 +249,18 @@ namespace CyberInvasion
             StartNextWave();
         }
 
+        /// <summary>把戰鬥中新增的怪物（蠕蟲複製、Boss 召喚）算進這一區；波次戰要清光牠們才算過關。</summary>
+        public void Adopt(EnemyBase enemy)
+        {
+            if (enemy == null || State != Phase.Running || _alive.Contains(enemy))
+            {
+                return;
+            }
+
+            enemy.OnDied += _onEnemyDied;
+            _alive.Add(enemy);
+        }
+
         /// <summary>除錯跳關：不生成怪物，直接標記清除並打開閘門。</summary>
         public void ForceClear()
         {
@@ -212,6 +279,14 @@ namespace CyberInvasion
             }
 
             _alive.Clear();
+            if (_guardian != null)
+            {
+                _guardian.OnDied -= HandleGuardianDied;
+                Destroy(_guardian.gameObject);
+                _guardian = null;
+            }
+
+            HideGuardianMark();
             _waitingNextWave = false;
             State = Phase.Cleared;
             SetGates(true);
@@ -228,6 +303,70 @@ namespace CyberInvasion
 
             _waitingNextWave = true;
             _waveDelayLeft = _waveIndex == 0 ? 0.3f : waveDelay;
+            if (InGuardianWave)
+            {
+                _waveDelayLeft = guardianDelay;
+                string guardianName = _guardianPrefab.Data != null ? _guardianPrefab.Data.displayName : _guardianPrefab.name;
+                NoticeUI.Show(guardianName + " 即將出現", guardianDelay + 0.6f);
+                AudioManager.PlaySfx(Sfx.Gate);
+            }
+        }
+
+        // ---------------- 守關者（第五關，FR-1.3）----------------
+
+        private Vector2 GuardianPosition
+        {
+            get { return guardPoint != null ? (Vector2)guardPoint.position : (Vector2)transform.position; }
+        }
+
+        /// <summary>登場前在地上畫縮小的圓圈，提醒玩家離開。</summary>
+        private void ShowGuardianMark()
+        {
+            if (_guardianMark == null)
+            {
+                _guardianMark = CircleMark.Create("GuardianMark", 4);
+            }
+
+            float left = guardianDelay > 0f ? Mathf.Clamp01(_waveDelayLeft / guardianDelay) : 0f;
+            float alpha = 0.55f + 0.35f * Mathf.Sin(Time.time * 14f);
+            _guardianMark.Show(GuardianPosition, Mathf.Lerp(2.2f, 4.5f, left), new Color(1f, 0.78f, 0.3f, alpha));
+        }
+
+        private void HideGuardianMark()
+        {
+            if (_guardianMark != null)
+            {
+                Destroy(_guardianMark.gameObject);
+                _guardianMark = null;
+            }
+        }
+
+        private void SpawnGuardian()
+        {
+            HideGuardianMark();
+            Vector2 position = GuardianPosition;
+            _guardian = Instantiate(_guardianPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
+            _guardian.OnDied += HandleGuardianDied;
+            if (LevelManager.Instance != null)
+            {
+                LevelManager.Instance.RegisterGuardian(_guardian);
+            }
+
+            Debug.Log("[Sector] 「" + DisplayName + "」守關者登場：" + _guardianPrefab.name);
+        }
+
+        private void HandleGuardianDied()
+        {
+            _guardian.OnDied -= HandleGuardianDied;
+            _guardian = null;
+            PlayerController player = PlayerController.Instance;
+            if (player != null && player.IsAlive)
+            {
+                player.Heal(GuardianRules.ClearHeal);
+                NoticeUI.Show("擊敗守關者，回復 " + GuardianRules.ClearHeal + " HP", 1.6f);
+            }
+
+            StartNextWave();
         }
 
         private void SpawnWave(int index)
@@ -285,10 +424,16 @@ namespace CyberInvasion
         {
             enemy.OnDied -= _onEnemyDied;
             _alive.Remove(enemy);
-            if (State == Phase.Running && _alive.Count == 0 && !_waitingNextWave)
+            if (State == Phase.Running && WaveCleared(Type, _alive.Count, _waitingNextWave || InGuardianWave) && !LevelEnded)
             {
                 StartNextWave();
             }
+        }
+
+        /// <summary>場上清光後要不要進入下一波。Boss 區沒有波次：打倒召喚物不能讓閘門提早打開。</summary>
+        public static bool WaveCleared(SectorType type, int alive, bool waiting)
+        {
+            return type != SectorType.Boss && alive == 0 && !waiting;
         }
 
         private void HandleBossDied()

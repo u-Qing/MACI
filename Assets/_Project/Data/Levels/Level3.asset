@@ -1,0 +1,73 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 096d2a98af0690d4e8ca342dc7375034, type: 3}
+  m_Name: Level3
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.LevelData
+  levelId: level3
+  levelNumber: 3
+  displayName: "\u4F3A\u670D\u5668\u5854"
+  sceneName: Level3
+  implemented: 1
+  t1: 300
+  t2: 420
+  t3: 600
+  firstClearCores: 10
+  sectors:
+  - displayName: "\u5E95\u5C64\u6A5F\u623F"
+    type: 0
+    waves:
+    - entries:
+      - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+        count: 4
+      - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+        count: 2
+    guardian: 0
+  - displayName: "\u51B7\u537B\u6A13\u5C64"
+    type: 1
+    waves:
+    - entries:
+      - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+        count: 5
+      - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+        count: 2
+    - entries:
+      - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+        count: 4
+      - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+        count: 3
+      - prefab: {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
+        count: 1
+    - entries:
+      - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+        count: 5
+      - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+        count: 2
+      - prefab: {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
+        count: 2
+    guardian: 0
+  - displayName: "\u6B0A\u9650\u9598\u9053"
+    type: 0
+    waves:
+    - entries:
+      - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+        count: 4
+      - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+        count: 2
+      - prefab: {fileID: 6357236154926013426, guid: c7f53b15c445a0245a1d9a696e3c61cb, type: 3}
+        count: 1
+    guardian: 0
+  - displayName: "\u62DC\u5360\u5EAD\u5D29\u89E3\u9AD4"
+    type: 2
+    waves: []
+    guardian: 0
+  guardianPool: []
+  maxHazardZones: 0

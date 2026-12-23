@@ -30,6 +30,7 @@ MonoBehaviour:
         count: 4
       - prefab: {fileID: 8699945601549733967, guid: fb1f8766e3829ae41bd56895eab6e889, type: 3}
         count: 2
+    guardian: 0
   - displayName: "\u6536\u8CBB\u7AD9\u5C01\u9396"
     type: 1
     waves:
@@ -42,15 +43,24 @@ MonoBehaviour:
       - prefab: {fileID: 2155354894816429732, guid: 408b445045812e745957a448aebe15e4, type: 3}
         count: 4
       - prefab: {fileID: 8699945601549733967, guid: fb1f8766e3829ae41bd56895eab6e889, type: 3}
-        count: 4
+        count: 3
+      - prefab: {fileID: 4420579239484769064, guid: 20d8628f25b85e74ab95b19ca46b9a9c, type: 3}
+        count: 1
+    guardian: 0
   - displayName: "\u65B7\u88C2\u6A4B\u9762"
     type: 0
     waves:
     - entries:
       - prefab: {fileID: 2155354894816429732, guid: 408b445045812e745957a448aebe15e4, type: 3}
-        count: 5
+        count: 4
       - prefab: {fileID: 8699945601549733967, guid: fb1f8766e3829ae41bd56895eab6e889, type: 3}
-        count: 3
+        count: 2
+      - prefab: {fileID: 7772365215312701168, guid: 20d8a812a4164294bb26e7358f75dd7c, type: 3}
+        count: 1
+    guardian: 0
   - displayName: "\u795E\u7D93\u5143\u6838\u5FC3"
     type: 2
     waves: []
+    guardian: 0
+  guardianPool: []
+  maxHazardZones: 0

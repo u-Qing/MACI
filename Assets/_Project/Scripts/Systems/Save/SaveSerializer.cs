@@ -30,11 +30,17 @@ namespace CyberInvasion
             player["unlockedSkills"] = Copy(data.playerData.unlockedSkills);
             player["bestRank"] = Copy(data.playerData.bestRank);
             player["bestTimeSec"] = Copy(data.playerData.bestTimeSec);
+            player["kills"] = Copy(data.playerData.kills);
+            player["achievements"] = Copy(data.playerData.achievements);
+            player["seen"] = Copy(data.playerData.seen);
             root["playerData"] = player;
 
             var settings = new Dictionary<string, object>();
             settings["masterVolume"] = data.settings.masterVolume;
             settings["bloomEnabled"] = data.settings.bloomEnabled;
+            settings["musicVolume"] = data.settings.musicVolume;
+            settings["sfxVolume"] = data.settings.sfxVolume;
+            settings["screenShake"] = data.settings.screenShake;
             root["settings"] = settings;
 
             return MiniJson.Serialize(root);
@@ -48,6 +54,8 @@ namespace CyberInvasion
             {
                 throw new FormatException("存檔最外層必須是 JSON 物件");
             }
+
+            SaveMigration.Upgrade(root); // 舊版逐步升級；無法升級時丟出 SaveVersionException（FR-6.2）
 
             SaveData data = SaveData.CreateDefault();
             data.saveVersion = GetString(root, "saveVersion", SaveData.CurrentVersion);
@@ -66,6 +74,11 @@ namespace CyberInvasion
                 data.playerData.unlockedSkills = ReadIntMap(GetObject(player, "unlockedSkills"));
                 data.playerData.bestRank = ReadStringMap(GetObject(player, "bestRank"));
                 data.playerData.bestTimeSec = ReadIntMap(GetObject(player, "bestTimeSec"));
+
+                // 以下三欄是後來加的；舊存檔沒有時為空，不需要升級版本
+                data.playerData.kills = ReadIntMap(GetObject(player, "kills"));
+                data.playerData.achievements = ReadIntMap(GetObject(player, "achievements"));
+                data.playerData.seen = ReadIntMap(GetObject(player, "seen"));
             }
 
             Dictionary<string, object> settings = GetObject(root, "settings");
@@ -73,6 +86,9 @@ namespace CyberInvasion
             {
                 data.settings.masterVolume = Clamp01((float)GetDouble(settings, "masterVolume", data.settings.masterVolume));
                 data.settings.bloomEnabled = GetBool(settings, "bloomEnabled", data.settings.bloomEnabled);
+                data.settings.musicVolume = Clamp01((float)GetDouble(settings, "musicVolume", data.settings.musicVolume));
+                data.settings.sfxVolume = Clamp01((float)GetDouble(settings, "sfxVolume", data.settings.sfxVolume));
+                data.settings.screenShake = GetBool(settings, "screenShake", data.settings.screenShake);
             }
 
             return data;

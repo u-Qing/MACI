@@ -68,9 +68,10 @@ namespace CyberInvasion
         private void Update()
         {
             InputHandler input = InputHandler.Instance;
-            if (input == null || !input.PausePressed)
+            bool loading = SceneLoader.Instance != null && SceneLoader.Instance.IsLoading;
+            if (input == null || loading || !input.PausePressed)
             {
-                return;
+                return; // 載入中按 ESC 會讓遊戲在載入畫面底下繼續跑
             }
 
             if (State == GameState.Gameplay)

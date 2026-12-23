@@ -13,6 +13,7 @@ namespace CyberInvasion
     public class ResourceSystem : MonoBehaviour
     {
         private readonly CoreWallet _wallet = new CoreWallet();
+        private readonly CoreWallet _chips = new CoreWallet(); // 賽博晶片，規則和核心相同
 
         public static ResourceSystem Instance { get; private set; }
 
@@ -27,6 +28,22 @@ namespace CyberInvasion
                 SyncFromSave();
                 return _wallet.Held;
             }
+        }
+
+        /// <summary>持有的賽博晶片（FR-3.5）。</summary>
+        public int CyberChips
+        {
+            get
+            {
+                SyncFromSave();
+                return _chips.Held;
+            }
+        }
+
+        /// <summary>本次關卡獲得、尚未結算的晶片。</summary>
+        public int RunChips
+        {
+            get { return _chips.Run; }
         }
 
         /// <summary>本次關卡拾取、尚未結算的核心。</summary>
@@ -69,12 +86,50 @@ namespace CyberInvasion
             Notify();
         }
 
+        public void AddRunChips(int amount)
+        {
+            if (amount > 0)
+            {
+                _chips.AddRun(amount);
+                Notify();
+            }
+        }
+
+        /// <summary>直接增加持有的晶片（除錯 F5 用）。</summary>
+        public void GrantChips(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            SyncFromSave();
+            _chips.Held += amount;
+            SyncToSave();
+            Notify();
+        }
+
+        /// <summary>花費晶片（技能升級）。不夠時回傳 false。</summary>
+        public bool SpendChips(int cost)
+        {
+            SyncFromSave();
+            if (!_chips.Spend(cost))
+            {
+                return false;
+            }
+
+            SyncToSave();
+            Notify();
+            return true;
+        }
+
         /// <summary>通關結算，回傳這次獲得的核心（緩衝＋首次通關獎勵）。</summary>
         public int CommitRun(LevelData level, bool firstClear)
         {
             SyncFromSave();
             int bonus = firstClear && level != null ? level.firstClearCores : 0;
             int gained = _wallet.Commit(bonus);
+            _chips.Commit(0);
             SyncToSave();
             Notify();
             return gained;
@@ -82,6 +137,7 @@ namespace CyberInvasion
 
         public void DiscardRun()
         {
+            _chips.DiscardRun();
             if (_wallet.Run == 0)
             {
                 Notify();
@@ -123,7 +179,7 @@ namespace CyberInvasion
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (mode == LoadSceneMode.Single && _wallet.Run > 0)
+            if (mode == LoadSceneMode.Single && (_wallet.Run > 0 || _chips.Run > 0))
             {
                 DiscardRun();
             }
@@ -135,6 +191,7 @@ namespace CyberInvasion
             if (save != null && save.Data != null)
             {
                 _wallet.Held = save.Data.playerData.energyCores;
+                _chips.Held = save.Data.playerData.cyberChips;
             }
         }
 
@@ -144,6 +201,7 @@ namespace CyberInvasion
             if (save != null && save.Data != null)
             {
                 save.Data.playerData.energyCores = _wallet.Held;
+                save.Data.playerData.cyberChips = _chips.Held;
             }
         }
 

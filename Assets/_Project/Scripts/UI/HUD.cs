@@ -7,7 +7,7 @@ namespace CyberInvasion
     /// <summary>
     /// 戰鬥 HUD v1（SDD §3.13、T09）：左上血條與核心數，底部技能列留位（Q／E／R）。
     /// 核心數由 ResourceSystem 呼叫 SetCores(持有, 本次)；技能冷卻由 T18／T21 呼叫 SetSkillCooldown。
-    /// Canvas 用 Scale With Screen Size 1920×1080、Match 0.5（TC-UI-01）。
+    /// Canvas 用 Scale With Screen Size 1920×1080、Expand（TC-UI-01）。
     /// </summary>
     public class HUD : MonoBehaviour
     {

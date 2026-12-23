@@ -2,6 +2,24 @@ using UnityEngine;
 
 namespace CyberInvasion
 {
+    /// <summary>自動測試的輸入來源（AutoPilot、RegressionProbe）；正式遊玩一律讀鍵盤與滑鼠。</summary>
+    public interface IInputSource
+    {
+        Vector2 Move { get; }
+
+        Vector2 AimWorld { get; }
+
+        bool FireHeld { get; }
+
+        bool DodgePressed { get; }
+
+        /// <param name="slot">0 = Q、1 = E、2 = R</param>
+        bool SkillPressed(int slot);
+
+        /// <summary>等同按下 ESC。</summary>
+        bool PausePressed { get; }
+    }
+
     /// <summary>
     /// 統一輸入（SDD §2.2、§3.2）。使用舊版 Input Manager，Player Settings 的
     /// Active Input Handling 必須是 Both。
@@ -24,6 +42,9 @@ namespace CyberInvasion
 
         public static InputHandler Instance { get; private set; }
 
+        /// <summary>設定後改讀這個來源，不讀鍵盤滑鼠。只有編輯器與開發版的測試工具會設定。</summary>
+        public static IInputSource Source { get; set; }
+
         /// <summary>false 時移動、射擊、閃避、技能都讀成「沒有輸入」；暫停鍵不受影響。</summary>
         public bool InputEnabled { get; set; } = true;
 
@@ -32,12 +53,14 @@ namespace CyberInvasion
         {
             get
             {
-                if (!InputEnabled || !LegacyInputAvailable())
+                if (!InputEnabled || (Source == null && !LegacyInputAvailable()))
                 {
                     return Vector2.zero;
                 }
 
-                Vector2 value = new Vector2(ReadAxis("Horizontal"), ReadAxis("Vertical"));
+                Vector2 value = Source != null
+                    ? Source.Move
+                    : new Vector2(ReadAxis("Horizontal"), ReadAxis("Vertical"));
                 return value.sqrMagnitude > 1f ? value.normalized : value;
             }
         }
@@ -47,6 +70,11 @@ namespace CyberInvasion
         {
             get
             {
+                if (Source != null)
+                {
+                    return Source.AimWorld;
+                }
+
                 Camera cam = GetCamera();
                 if (cam == null)
                 {
@@ -62,33 +90,33 @@ namespace CyberInvasion
 
         public bool FireHeld
         {
-            get { return InputEnabled && ReadMouseButton(0); }
+            get { return InputEnabled && (Source != null ? Source.FireHeld : ReadMouseButton(0)); }
         }
 
         public bool DodgePressed
         {
-            get { return InputEnabled && ReadKeyDown(dodgeKey); }
+            get { return InputEnabled && (Source != null ? Source.DodgePressed : ReadKeyDown(dodgeKey)); }
         }
 
         public bool SkillQ
         {
-            get { return InputEnabled && ReadKeyDown(skillQKey); }
+            get { return InputEnabled && (Source != null ? Source.SkillPressed(0) : ReadKeyDown(skillQKey)); }
         }
 
         public bool SkillE
         {
-            get { return InputEnabled && ReadKeyDown(skillEKey); }
+            get { return InputEnabled && (Source != null ? Source.SkillPressed(1) : ReadKeyDown(skillEKey)); }
         }
 
         public bool SkillR
         {
-            get { return InputEnabled && ReadKeyDown(skillRKey); }
+            get { return InputEnabled && (Source != null ? Source.SkillPressed(2) : ReadKeyDown(skillRKey)); }
         }
 
         /// <summary>ESC。不受 InputEnabled 影響，暫停中也能按。</summary>
         public bool PausePressed
         {
-            get { return ReadKeyDown(pauseKey); }
+            get { return ReadKeyDown(pauseKey) || (Source != null && Source.PausePressed); }
         }
 
         private void Awake()
@@ -108,6 +136,12 @@ namespace CyberInvasion
             {
                 Instance = null;
             }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            Source = null;
         }
 
         private Camera GetCamera()

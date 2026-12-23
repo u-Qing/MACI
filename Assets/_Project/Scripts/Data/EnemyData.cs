@@ -26,7 +26,16 @@ namespace CyberInvasion
         [Min(0f)] public float keepDistanceMin = 4f;
         [Min(0f)] public float keepDistanceMax = 7f;
 
-        [Header("掉落高能核心（FR-3.4：普通怪 1–2、Boss 20）")]
+        [Header("特化／菁英能力（P2：衝刺、陷阱、雷射、自爆…的共用數值）")]
+        [Min(0)] public int abilityDamage = 10;
+        [Min(0.1f)] public float abilityCooldown = 4f;
+        [Tooltip("出手前的預兆時間（秒）。")]
+        [Min(0f)] public float abilityWindup = 0.5f;
+        [Tooltip("效果持續時間（秒）：定身、反向操作、危害區…")]
+        [Min(0f)] public float abilityDuration = 1f;
+        [Min(0f)] public float abilityRange = 6f;
+
+        [Header("掉落高能核心（FR-3.4：普通怪 1–2、特化／菁英 5、Boss 20）")]
         [Min(0)] public int coreDropMin = 1;
         [Min(0)] public int coreDropMax = 2;
 

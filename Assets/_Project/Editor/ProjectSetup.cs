@@ -78,12 +78,12 @@ namespace CyberInvasion.EditorTools
                 }
 
                 message += "\n下一步：選單 CyberInvasion/2 建立 Level1 測試場景。";
-                EditorUtility.DisplayDialog("CyberInvasion 專案設定", message, "確定");
+                EditorKit.Dialog("CyberInvasion 專案設定", message, "確定");
             }
             catch (System.Exception exception)
             {
                 Debug.LogException(exception);
-                EditorUtility.DisplayDialog("CyberInvasion 專案設定失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
+                EditorKit.Dialog("CyberInvasion 專案設定失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
             }
         }
 

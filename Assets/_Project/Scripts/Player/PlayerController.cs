@@ -86,6 +86,12 @@ namespace CyberInvasion
         /// <summary>核心吸附範圍倍率（T18 磁吸模組設為 2）。</summary>
         public float PickupRangeMultiplier { get; set; } = 1f;
 
+        /// <summary>移動速度倍率（技能「輕量化」）。</summary>
+        public float MoveSpeedMultiplier { get; set; } = 1f;
+
+        /// <summary>負面狀態的移動倍率（PlayerDebuffs）：0 = 定身、負值 = 反向操作、小於 1 = 減速。不影響閃避。</summary>
+        public float DebuffMoveMultiplier { get; set; } = 1f;
+
         public bool IsAlive
         {
             get { return !_dead && Hp > 0; }
@@ -98,9 +104,12 @@ namespace CyberInvasion
             get { return _hitInvincibleLeft > 0f; }
         }
 
+        /// <summary>完全不受傷：打倒 Boss 之後由 LevelManager 開啟。</summary>
+        public bool Invulnerable { get; set; }
+
         public bool IsInvincible
         {
-            get { return IsDodgeInvincible || IsHitInvincible; }
+            get { return IsDodgeInvincible || IsHitInvincible || Invulnerable; }
         }
 
         public bool DodgeReady
@@ -370,7 +379,7 @@ namespace CyberInvasion
                 ChangeState(next);
             }
 
-            _desiredVelocity = MoveInput * stats.moveSpeed;
+            _desiredVelocity = MoveInput * (stats.moveSpeed * MoveSpeedMultiplier * DebuffMoveMultiplier);
             if (next == Attacking)
             {
                 FireTick();

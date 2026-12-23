@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace CyberInvasion
 {
+    /// <summary>掛在子彈 prefab 上的命中附加效果（例如干擾技能冷卻）。dealt 為實際扣血，0 表示被無敵或護盾擋下。</summary>
+    public interface IHitEffect
+    {
+        void OnHit(IDamageable target, int dealt);
+    }
+
     /// <summary>
     /// 子彈（玩家光束、怪物彈幕共用）。每幀用 CircleCast 掃過這一幀的移動路徑，高速也不會穿牆。
     /// 能打到哪些圖層由 Layer Collision Matrix 決定：PlayerBullet 打 Enemy、Environment；
@@ -23,6 +29,7 @@ namespace CyberInvasion
         private Action<Projectile> _release;
         private ContactFilter2D _filter;
         private bool _flying;
+        private IHitEffect _hitEffect;
 
         public int Damage
         {
@@ -34,9 +41,19 @@ namespace CyberInvasion
             get { return _direction; }
         }
 
+        public float Speed
+        {
+            get { return _speed; }
+        }
+
         public bool IsFlying
         {
             get { return _flying; }
+        }
+
+        private void Awake()
+        {
+            _hitEffect = GetComponent<IHitEffect>();
         }
 
         /// <param name="owner">發射者，路徑上碰到自己的碰撞體會略過。</param>
@@ -119,7 +136,11 @@ namespace CyberInvasion
             IDamageable target = other.GetComponentInParent<IDamageable>();
             if (target != null)
             {
-                CombatSystem.ApplyDamage(target, _damage);
+                int dealt = CombatSystem.ApplyDamage(target, _damage);
+                if (_hitEffect != null)
+                {
+                    _hitEffect.OnHit(target, dealt);
+                }
             }
 
             Despawn();

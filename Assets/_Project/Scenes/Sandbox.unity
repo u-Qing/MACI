@@ -933,6 +933,81 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &846995266
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 846995268}
+  - component: {fileID: 846995267}
+  m_Layer: 0
+  m_Name: MonsterLab
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &846995267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846995266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6fc02e7d95942f47b8d14ee3c3043fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.MonsterLab
+  enemies:
+  - {fileID: 2155354894816429732, guid: 408b445045812e745957a448aebe15e4, type: 3}
+  - {fileID: 8699945601549733967, guid: fb1f8766e3829ae41bd56895eab6e889, type: 3}
+  - {fileID: 4420579239484769064, guid: 20d8628f25b85e74ab95b19ca46b9a9c, type: 3}
+  - {fileID: 7772365215312701168, guid: 20d8a812a4164294bb26e7358f75dd7c, type: 3}
+  - {fileID: 6207041342472879480, guid: bb541df1789c1d647aa7dc5368cee3b0, type: 3}
+  - {fileID: 8438792973063092041, guid: cb0821f74bf33dc45bac6228f18e1aff, type: 3}
+  - {fileID: 9091327092366449511, guid: 612e989d579c77540952e461700b4936, type: 3}
+  - {fileID: 5055425720801923206, guid: cc4038d813cd9564e9541d213e9f7ee8, type: 3}
+  - {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+  - {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+  - {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
+  - {fileID: 6357236154926013426, guid: c7f53b15c445a0245a1d9a696e3c61cb, type: 3}
+  - {fileID: 9094375262217532494, guid: cf6ca06eff5a82049a0d9a96f35e900a, type: 3}
+  - {fileID: 3627909274191003111, guid: 6283e3f003d91e3489e315a5cf062e56, type: 3}
+  - {fileID: 7886894549699753685, guid: ba086aded4f8a1141a287119b794e003, type: 3}
+  - {fileID: 7674891248618827090, guid: ee7568dda0f02524ca2ecaf9b2418eb9, type: 3}
+  - {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+  - {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+  - {fileID: 966423718869810427, guid: 1ac012d22b6055941bfbb2cff2528aa6, type: 3}
+  bosses:
+  - {fileID: 2682200130635388020, guid: cb11a780e26e7e146a86178e7f0eaceb, type: 3}
+  - {fileID: 1812398750289352873, guid: a4892589a9ee5a843a468b088a410249, type: 3}
+  - {fileID: 6978639865282395550, guid: c295932827118f34ebec6b66d178e9b2, type: 3}
+  - {fileID: 5931538910233933160, guid: ffcbc72c5ce16824c91fc69a820ae584, type: 3}
+  - {fileID: 4464352305462368848, guid: c8f34949a02fcd84fb697ff30e3b43a1, type: 3}
+  guardians:
+  - {fileID: 4520513705826646689, guid: b3e6281a06a5829408b9db16993d1927, type: 3}
+  - {fileID: 1484709062562985139, guid: a613cbd5871564f45b26d7b16755a229, type: 3}
+  - {fileID: 3293922286051646691, guid: 01c3d646386a66b45ad010b2b5f992e1, type: 3}
+  - {fileID: 2269474286524777802, guid: 86e83db6a4c408b4399f8887d6bb14db, type: 3}
+--- !u!4 &846995268
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 846995266}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &906082676
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1670,8 +1745,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 200
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d6bc5d69d50bae64199589fbba373e79, type: 3}
-  m_Color: {r: 0.2, g: 0.95, b: 1, a: 1}
+  m_Sprite: {fileID: 21300000, guid: b42ab56b67b828840b1457ba1246ad3b, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -2287,3 +2362,4 @@ SceneRoots:
   - {fileID: 906082676}
   - {fileID: 1694543531}
   - {fileID: 2943505}
+  - {fileID: 846995268}

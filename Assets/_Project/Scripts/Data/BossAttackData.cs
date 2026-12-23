@@ -11,7 +11,10 @@ namespace CyberInvasion
         Spread,
 
         /// <summary>360° 環狀彈幕。</summary>
-        Radial
+        Radial,
+
+        /// <summary>旋轉的多臂彈幕（關卡 3–5 的 Boss）。</summary>
+        Spiral
     }
 
     /// <summary>

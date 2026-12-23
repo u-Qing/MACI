@@ -27,6 +27,8 @@ namespace CyberInvasion
         [SerializeField, Min(0f)] private float preferredDistanceMax = 8f;
         [Tooltip("不經過 Sector，場景開始就啟動（單獨測試 Boss 用）。")]
         [SerializeField] private bool activateOnStart;
+        [Tooltip("第五關的守關者（FR-1.3）：部位不計入評級，音樂不切換到第二階段。")]
+        [SerializeField] private bool guardian;
 
         private readonly StateMachine _fsm = new StateMachine();
         private readonly BossAttackRunner _runner = new BossAttackRunner();
@@ -65,6 +67,12 @@ namespace CyberInvasion
         public EnemyData Data
         {
             get { return data; }
+        }
+
+        /// <summary>第五關的守關者，不是這一關的 Boss。</summary>
+        public bool IsGuardian
+        {
+            get { return guardian; }
         }
 
         public int Hp { get; private set; }
@@ -227,6 +235,7 @@ namespace CyberInvasion
         {
             if (_fsm.Current == _dormant)
             {
+                Current = this; // 守關者登場時會暫時取代，輪到自己時要換回來
                 ChangeState(_active);
                 Debug.Log("[Boss] " + name + " 啟動");
             }
@@ -272,7 +281,7 @@ namespace CyberInvasion
                 _blocked.Add(part.BlockedAttack);
             }
 
-            if (RankSystem.Instance != null)
+            if (!guardian && RankSystem.Instance != null)
             {
                 RankSystem.Instance.RecordPartBroken();
             }

@@ -64,7 +64,7 @@ namespace CyberInvasion.EditorTools
 
             if (!File.Exists(Paths.Scene("Level1")) || !File.Exists(Paths.Scene("MainMenu")))
             {
-                EditorUtility.DisplayDialog("請先執行選單 1–3", "找不到 MainMenu 或 Level1 場景。請依序執行選單 CyberInvasion/1、2、3。", "確定");
+                EditorKit.Dialog("請先執行選單 1–3", "找不到 MainMenu 或 Level1 場景。請依序執行選單 CyberInvasion/1、2、3。", "確定");
                 return;
             }
 
@@ -105,13 +105,13 @@ namespace CyberInvasion.EditorTools
                 AssetDatabase.SaveAssets();
                 EditorSceneManager.OpenScene(Paths.Scene("MainMenu"), OpenSceneMode.Single);
                 Debug.Log("[CyberInvasion] M3 內容\n" + report);
-                EditorUtility.DisplayDialog("M3 內容", report +
+                EditorKit.Dialog("M3 內容", report +
                     "\n開啟 MainMenu 場景按 Play：開始遊戲 → 關卡選擇 → 技能樹／關卡 1。\n除錯：F3 核心 +50、F4 所有技能可用。", "確定");
             }
             catch (System.Exception exception)
             {
                 Debug.LogException(exception);
-                EditorUtility.DisplayDialog("建立 M3 內容失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
+                EditorKit.Dialog("建立 M3 內容失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
             }
         }
 
@@ -143,7 +143,7 @@ namespace CyberInvasion.EditorTools
             {
                 s.id = "skill_shield";
                 s.displayName = "電磁護盾";
-                s.description = "展開護盾 3 秒，最多吸收 30 傷害";
+                s.description = "護盾 3 秒，最多吸收 30 傷害";
                 s.type = SkillType.Active;
                 s.effect = SkillEffect.Shield;
                 s.slot = 1;
@@ -1057,7 +1057,7 @@ namespace CyberInvasion.EditorTools
         public static void DeleteSave()
         {
             string directory = Application.persistentDataPath;
-            if (!EditorUtility.DisplayDialog("刪除存檔", "刪除 " + SaveFileStore.MainPath(directory) + "？\n（核心、技能、通關紀錄都會清空）", "刪除", "取消"))
+            if (!EditorKit.Dialog("刪除存檔", "刪除 " + SaveFileStore.MainPath(directory) + "？\n（核心、技能、通關紀錄都會清空）", "刪除", "取消"))
             {
                 return;
             }

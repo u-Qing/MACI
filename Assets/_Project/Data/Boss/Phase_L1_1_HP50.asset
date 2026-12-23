@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9176a587ac0ade4ca70debb87727d23, type: 3}
+  m_Name: Phase_L1_1_HP50
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.BossPhaseData
+  hpThreshold: 0.5
+  attacks:
+  - {fileID: 11400000, guid: 393beb7f8888bca4a914849b2a17d8cf, type: 2}
+  - {fileID: 11400000, guid: 1cec5cd091abdcf4299426199a724431, type: 2}
+  - {fileID: 11400000, guid: e9f0d34623279bb46a4ac366cb62195a, type: 2}
+  attackInterval: 1.3499999
+  moveSpeed: 1.6200001
+  bgm: {fileID: 0}

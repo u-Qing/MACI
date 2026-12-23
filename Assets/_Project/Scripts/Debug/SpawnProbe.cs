@@ -46,6 +46,7 @@ namespace CyberInvasion
                 return;
             }
 
+            TestSave.Use(false); // 不把測試中的擊敗數記到玩家的存檔
             var before = new HashSet<EnemyBase>(FindObjectsByType<EnemyBase>(FindObjectsSortMode.None));
             spawn.Invoke(first, null);
 
@@ -83,6 +84,7 @@ namespace CyberInvasion
             {
                 Debug.Log("[SpawnProbe] " + Duration.ToString("F0") + " 秒內最近間距 " + _minDistance.ToString("F2")
                     + "，最快移動速度 " + _maxSpeed.ToString("F2") + " 單位/秒");
+                TestSave.Restore();
                 Destroy(gameObject);
             }
         }

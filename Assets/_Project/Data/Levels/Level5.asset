@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 096d2a98af0690d4e8ca342dc7375034, type: 3}
+  m_Name: Level5
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.LevelData
+  levelId: level5
+  levelNumber: 5
+  displayName: "\u7D42\u5C40\u6838\u5FC3"
+  sceneName: Level5
+  implemented: 1
+  t1: 450
+  t2: 630
+  t3: 900
+  firstClearCores: 10
+  sectors:
+  - displayName: "\u6B0A\u9650\u5916\u74B0"
+    type: 1
+    waves:
+    - entries:
+      - prefab: {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+        count: 4
+      - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+        count: 2
+    guardian: 1
+  - displayName: "\u8A18\u61B6\u9AD4\u8FF4\u5ECA"
+    type: 1
+    waves:
+    - entries:
+      - prefab: {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+        count: 5
+      - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+        count: 2
+    - entries:
+      - prefab: {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+        count: 4
+      - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+        count: 2
+      - prefab: {fileID: 966423718869810427, guid: 1ac012d22b6055941bfbb2cff2528aa6, type: 3}
+        count: 1
+    guardian: 1
+  - displayName: "\u6839\u76EE\u9304\u524D\u5EF3"
+    type: 1
+    waves:
+    - entries:
+      - prefab: {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+        count: 4
+      - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+        count: 3
+      - prefab: {fileID: 966423718869810427, guid: 1ac012d22b6055941bfbb2cff2528aa6, type: 3}
+        count: 1
+    - entries:
+      - prefab: {fileID: 3595315939982476863, guid: daeb65fe98fad8c478f662d5fe6675a9, type: 3}
+        count: 5
+      - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
+        count: 2
+      - prefab: {fileID: 966423718869810427, guid: 1ac012d22b6055941bfbb2cff2528aa6, type: 3}
+        count: 2
+    guardian: 1
+  - displayName: Root Genesis Behemoth
+    type: 2
+    waves: []
+    guardian: 0
+  guardianPool:
+  - {fileID: 4520513705826646689, guid: b3e6281a06a5829408b9db16993d1927, type: 3}
+  - {fileID: 1484709062562985139, guid: a613cbd5871564f45b26d7b16755a229, type: 3}
+  - {fileID: 3293922286051646691, guid: 01c3d646386a66b45ad010b2b5f992e1, type: 3}
+  - {fileID: 2269474286524777802, guid: 86e83db6a4c408b4399f8887d6bb14db, type: 3}
+  maxHazardZones: 8

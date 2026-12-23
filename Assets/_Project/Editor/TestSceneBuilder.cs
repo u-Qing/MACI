@@ -105,13 +105,13 @@ namespace CyberInvasion.EditorTools
                 }
 
                 Debug.Log("[CyberInvasion] Sandbox 測試場景\n" + report);
-                EditorUtility.DisplayDialog("Sandbox 測試場景",
+                EditorKit.Dialog("Sandbox 測試場景",
                     report + "\n按 Play 開始測試。操作：WASD 移動、滑鼠瞄準、左鍵射擊、Space 閃避、ESC 暫停、F2／F9／F10 除錯鍵。", "確定");
             }
             catch (System.Exception exception)
             {
                 Debug.LogException(exception);
-                EditorUtility.DisplayDialog("建立測試場景失敗", exception.Message, "確定");
+                EditorKit.Dialog("建立測試場景失敗", exception.Message, "確定");
             }
         }
 
@@ -121,7 +121,7 @@ namespace CyberInvasion.EditorTools
             {
                 if (LayerMask.LayerToName(GameLayers.All[i]) != GameLayers.Names[i])
                 {
-                    EditorUtility.DisplayDialog("請先做專案設定",
+                    EditorKit.Dialog("請先做專案設定",
                         "圖層 " + GameLayers.All[i] + " 不是 " + GameLayers.Names[i] + "。請先執行選單 CyberInvasion/1 專案設定。", "確定");
                     return false;
                 }
@@ -129,7 +129,7 @@ namespace CyberInvasion.EditorTools
 
             if (Resources.Load<TMP_Settings>("TMP Settings") == null)
             {
-                EditorUtility.DisplayDialog("缺少 TextMeshPro 資源",
+                EditorKit.Dialog("缺少 TextMeshPro 資源",
                     "請先執行 Window > TextMeshPro > Import TMP Essential Resources，再執行這個選單。", "確定");
                 return false;
             }

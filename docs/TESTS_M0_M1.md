@@ -1,6 +1,6 @@
 # M0–M1 驗收（T01–T09）
 
-對應 STD v1.9。全部在 **Sandbox** 測試場景按 Play 進行（先執行選單 CyberInvasion/1、2；選單 2 會建立並開啟 Sandbox）。Level1 是正式關卡，見 docs/TESTS_M2.md。
+對應 STD v2.0，結果記在 STR。全部在 **Sandbox** 測試場景（`Assets/_Project/Scenes/Sandbox.unity`）按 Play 進行。Level1 是正式關卡，見 docs/TESTS_M2.md。
 畫面左下角的除錯列會顯示 FPS、遊戲狀態、玩家狀態與 HP；Console 會記錄受傷、閃避與量測結果。
 
 ## 0. 單元測試
@@ -11,7 +11,7 @@ Window > General > Test Runner > EditMode > Run All：StateMachine、ObjectPool�
 
 | 案例 | 任務 | 操作 | 預期結果 |
 |---|---|---|---|
-| TC-REP-01（部分） | T01 | 依 README 推上 GitHub；在另一個資料夾 `git clone` 後用 Unity 開啟 | 可開啟、無紅字、選單 CyberInvasion 存在 |
+| TC-REP-01（部分） | T01 | 在另一個資料夾 `git clone` 後用 Unity 開啟 | 可開啟、無紅字、選單 CyberInvasion 存在 |
 | TC-LIC-01（清單） | T02 | 打開 docs/ASSETS.md | 每項素材都有作者、來源、授權 |
 | TC-STB-02 | T03 | 按 F9；再按 WASD 走動；選單 CyberInvasion > 開啟存檔與 error.log 資料夾 | Console 出現紅色例外但遊戲繼續；error.log 有這筆紀錄（時間、類型、訊息、堆疊） |
 | TC-MOV-01 | T04 | 分別按住 D、W、D＋W 各 3 秒以上。3 秒約走 15 單位，中途不能撞到東西：D 從場地中央出發；W 從場地下緣、右半邊（約 x = 12）出發；D＋W 從下緣中間偏右（約 x = 2）出發 | 除錯列與 Console 的「移動量測」三次 3 秒位移相同（約 15 單位） |
@@ -23,7 +23,7 @@ Window > General > Test Runner > EditMode > Run All：StateMachine、ObjectPool�
 | TC-DOD-02 | T06 | 連續快速按 Space | 每 1.0 秒最多閃避一次；冷卻中按下出現「閃避冷卻中……這次無效」 |
 | TC-DOD-03 | T06 | 閃避途中按 ESC，等 3 秒後再按 ESC；然後去碰紅色假人 | 繼續後閃避照常結束（「閃避結束，恢復受擊判定」），之後碰假人會扣血 |
 | TC-MOV-02 | T06 | 按 F2 切到 30、60、144，每次按住 D 3 秒（從場地中間往右，不要撞牆） | 三次「3 秒位移」差異 ≤ 5% |
-| TC-FSM-01 | T07 | 按 F10 讓 HP 歸零，再按 WASD、左鍵、Space | 玩家狀態 Die，角色變灰，無法移動、射擊、閃避 |
+| TC-FSM-01 | T07 | 按 F10 讓 HP 歸零，再按 WASD、左鍵、Space | 玩家狀態 Die，角色倒地，無法移動、射擊、閃避 |
 | TC-FSM-02 | T07 | 按 F10（999 傷害） | HP 顯示 0，不是負數 |
 | TC-FSM-03 | T07 | 貼著紅色假人，同時按住左鍵並連按 Space | 除錯列任何時候只顯示一個玩家狀態；Console 沒有錯誤 |
 | TC-HIT-01 | T07 | 持續貼著紅色假人 2 秒 | 每 0.5 秒最多扣一次 8（2 秒內最多 4 次），受擊無敵期間角色閃爍 |
@@ -31,25 +31,4 @@ Window > General > Test Runner > EditMode > Run All：StateMachine、ObjectPool�
 | TC-PAU-02 | T08 | 遊戲中切換到其他視窗（Alt＋Tab）再切回來 | 自動暫停，切回來仍停在暫停選單 |
 | TC-UI-01（HUD） | T09 | Game 視窗設 1920×1080 與 2560×1080 | 血條、核心數、技能列不變形、不被裁切；中文正常顯示（不是方框） |
 
-「重新開始」重新載入目前場景；「返回關卡選擇」會進入目前還是空的 LevelSelect 場景（T19 才做畫面）。
-
-## 2. STR 紀錄表
-
-| 案例 | 版本（commit） | 日期 | 結果 | 缺陷編號 |
-|---|---|---|---|---|
-| TC-STB-02 | | | | |
-| TC-MOV-01 | | | | |
-| TC-MOV-02 | | | | |
-| TC-MOV-03 | | | | |
-| TC-AIM-01 | | | | |
-| TC-AIM-02 | | | | |
-| TC-DOD-01 | | | | |
-| TC-DOD-02 | | | | |
-| TC-DOD-03 | | | | |
-| TC-FSM-01 | | | | |
-| TC-FSM-02 | | | | |
-| TC-FSM-03 | | | | |
-| TC-HIT-01 | | | | |
-| TC-PAU-01 | | | | |
-| TC-PAU-02 | | | | |
-| TC-UI-01（HUD） | | | | |
+「重新開始」重新載入目前場景；「返回關卡選擇」進入關卡選擇。

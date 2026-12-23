@@ -141,6 +141,43 @@ namespace CyberInvasion
             return true;
         }
 
+        public UpgradeCheck CheckUpgrade(string id)
+        {
+            int chips = ResourceSystem.Instance != null ? ResourceSystem.Instance.CyberChips : 0;
+            return SkillRules.CanUpgrade(GetNode(id), GetLevel(id), chips);
+        }
+
+        /// <summary>用賽博晶片升一級：扣晶片 → 記錄等級 → 存檔 → 通知（FR-3.5、FR-6.5）。</summary>
+        public bool TryUpgrade(string id, out UpgradeCheck result)
+        {
+            result = CheckUpgrade(id);
+            if (result != UpgradeCheck.Ok)
+            {
+                return false;
+            }
+
+            SkillNodeData node = GetNode(id);
+            RuntimeSkillState state = GetState(id);
+            int cost = SkillRules.UpgradeCost(node, state.Level);
+            if (!ResourceSystem.Instance.SpendChips(cost))
+            {
+                result = UpgradeCheck.NotEnoughChips;
+                return false;
+            }
+
+            state.Level++;
+            SaveSystem save = SaveSystem.Instance;
+            if (save != null && save.Data != null)
+            {
+                save.Data.playerData.unlockedSkills[id] = state.Level;
+                save.Save();
+            }
+
+            Debug.Log("[Skill] 「" + node.displayName + "」升到 Lv" + state.Level + "，花費 " + cost + " 晶片");
+            Notify();
+            return true;
+        }
+
         /// <summary>存檔重新讀取或重設後呼叫，重建執行期狀態。</summary>
         public void Reload()
         {

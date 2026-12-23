@@ -5,8 +5,8 @@ using UnityEngine.UI;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 主選單（FR-7.1、SDD §3.13）：開始遊戲 → 關卡選擇；製作群；離開遊戲。
-    /// 「設定」於 T26（M4）加入。
+    /// 主選單（FR-7.1、SDD §3.13）：開始遊戲 → 關卡選擇；製作群；離開遊戲。設定與資料庫由各自的元件負責。
+    /// 第一次開始遊戲會先播開場劇情；第五關通關後從結算畫面過來時播結局，接著打開製作群（FR-9.6）。
     /// </summary>
     public class MainMenuUI : MonoBehaviour
     {
@@ -15,6 +15,7 @@ namespace CyberInvasion
         [SerializeField] private Button quitButton;
         [SerializeField] private CreditsUI credits;
         [SerializeField] private TMP_Text versionText;
+        [SerializeField] private StoryUI story;
 
         private void Start()
         {
@@ -42,6 +43,13 @@ namespace CyberInvasion
             {
                 startButton.Select();
             }
+
+            bool ending = StoryUI.PendingEnding;
+            StoryUI.PendingEnding = false;
+            if (ending && story != null)
+            {
+                story.Play(Story.EndingKey, OpenCredits);
+            }
         }
 
         private void Update()
@@ -54,6 +62,18 @@ namespace CyberInvasion
         }
 
         public void StartGame()
+        {
+            SaveData save = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            if (story != null && Story.ShouldPlayOpening(save))
+            {
+                story.Play(Story.OpeningKey, GoToLevelSelect);
+                return;
+            }
+
+            GoToLevelSelect();
+        }
+
+        private static void GoToLevelSelect()
         {
             SceneLoader.Load(GameStateManager.LevelSelectScene);
         }

@@ -17,6 +17,9 @@ GameObject:
   - component: {fileID: 7718420521611162048}
   - component: {fileID: 6260885860976691008}
   - component: {fileID: 6620418230767824896}
+  - component: {fileID: 4401075196027586193}
+  - component: {fileID: 3843038983651223386}
+  - component: {fileID: 407072510500424993}
   m_Layer: 0
   m_Name: _Systems
   m_TagString: Untagged
@@ -143,3 +146,75 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.SceneLoader
   minimumShowTime: 0.5
+--- !u!114 &4401075196027586193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05fdfccc38de0224dbb6b8d3425752bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.AudioManager
+  musicClips:
+  - {fileID: 8300000, guid: 6dc646c0202371b46ad85bd94e480808, type: 3}
+  - {fileID: 8300000, guid: b61e515e5b7c7d444abd0d4965d44503, type: 3}
+  - {fileID: 8300000, guid: 83f7b4dc8a7ec1b4ca72140566534568, type: 3}
+  - {fileID: 8300000, guid: f314dea6e8d2b9d43bf6f48ea67cbc58, type: 3}
+  sfxClips:
+  - {fileID: 8300000, guid: 431909ad840aca34dbd76a5e716c1848, type: 3}
+  - {fileID: 8300000, guid: fbd146a6f7f4acf4daf21949ece2af55, type: 3}
+  - {fileID: 8300000, guid: 282a6c416083b2b48b2d793ee31c0b6b, type: 3}
+  - {fileID: 8300000, guid: de302ff4205f8fa4395b0058fe6948ca, type: 3}
+  - {fileID: 8300000, guid: d6583d2f2c5f47940afa256fd0e00e4e, type: 3}
+  - {fileID: 8300000, guid: 551b0121153f87049a2dba07c7254937, type: 3}
+  - {fileID: 8300000, guid: d58f2f51ac2859745b88f2ab7e8b4d71, type: 3}
+  - {fileID: 8300000, guid: 956e082511b5c8a4d995105ec052bb77, type: 3}
+  - {fileID: 8300000, guid: 9e785638f748b174c9ff11ae2be1a813, type: 3}
+  - {fileID: 8300000, guid: bb98c29096f7b3042b84f71a3c628ac9, type: 3}
+  - {fileID: 8300000, guid: 99e54e5e38c585d45bbfc82133d3967e, type: 3}
+  - {fileID: 8300000, guid: 4cd8cfcfd3be3fd4fbc38ac54918f65d, type: 3}
+  - {fileID: 8300000, guid: 75891dcf11554954eafa29e2bea225d2, type: 3}
+  - {fileID: 8300000, guid: 0b3efa25f260a2f488bcf666c7efc6be, type: 3}
+  - {fileID: 8300000, guid: 86a15a1dc8774b24db4fa0391c3254f8, type: 3}
+  - {fileID: 8300000, guid: 2970e4b3725fd50408cb2487a1afc645, type: 3}
+  - {fileID: 8300000, guid: 13f5d610277cb1b48a7f14854ba68173, type: 3}
+  - {fileID: 8300000, guid: 283d3106d0b3bb94faec3bb358d95bb0, type: 3}
+  - {fileID: 8300000, guid: 2bff14a29dacfb24faf86ed527ddd024, type: 3}
+  - {fileID: 8300000, guid: 3dbddf545c0f0d94c888f5c10f911cc4, type: 3}
+  - {fileID: 8300000, guid: 93f9e8a1d93e321489d1496bd295c569, type: 3}
+  musicVolume: 0.55
+  sfxVolume: 0.8
+  crossFade: 0.8
+  minInterval: 0.05
+--- !u!114 &3843038983651223386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4fb8860e97ce3145a580e2d60c4635c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.PerfMonitor
+--- !u!114 &407072510500424993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3263201664158511639}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f01d461c31ef92842903f1a056b0e870, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.LoadingSkin
+  background: {fileID: 21300000, guid: 76a4f23cc83294f43a9fbcd294396a6a, type: 3}
+  spinner: {fileID: 21300000, guid: 52ad0d07779b46a4b95ac4619344c310, type: 3}
+  barFill: {fileID: 21300000, guid: 40332f467a69a3348ab3b11ff6accc52, type: 3}
+  barLine: {fileID: 21300000, guid: ebbb73c57ca996c46be066c5bbb1629b, type: 3}
+  font: {fileID: 11400000, guid: a0342dfbfc9fd824da22f9b6b03069ac, type: 2}
