@@ -10,6 +10,8 @@ namespace CyberInvasion
     /// </summary>
     public class RangedShootBehaviour : EnemyBehaviour, IPoolUser
     {
+        private const float SniperSpeed = 10f; // 彈速到這裡就算狙擊，用比較尖銳的開火聲
+
         [SerializeField] private Projectile bulletPrefab;
         [SerializeField, Min(0f)] private float muzzleOffset = 0.5f;
         [SerializeField, Min(0.1f)] private float bulletLifetime = 3f;
@@ -71,6 +73,7 @@ namespace CyberInvasion
         private void Fire()
         {
             _shots++;
+            AudioManager.PlaySfx(Data.bulletSpeed >= SniperSpeed ? Sfx.SniperShoot : Sfx.EnemyShoot);
             Vector2 center = Owner.Position;
             Vector2 direction = EnemyAim.Lead(center, Owner.Target, BulletSpeed, _shots % 2 == 0 ? lead : 0f).normalized;
             if (_canFan)

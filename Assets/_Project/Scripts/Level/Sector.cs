@@ -308,7 +308,7 @@ namespace CyberInvasion
                 _waveDelayLeft = guardianDelay;
                 string guardianName = _guardianPrefab.Data != null ? _guardianPrefab.Data.displayName : _guardianPrefab.name;
                 NoticeUI.Show(guardianName + " 即將出現", guardianDelay + 0.6f);
-                AudioManager.PlaySfx(Sfx.Gate);
+                AudioManager.PlaySfx(Sfx.Guardian);
             }
         }
 

@@ -14,6 +14,7 @@ namespace CyberInvasion
         private CharacterVisual _visual;
         private DashBehaviour _dash;
         private float _revealLeft;
+        private bool _hidden;
 
         protected override void OnBind()
         {
@@ -44,6 +45,16 @@ namespace CyberInvasion
             float goal = near || attacking || _revealLeft > 0f ? 1f : hiddenAlpha;
             if (_visual != null)
             {
+                if (goal >= 1f && _hidden)
+                {
+                    _hidden = false;
+                    AudioManager.PlaySfx(Sfx.Stealth);
+                }
+                else if (goal < 1f && _visual.Alpha <= hiddenAlpha + 0.05f)
+                {
+                    _hidden = true;
+                }
+
                 _visual.Alpha = Mathf.MoveTowards(_visual.Alpha, goal, deltaTime * (goal > _visual.Alpha ? 8f : 1.5f));
             }
         }

@@ -60,6 +60,7 @@ namespace CyberInvasion
                     {
                         _phase = Phase.Windup;
                         _timer = Data.abilityWindup;
+                        AudioManager.PlaySfx(Sfx.BeamCharge);
                         _direction = VectorUtil.SafeNormalize(toTarget, Vector2.down);
                     }
 
@@ -80,6 +81,7 @@ namespace CyberInvasion
                         _phase = Phase.Firing;
                         _timer = fireTime;
                         _hit = false;
+                        AudioManager.PlaySfx(Sfx.BeamFire);
                     }
 
                     return;
@@ -122,6 +124,7 @@ namespace CyberInvasion
             if (effect == BeamEffect.Bind)
             {
                 PlayerDebuffs.For(player).Bind(Data.abilityDuration, bindSprite);
+                AudioManager.PlaySfx(Sfx.BindHit);
             }
         }
 

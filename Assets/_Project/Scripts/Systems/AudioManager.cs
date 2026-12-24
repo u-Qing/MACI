@@ -11,7 +11,7 @@ namespace CyberInvasion
     /// </summary>
     public class AudioManager : MonoBehaviour
     {
-        private const int Voices = 12;
+        private const int Voices = 20;
         private const float BossPhase2Ratio = 0.5f;
 
         [Tooltip("順序同 MusicTrack：選單、戰鬥、Boss、Boss 第二階段。")]
@@ -23,11 +23,64 @@ namespace CyberInvasion
         [SerializeField, Min(0.05f)] private float crossFade = 0.8f;
         [SerializeField, Min(0f)] private float minInterval = 0.05f;
 
-        // 第一個對應 Sfx.PerfectDodge，順序和 Sfx 相同：檔名，以及沒有音檔時代替的音效
-        private static readonly string[] ExtraFiles = { "sfx_perfect_dodge", "sfx_perk_open", "sfx_perk_pick" };
-        private static readonly Sfx[] ExtraFallbacks = { Sfx.Overload, Sfx.Shield, Sfx.SkillUnlock };
+        /// <summary>從 Resources/Sfx 讀取的音效。</summary>
+        private struct ExtraSound
+        {
+            public readonly string File;
+            public readonly Sfx? Fallback; // 沒有音檔時代替；null = 不出聲
+            public readonly float Interval; // 最短間隔，很多怪物同時開火時才不會太吵
+            public readonly bool Varies; // 每次音高略有不同
 
-        private readonly AudioClip[] _extraClips = new AudioClip[ExtraFiles.Length];
+            public ExtraSound(string file, Sfx? fallback, float interval, bool varies)
+            {
+                File = file;
+                Fallback = fallback;
+                Interval = interval;
+                Varies = varies;
+            }
+        }
+
+        // 第一個對應 Sfx.PerfectDodge，順序要和 Sfx 相同（AudioTests 檢查數量與檔案）
+        private static readonly ExtraSound[] ExtraSounds =
+        {
+            new ExtraSound("sfx_perfect_dodge", Sfx.Overload, 0.05f, false), // PerfectDodge
+            new ExtraSound("sfx_perk_open", Sfx.Shield, 0.05f, false), // PerkOpen
+            new ExtraSound("sfx_perk_pick", Sfx.SkillUnlock, 0.05f, false), // PerkPick
+            new ExtraSound("sfx_enemy_shoot", null, 0.09f, true), // EnemyShoot
+            new ExtraSound("sfx_sniper_shoot", null, 0.09f, true), // SniperShoot
+            new ExtraSound("sfx_enemy_charge", null, 0.2f, false), // EnemyCharge
+            new ExtraSound("sfx_enemy_dash", null, 0.12f, true), // EnemyDash
+            new ExtraSound("sfx_beam_charge", null, 0.2f, false), // BeamCharge
+            new ExtraSound("sfx_beam_fire", null, 0.05f, false), // BeamFire
+            new ExtraSound("sfx_bind_hit", null, 0.05f, false), // BindHit
+            new ExtraSound("sfx_trap_place", null, 0.25f, false), // TrapPlace
+            new ExtraSound("sfx_trap_hit", null, 0.05f, false), // TrapHit
+            new ExtraSound("sfx_field_place", null, 0.6f, false), // FieldPlace
+            new ExtraSound("sfx_stealth", null, 0.4f, false), // Stealth
+            new ExtraSound("sfx_decoy", null, 0.3f, false), // Decoy
+            new ExtraSound("sfx_split", null, 0.15f, true), // Split
+            new ExtraSound("sfx_blink", Sfx.Dodge, 0.15f, false), // Blink
+            new ExtraSound("sfx_escalate", Sfx.Overload, 0.05f, false), // Escalate
+            new ExtraSound("sfx_fuse", null, 0.3f, false), // Fuse
+            new ExtraSound("sfx_explode", Sfx.PartBreak, 0.08f, true), // Explode
+            new ExtraSound("sfx_shield_hit", null, 0.07f, true), // ShieldHit
+            new ExtraSound("sfx_shield_up", Sfx.Shield, 0.05f, false), // ShieldUp
+            new ExtraSound("sfx_shield_break", Sfx.PartBreak, 0.05f, false), // ShieldBreak
+            new ExtraSound("sfx_jam", null, 0.3f, false), // Jam
+            new ExtraSound("sfx_boss_charge", null, 0.05f, false), // BossCharge
+            new ExtraSound("sfx_boss_shoot", null, 0.08f, true), // BossShoot
+            new ExtraSound("sfx_boss_burst", null, 0.14f, true), // BossBurst
+            new ExtraSound("sfx_boss_phase", null, 0.05f, false), // BossPhase
+            new ExtraSound("sfx_summon", null, 0.5f, false), // Summon
+            new ExtraSound("sfx_guardian", Sfx.Warning, 0.05f, false), // Guardian
+            new ExtraSound("sfx_car", null, 3f, false), // Car
+            new ExtraSound("sfx_denied", null, 0.1f, false), // Denied
+            new ExtraSound("sfx_step", Sfx.Click, 0.05f, false), // Step
+            new ExtraSound("sfx_gate_close", Sfx.Gate, 0.05f, false), // GateClose
+            new ExtraSound("sfx_gate_open", Sfx.Gate, 0.05f, false), // GateOpen
+        };
+
+        private readonly AudioClip[] _extraClips = new AudioClip[ExtraSounds.Length];
         private readonly AudioSource[] _music = new AudioSource[2];
         private readonly float[] _weight = new float[2];
         private readonly AudioSource[] _voices = new AudioSource[Voices];
@@ -124,6 +177,13 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>Resources 裡的路徑；內建音效（sfxClips）回傳 null。</summary>
+        public static string ResourcePath(Sfx sound)
+        {
+            int extra = (int)sound - (int)Sfx.PerfectDodge;
+            return extra >= 0 && extra < ExtraSounds.Length ? "Sfx/" + ExtraSounds[extra].File : null;
+        }
+
         /// <summary>暫停、結算時把音樂轉小。</summary>
         public static float DuckFor(GameState state)
         {
@@ -167,16 +227,18 @@ namespace CyberInvasion
                 _voices[i] = CreateSource(false);
             }
 
-            _lastPlayed = new float[(int)Sfx.PerfectDodge + ExtraFiles.Length];
-            for (int i = 0; i < ExtraFiles.Length; i++)
+            _lastPlayed = new float[(int)Sfx.PerfectDodge + ExtraSounds.Length];
+            for (int i = 0; i < ExtraSounds.Length; i++)
             {
-                _extraClips[i] = Resources.Load<AudioClip>("Sfx/" + ExtraFiles[i]);
+                _extraClips[i] = Resources.Load<AudioClip>("Sfx/" + ExtraSounds[i].File);
             }
 
             for (int i = 0; i < _lastPlayed.Length; i++)
             {
                 _lastPlayed[i] = -10f;
             }
+
+            gameObject.AddComponent<AmbiencePlayer>();
         }
 
         private AudioSource CreateSource(bool loop)
@@ -276,7 +338,7 @@ namespace CyberInvasion
             }
 
             float now = Time.unscaledTime;
-            if (now - _lastPlayed[index] < minInterval)
+            if (now - _lastPlayed[index] < IntervalOf(sound))
             {
                 return;
             }
@@ -306,15 +368,28 @@ namespace CyberInvasion
             int extra = (int)sound - (int)Sfx.PerfectDodge;
             if (extra >= 0 && extra < _extraClips.Length)
             {
-                return _extraClips[extra] != null ? _extraClips[extra] : ClipOf(ExtraFallbacks[extra]);
+                Sfx? fallback = ExtraSounds[extra].Fallback;
+                return _extraClips[extra] != null || !fallback.HasValue ? _extraClips[extra] : ClipOf(fallback.Value);
             }
 
             int index = (int)sound;
             return index >= 0 && index < sfxClips.Length ? sfxClips[index] : null;
         }
 
+        private float IntervalOf(Sfx sound)
+        {
+            int extra = (int)sound - (int)Sfx.PerfectDodge;
+            return extra >= 0 && extra < ExtraSounds.Length ? Mathf.Max(minInterval, ExtraSounds[extra].Interval) : minInterval;
+        }
+
         private static bool VariesPitch(Sfx sound)
         {
+            int extra = (int)sound - (int)Sfx.PerfectDodge;
+            if (extra >= 0 && extra < ExtraSounds.Length)
+            {
+                return ExtraSounds[extra].Varies;
+            }
+
             return sound == Sfx.Shoot || sound == Sfx.Hit || sound == Sfx.EnemyDie || sound == Sfx.Pickup;
         }
 

@@ -21,7 +21,7 @@ namespace CyberInvasion.EditorTools
         private const string Game = Paths.Art + "/Game";
         private const string Icons = Paths.Resources + "/SkillIcons";
         private const string PerkIcons = Paths.Resources + "/PerkIcons";
-        private const int RunSounds = 3; // Resources/Sfx：精準閃避、強化出現、選好強化
+        private const int RunSounds = 35; // Resources/Sfx：精準閃避與強化 3 個、怪物 Boss 與場景 32 個
 
         // 閃白由 Flash 圖層負責；底色略暗，Boss 蓄力時 BossController 的明暗閃爍才看得出來。
         private static readonly Color Tint = new Color(0.88f, 0.88f, 0.88f, 1f);
@@ -76,7 +76,15 @@ namespace CyberInvasion.EditorTools
                 P2Builder.Build(report);
 
                 DeathGhost ghost = CharacterInstaller.EnsureGhostPrefab(report);
-                EditPrefab("Player", report, CharacterInstaller.SetupPlayer);
+                EditPrefab("Player", report, root =>
+                {
+                    CharacterInstaller.SetupPlayer(root);
+                    Transform shield = root.transform.Find("ShieldVisual"); // 圓環佔位圖換成能量罩，直徑一樣是 1 單位
+                    if (shield != null)
+                    {
+                        shield.GetComponent<SpriteRenderer>().sprite = Import(Game + "/Combat/shield_bubble.png", 256f);
+                    }
+                });
                 EditPrefab("Enemy_TrojanHorse", report, root =>
                     CharacterInstaller.SetupEnemy(root, "trojan_horse", 170f, Tint, new Vector2(0.026f, 0.02f), -0.46f, ghost));
                 EditPrefab("Enemy_PacketBlocker", report, root =>
@@ -124,8 +132,16 @@ namespace CyberInvasion.EditorTools
                 });
                 EditPrefab("SniperBullet", report, root =>
                     Replace(root.transform, null, Import(Game + "/Combat/bullet_sniper.png", 68f), Color.white));
-                EditPrefab("FX_EnemyDeath", report, root => AddSpawnSound(root, Sfx.EnemyDie));
-                EditPrefab("FX_PartBreak", report, root => AddSpawnSound(root, Sfx.PartBreak));
+                EditPrefab("FX_EnemyDeath", report, root =>
+                {
+                    AddSpawnSound(root, Sfx.EnemyDie);
+                    DressBurst(root, 3);
+                });
+                EditPrefab("FX_PartBreak", report, root =>
+                {
+                    AddSpawnSound(root, Sfx.PartBreak);
+                    DressBurst(root, 4);
+                });
                 EditPrefab("EnemyBullet", report, root =>
                     Replace(root.transform, null, Import(Game + "/Combat/bullet_enemy.png", 68f), Color.white));
                 EditPrefab("BossBullet", report, root =>
@@ -314,6 +330,28 @@ namespace CyberInvasion.EditorTools
             if (renderer != null)
             {
                 renderer.enabled = false;
+            }
+        }
+
+        /// <summary>爆散特效換掉方塊佔位圖：火花用拖尾光條，每 shardEvery 個換成一塊數據碎片；顏色與數量不變。</summary>
+        private static void DressBurst(GameObject root, int shardEvery)
+        {
+            Sprite spark = Import(Game + "/Combat/fx_spark.png", 128f);
+            Sprite shard = Import(Game + "/Combat/fx_shard.png", 128f);
+            foreach (SpriteRenderer renderer in root.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                int number;
+                if (renderer.name.StartsWith("Spark") && int.TryParse(renderer.name.Substring(5), out number))
+                {
+                    bool piece = number % shardEvery == 0;
+                    renderer.sprite = piece ? shard : spark;
+                    renderer.transform.localScale = piece ? new Vector3(0.24f, 0.24f, 1f) : new Vector3(0.6f, 0.16f, 1f);
+                }
+                else if (renderer.name.StartsWith("Bit"))
+                {
+                    renderer.sprite = shard;
+                    renderer.transform.localScale = new Vector3(0.18f, 0.18f, 1f);
+                }
             }
         }
 
@@ -583,7 +621,7 @@ namespace CyberInvasion.EditorTools
             string[] additions =
             {
                 "角色、怪物、場景、劇情、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜art_source｜自製",
-                "背景音樂 4 首、音效 " + (SfxFiles.Length + RunSounds) + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source｜自製"
+                "背景音樂 4 首、音效 " + (SfxFiles.Length + RunSounds) + " 個、環境音 5 段｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source｜自製"
             };
             foreach (CreditsSection section in credits.sections)
             {

@@ -119,6 +119,7 @@ namespace CyberInvasion
                 }
             }
 
+            AudioManager.PlaySfx(Sfx.Summon);
             NoticeUI.Show("Root Genesis 呼叫子行程", 1.6f);
         }
     }

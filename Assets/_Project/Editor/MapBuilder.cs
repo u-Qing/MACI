@@ -144,9 +144,10 @@ namespace CyberInvasion.EditorTools
             bossObject.transform.position = map.Find('B');
 
             PaintTiles(root, map, level);
+            BuildDecor(root, map, level);
             BuildWalls(root, map);
             BuildCovers(root, map, level);
-            List<Door> doors = BuildDoors(root, map);
+            List<Door> doors = BuildDoors(root, map, level);
             BuildSectors(root, map, data, doors, bossObject.GetComponent<BossController>(), player.transform.position);
 
             GameObject cameraObject = TestSceneBuilder.FindRoot(scene, "Main Camera");
@@ -220,9 +221,117 @@ namespace CyberInvasion.EditorTools
                             break;
                         default:
                             ground.SetTile(cell, floors[FloorVariant(x, y, level)]);
+                            ground.SetTileFlags(cell, TileFlags.None);
+                            ground.SetColor(cell, ZoneTints[Mathf.Clamp(ZoneAt(map, x, y), 0, 3)]);
                             break;
                     }
                 }
+            }
+        }
+
+        // 四區的地板色調略有不同，走過閘門看得出換了一區
+        private static readonly Color[] ZoneTints =
+        {
+            Color.white, new Color(0.78f, 0.95f, 1f, 1f), new Color(1f, 0.84f, 0.8f, 1f), new Color(0.88f, 0.76f, 1f, 1f)
+        };
+
+        // 各關的點綴色，區域編號用
+        private static readonly Color[] Accents =
+        {
+            new Color(0.69f, 0.48f, 1f, 1f), new Color(0.24f, 1f, 0.85f, 1f), new Color(1f, 0.35f, 0.82f, 1f),
+            new Color(0.56f, 0.94f, 1f, 1f), new Color(1f, 0.78f, 0.18f, 1f)
+        };
+
+        /// <summary>這一格地板屬於第幾區；掩體、玩家與 Boss 起點看左右鄰格。</summary>
+        private static int ZoneAt(Map map, int x, int y)
+        {
+            for (int step = 0; step < 4; step++)
+            {
+                int zone = Mathf.Max(RegionOf(map.At(x - step, y)), RegionOf(map.At(x + step, y)));
+                if (zone >= 0)
+                {
+                    return zone;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>由座標決定的固定亂數 0–99，重建後長得一樣。</summary>
+        private static int Roll(int x, int y, int salt)
+        {
+            int roll = ((x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)) & 0x7fffffff;
+            return (roll / 7) % 100;
+        }
+
+        // ---------------- 裝飾（沒有碰撞，不影響玩法）----------------
+
+        private static void BuildDecor(GameObject root, Map map, int level)
+        {
+            GameObject group = Level1Builder.Group(root, "Decor");
+            string folder = Paths.Art + "/Game/Maps/level" + level;
+            var marks = new Sprite[4];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                marks[i] = ArtInstaller.Import(folder + "/decor_" + i + ".png", 128f);
+            }
+
+            var props = new Sprite[2];
+            for (int i = 0; i < props.Length; i++)
+            {
+                props[i] = ArtInstaller.Import(folder + "/wallprop_" + i + ".png", 128f);
+            }
+
+            var min = new[] { Vector2.positiveInfinity, Vector2.positiveInfinity, Vector2.positiveInfinity, Vector2.positiveInfinity };
+            var max = new[] { Vector2.negativeInfinity, Vector2.negativeInfinity, Vector2.negativeInfinity, Vector2.negativeInfinity };
+            for (int y = 0; y < map.Height; y++)
+            {
+                for (int x = 0; x < map.Width; x++)
+                {
+                    char symbol = map.At(x, y);
+                    if (symbol == '#')
+                    {
+                        // 牆的正面每隔幾格掛一個螢幕或設備
+                        int zone = RegionOf(map.At(x, y + 1));
+                        if (zone >= 0 && x % 4 == 2)
+                        {
+                            GameObject prop = EditorKit.Child(group, "WallProp", Center(x, y), Vector2.one);
+                            EditorKit.AddSprite(prop, props[(x / 4 + y + zone) % 2], Color.white, -49);
+                            prop.AddComponent<DecorPulse>();
+                        }
+
+                        continue;
+                    }
+
+                    int region = RegionOf(symbol);
+                    if (region < 0)
+                    {
+                        continue;
+                    }
+
+                    min[region] = Vector2.Min(min[region], Center(x, y));
+                    max[region] = Vector2.Max(max[region], Center(x, y));
+                    if (symbol < '0' || symbol > '3' || Roll(x, y, level) >= 9)
+                    {
+                        continue;
+                    }
+
+                    GameObject mark = EditorKit.Child(group, "FloorMark", Center(x, y), Vector2.one);
+                    EditorKit.AddSprite(mark, marks[Roll(x, y, level + 11) % 4], Color.white, -95);
+                }
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                if (min[i].x > max[i].x)
+                {
+                    continue;
+                }
+
+                GameObject number = EditorKit.Child(group, "ZoneNumber" + (i + 1), (min[i] + max[i]) * 0.5f, Vector2.one);
+                Color color = Accents[level - 1];
+                color.a = 0.2f;
+                EditorKit.AddSprite(number, ArtInstaller.Import(Paths.Art + "/Game/Level/zone_" + (i + 1) + ".png", 128f), color, -94);
             }
         }
 
@@ -299,7 +408,14 @@ namespace CyberInvasion.EditorTools
         private static void BuildCovers(GameObject root, Map map, int level)
         {
             GameObject group = Level1Builder.Group(root, "Covers");
-            Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Maps/level" + level + "/cover.png", 128f);
+            string folder = Paths.Art + "/Game/Maps/level" + level;
+            Sprite[] sprites =
+            {
+                ArtInstaller.Import(folder + "/cover.png", 128f),
+                ArtInstaller.Import(folder + "/cover_1.png", 128f),
+                ArtInstaller.Import(folder + "/cover_2.png", 128f)
+            };
+            var placed = new int[4];
             for (int y = 0; y < map.Height; y++)
             {
                 for (int x = 0; x < map.Width; x++)
@@ -309,6 +425,7 @@ namespace CyberInvasion.EditorTools
                         continue;
                     }
 
+                    int zone = Mathf.Clamp(ZoneAt(map, x, y), 0, 3);
                     GameObject cover = EditorKit.Child(group, "Cover", Center(x, y), Vector2.one);
                     cover.layer = GameLayers.Environment;
                     var box = cover.AddComponent<BoxCollider2D>();
@@ -317,7 +434,7 @@ namespace CyberInvasion.EditorTools
 
                     // 圖高 2.5 單位，底部對齊格子，上半部會遮住站在後面的角色
                     GameObject visual = EditorKit.Child(cover, "Visual", new Vector2(0f, 0.25f), Vector2.one);
-                    EditorKit.AddSprite(visual, sprite, Color.white, 5);
+                    EditorKit.AddSprite(visual, sprites[(placed[zone]++ + zone) % sprites.Length], Color.white, 5); // 每區三種輪流，碰撞都一樣
                     EditorKit.SetFloat(visual.AddComponent<YSort>(), "footOffset", -1.2f);
                 }
             }
@@ -325,10 +442,10 @@ namespace CyberInvasion.EditorTools
 
         // ---------------- 閘門與區域 ----------------
 
-        private static List<Door> BuildDoors(GameObject root, Map map)
+        private static List<Door> BuildDoors(GameObject root, Map map, int level)
         {
             GameObject group = Level1Builder.Group(root, "Gates");
-            Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Level/gate.png", 128f, 0f, true);
+            Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Level/gate_" + level + ".png", 128f, 0f, true);
             var doors = new List<Door>();
             for (int y = 0; y < map.Height; y++)
             {

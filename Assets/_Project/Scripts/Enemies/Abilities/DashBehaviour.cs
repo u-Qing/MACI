@@ -70,6 +70,7 @@ namespace CyberInvasion
                         HideLine();
                         _left = dashDistance;
                         _phase = Phase.Dashing;
+                        AudioManager.PlaySfx(Sfx.EnemyDash);
                     }
 
                     break;
@@ -101,6 +102,7 @@ namespace CyberInvasion
             _direction = snapToEight ? EnemyTools.SnapToEight(toTarget) : VectorUtil.SafeNormalize(toTarget, Vector2.down);
             _phase = Phase.Windup;
             _timer = Data.abilityWindup;
+            AudioManager.PlaySfx(Sfx.EnemyCharge);
             Owner.SetDesiredVelocity(Vector2.zero);
         }
 

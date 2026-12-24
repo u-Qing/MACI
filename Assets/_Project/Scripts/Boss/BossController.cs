@@ -351,6 +351,10 @@ namespace CyberInvasion
             {
                 _phaseIndex++;
                 Debug.Log("[Boss] 進入第 " + (_phaseIndex + 1) + " 階段");
+                if (Hp > 0)
+                {
+                    AudioManager.PlaySfx(Sfx.BossPhase);
+                }
             }
         }
 
@@ -449,6 +453,7 @@ namespace CyberInvasion
             }
 
             _holdTime = 0f;
+            AudioManager.PlaySfx(Sfx.BossCharge);
             _runner.Begin(attack, BossBrain.Windup(attack.windupMin, attack.windupMax, player.DodgeReady, UnityEngine.Random.value));
         }
 
@@ -486,6 +491,8 @@ namespace CyberInvasion
             Vector2 aim = player != null ? Aim(attack, waveIndex, origin, player) : Vector2.down;
             Vector2[] directions = BossAttackMath.WaveDirections(attack.pattern, aim, attack.bulletsPerWave,
                 attack.spreadAngle, waveIndex);
+            bool allAround = attack.pattern == BossAttackPattern.Radial || attack.pattern == BossAttackPattern.Spiral;
+            AudioManager.PlaySfx(allAround ? Sfx.BossBurst : Sfx.BossShoot);
             foreach (Vector2 direction in directions)
             {
                 PoolRegistry.FireProjectile(bulletPrefab, origin + direction * 0.3f, direction, BulletSpeed(attack),

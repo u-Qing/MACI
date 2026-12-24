@@ -53,7 +53,7 @@
 
 ## 測試
 
-- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 171 個。
+- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 173 個。
 - **自動測試工具**：選單 CyberInvasion → 工具，可以自動玩完五關、量測瞄準誤差、碰撞、存檔、怪物機制與每個畫面的版面，對照表見 [docs/AUTOTEST.md](docs/AUTOTEST.md)。
 - **手動步驟**：`docs/TESTS_*.md`，編號與 STD 相同；結果記在 STR。
 - **開發版按鍵**（v1.0 不作用）：F1 效能監看、F2 幀率、F3 核心 +50、F4 技能全開、F5 晶片 +10、F9 測試例外、F10 受到 999 傷害；Sandbox 場景按 Tab 開怪物測試場。

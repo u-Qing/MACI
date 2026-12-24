@@ -137,6 +137,7 @@ namespace CyberInvasion
                 CombatSystem.ApplyDamage(player, _damage);
                 debuffs.Invert(_effectSeconds);
                 RingBurst.Play(transform.position, radius * 1.4f, color);
+                AudioManager.PlaySfx(Sfx.TrapHit);
                 End();
                 return;
             }

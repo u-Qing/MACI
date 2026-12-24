@@ -56,6 +56,7 @@ namespace CyberInvasion
 
                 _lit = true;
                 _windupLeft = Data.abilityWindup;
+                AudioManager.PlaySfx(Sfx.Fuse);
             }
 
             Owner.SetDesiredVelocity(Vector2.zero);
@@ -73,7 +74,7 @@ namespace CyberInvasion
         {
             Vector2 center = Owner.Position;
             RingBurst.Play(center, radius, color);
-            AudioManager.PlaySfx(Sfx.PartBreak);
+            AudioManager.PlaySfx(Sfx.Explode);
             EnemyTools.HitPlayer(center, radius + 0.2f, Data.abilityDamage);
             Owner.Kill();
         }

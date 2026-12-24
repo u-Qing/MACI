@@ -17,6 +17,7 @@ namespace CyberInvasion
             }
 
             skills.Jam(seconds);
+            AudioManager.PlaySfx(Sfx.Jam);
             NoticeUI.Show("技能冷卻被擾動", 1.2f);
         }
     }

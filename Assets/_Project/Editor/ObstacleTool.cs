@@ -32,13 +32,14 @@ namespace CyberInvasion.EditorTools
                 var box = car.AddComponent<BoxCollider2D>();
                 box.size = new Vector2(1.8f, 1.2f);
                 box.offset = new Vector2(0f, -0.15f);
-                SetTravel(car.AddComponent<MovingObstacle>());
+                var obstacle = car.AddComponent<MovingObstacle>();
+                SetTravel(obstacle);
 
-                // 沿用掩體的廢車圖，染成橘色，和不會動的掩體區分
-                GameObject visual = EditorKit.Child(car, "Visual", new Vector2(0f, 0.25f), Vector2.one);
-                Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Maps/level1/cover.png", 128f);
-                EditorKit.AddSprite(visual, sprite, new Color(1f, 0.72f, 0.45f, 1f), 5);
-                EditorKit.SetFloat(visual.AddComponent<YSort>(), "footOffset", -1.2f);
+                // 側面的橘色懸浮車，車頭朝右；往左開時由 MovingObstacle 左右翻轉
+                GameObject visual = EditorKit.Child(car, "Visual", new Vector2(0f, -0.1f), Vector2.one);
+                Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Level/car_runaway.png", 128f);
+                EditorKit.SetRef(obstacle, "visual", EditorKit.AddSprite(visual, sprite, Color.white, 5));
+                EditorKit.SetFloat(visual.AddComponent<YSort>(), "footOffset", -0.75f);
                 return true;
             });
         }

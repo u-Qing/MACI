@@ -27,7 +27,7 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | 重玩玩法量測 | TC-RUN-01–07 | `[Run]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（171 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（173 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 

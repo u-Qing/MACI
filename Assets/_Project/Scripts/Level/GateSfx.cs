@@ -23,7 +23,7 @@ namespace CyberInvasion
             }
 
             _wasOpen = _gate.IsOpen;
-            AudioManager.PlaySfx(Sfx.Gate);
+            AudioManager.PlaySfx(_wasOpen ? Sfx.GateOpen : Sfx.GateClose);
         }
     }
 }

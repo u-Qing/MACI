@@ -116,7 +116,7 @@ namespace CyberInvasion
                     ShowStep();
                 }
 
-                AudioManager.PlaySfx(Sfx.Click);
+                AudioManager.PlaySfx(Sfx.Step);
             }
 
             ResourceSystem resources = ResourceSystem.Instance;

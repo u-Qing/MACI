@@ -54,7 +54,7 @@ namespace CyberInvasion
             }
 
             RingBurst.Play(Owner.Position, 2.5f, tint);
-            AudioManager.PlaySfx(Sfx.Overload);
+            AudioManager.PlaySfx(Sfx.Escalate);
             NoticeUI.Show(Data.displayName + " 取得 Root 權限！", 1.6f);
         }
     }

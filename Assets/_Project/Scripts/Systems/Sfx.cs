@@ -28,7 +28,41 @@ namespace CyberInvasion
         // 以下由 AudioManager 從 Resources/Sfx 讀取；沒有音檔時用原本的音效代替
         PerfectDodge,
         PerkOpen,
-        PerkPick
+        PerkPick,
+
+        // 怪物、Boss 與場景
+        EnemyShoot,
+        SniperShoot,
+        EnemyCharge,
+        EnemyDash,
+        BeamCharge,
+        BeamFire,
+        BindHit,
+        TrapPlace,
+        TrapHit,
+        FieldPlace,
+        Stealth,
+        Decoy,
+        Split,
+        Blink,
+        Escalate,
+        Fuse,
+        Explode,
+        ShieldHit,
+        ShieldUp,
+        ShieldBreak,
+        Jam,
+        BossCharge,
+        BossShoot,
+        BossBurst,
+        BossPhase,
+        Summon,
+        Guardian,
+        Car,
+        Denied,
+        Step,
+        GateClose,
+        GateOpen
     }
 
     /// <summary>背景音樂編號（FR-7.1）。順序對應 AudioManager 的 musicClips。</summary>

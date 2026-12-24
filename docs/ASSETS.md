@@ -11,7 +11,7 @@
 
 ## 自製素材
 
-作者都是第 14 組。圖片以 Claude（AI）協助繪製，原稿與產生程式在 `art_source/`；音樂與音效以 Claude（AI）編寫程式合成，沒有取樣素材，程式在 `audio_source/synth.py`。
+作者都是第 14 組。圖片以 Claude（AI）協助繪製，原稿與產生程式在 `art_source/`；音樂與音效以 Claude（AI）編寫程式合成，沒有取樣素材，程式在 `audio_source/`。
 
 | 檔案（張／個） | 用途 | 加入日期 |
 |---|---|---|
@@ -28,5 +28,9 @@
 | Audio/SFX（21） | 音效 | 2026-12-22 |
 | Resources/PerkIcons（12） | 三選一強化的圖示；程式 `art_source/extras.py` | 2026-12-23 |
 | Resources/Sfx（3） | 精準閃避、強化出現、選好強化的音效；程式 `audio_source/extras.py` | 2026-12-23 |
-| square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
+| Art/Game/Maps（40）、Art/Game/Level（10） | 每關 2 種新掩體、4 種地面痕跡、2 種牆面設備；五關閘門、失控車輛、區域編號；程式 `art_source/gen11.py` | 2026-12-24 |
+| Art/Game/Combat（3） | 爆散的火花與碎片、電磁護盾；程式 `art_source/gen11.py` | 2026-12-24 |
+| Resources/Sfx（32） | 怪物、Boss、陷阱、護盾、閘門等音效；程式 `audio_source/combat.py` | 2026-12-24 |
+| Resources/Ambience（5） | 五關環境音，各 24 秒循環；程式 `audio_source/combat.py` | 2026-12-24 |
+| square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、介面底色 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

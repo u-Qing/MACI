@@ -86,8 +86,12 @@ namespace CyberInvasion
             if (Durability <= 0)
             {
                 RingBurst.Play(transform.position, mode == ShieldMode.Ring ? 3f : 1.4f, _color);
-                AudioManager.PlaySfx(Sfx.PartBreak);
+                AudioManager.PlaySfx(Sfx.ShieldBreak);
                 SetUp(false);
+            }
+            else
+            {
+                AudioManager.PlaySfx(Sfx.ShieldHit);
             }
 
             return 0; // 擋下來的傷害不算命中
@@ -121,6 +125,7 @@ namespace CyberInvasion
                     if (_timer <= 0f)
                     {
                         SetUp(true);
+                        AudioManager.PlaySfx(Sfx.ShieldUp);
                     }
                 }
             }
@@ -130,6 +135,10 @@ namespace CyberInvasion
                 if (_timer <= 0f)
                 {
                     SetUp(!IsUp);
+                    if (IsUp)
+                    {
+                        AudioManager.PlaySfx(Sfx.ShieldUp);
+                    }
                 }
 
                 transform.Rotate(0f, 0f, 25f * dt);

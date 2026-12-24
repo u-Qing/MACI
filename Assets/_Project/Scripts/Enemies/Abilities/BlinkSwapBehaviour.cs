@@ -57,7 +57,7 @@ namespace CyberInvasion
         {
             RingBurst.Play(a, 1.1f, RingColor);
             RingBurst.Play(b, 1.1f, RingColor);
-            AudioManager.PlaySfx(Sfx.Dodge);
+            AudioManager.PlaySfx(Sfx.Blink);
         }
 
         private EnemyBase FindPartner()

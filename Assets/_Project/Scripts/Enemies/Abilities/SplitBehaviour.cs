@@ -47,6 +47,7 @@ namespace CyberInvasion
             Vector2 position = Steering.ClampToWall(Owner.Position, Owner.Position + side);
             EnemyBase copy = Instantiate(copyPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
             RingBurst.Play(position, 1f, new Color(0.7f, 1f, 0.2f, 0.9f));
+            AudioManager.PlaySfx(Sfx.Split);
             Sector sector = LevelManager.Instance != null ? LevelManager.Instance.CurrentSector : null;
             if (sector != null)
             {
