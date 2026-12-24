@@ -85,6 +85,10 @@ art_source/、audio_source/   圖片與聲音的產生程式
 - 實作期間的 commit 都引用 `Refs #5`，並標出需求與任務，例如 `feat(FR-6.1): JSON 存檔 (T16, Refs #5)`；修缺陷用 `fix(案例編號)`。只有最終繳交的 commit 寫 `Closes #5`。
 - 進度記在 Google 試算表「[賽博入侵 實作進度（T01–T30）](https://docs.google.com/spreadsheets/d/1Cqt-3pX9JU6g1PhXCJf1zGosk8fSWFWrq1iGyy4_ETg/edit)」。
 
+## AI 協助
+
+擴充內容（FR-10 重玩玩法、Boss 智能、第 3–5 關 Boss 血量，以及另外保存的擴充版）從設計、程式、美術、音效、測試到文件，全程由 AI（Claude）協助完成；方向與收錄範圍由組員決定。
+
 ## 素材與授權
 
 圖片與音樂為第 14 組自製（以 Claude（AI）協助繪製與編寫程式合成），程式與測試工具也有 AI 協助；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見 [docs/ASSETS.md](docs/ASSETS.md) 與遊戲中的「製作群」。
