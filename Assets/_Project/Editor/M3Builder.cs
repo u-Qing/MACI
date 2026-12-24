@@ -754,6 +754,16 @@ namespace CyberInvasion.EditorTools
                     new CreditsSection { heading = "企劃・程式・美術・測試", lines = new[] { "羅雨涵" } },
                     new CreditsSection
                     {
+                        heading = "AI 協助",
+                        lines = new[]
+                        {
+                            "Claude（AI）協助程式、美術、音樂、音效、測試與文件",
+                            "擴充內容（精準閃避、三選一強化、威脅等級、活動障礙物、Boss 智能與血量）全程由 AI 協助完成",
+                            "方向與收錄範圍由組員決定"
+                        }
+                    },
+                    new CreditsSection
+                    {
                         heading = "素材（名稱｜作者｜來源｜授權）",
                         lines = new[]
                         {
@@ -766,7 +776,7 @@ namespace CyberInvasion.EditorTools
                     new CreditsSection
                     {
                         heading = "使用工具",
-                        lines = new[] { "Unity 6 LTS（Universal Render Pipeline 2D）", "TextMeshPro", "Git／GitHub" }
+                        lines = new[] { "Unity 6000.7.1f1（Universal Render Pipeline 2D）", "TextMeshPro", "Git／GitHub" }
                     },
                     new CreditsSection { heading = "", lines = new[] { "完整素材清單見 docs/ASSETS.md　感謝遊玩！" } }
                 };
