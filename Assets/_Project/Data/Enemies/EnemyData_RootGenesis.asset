@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
   id: root_genesis
   displayName: Root Genesis Behemoth
-  maxHp: 1500
+  maxHp: 2700
   moveSpeed: 1.2
   contactDamage: 15
   bulletDamage: 5

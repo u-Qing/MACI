@@ -23,7 +23,22 @@ namespace CyberInvasion
         Warning,
         Heal,
         Achievement,
-        LowHp
+        LowHp,
+
+        // 以下由 AudioManager 從 Resources/Sfx 讀取；沒有音檔時用原本的音效代替
+        Blackout,
+        PowerOn,
+        Buy,
+        Equip,
+        PerfectDodge,
+        PerkOpen,
+        PerkPick,
+        Guardian,
+        RouteOpen,
+        Portal,
+        Streak,
+        Mission,
+        Record
     }
 
     /// <summary>背景音樂編號（FR-7.1）。順序對應 AudioManager 的 musicClips。</summary>

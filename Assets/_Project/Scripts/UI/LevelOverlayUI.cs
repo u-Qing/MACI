@@ -55,6 +55,12 @@ namespace CyberInvasion
 
         public static LevelOverlayUI Instance { get; private set; }
 
+        /// <summary>下方的提示列正在顯示內容。</summary>
+        public bool HintBusy
+        {
+            get { return _hint.Left > 0.4f; }
+        }
+
         /// <summary>開場字卡的任務說明；超出範圍時回傳空字串。</summary>
         public static string MissionFor(int levelNumber)
         {
@@ -159,9 +165,20 @@ namespace CyberInvasion
             if (level != null)
             {
                 Transform ui = _root.transform;
-                Label(ui, "TitleCard/Number").text = "第 " + level.levelNumber + " 關";
+                Label(ui, "TitleCard/Number").text = "第 " + level.levelNumber + " 關" +
+                    (DailyChallenge.Active ? "　每日挑戰" : string.Empty) +
+                    (ThreatLevel.Current > 0 ? "　威脅等級 " + ThreatLevel.Current : string.Empty);
                 Label(ui, "TitleCard/Name").text = level.displayName;
-                Label(ui, "TitleCard/Mission").text = MissionFor(level.levelNumber);
+                Label(ui, "TitleCard/Mission").text = RunRules.Current != RunRule.None
+                    ? "規則：" + RunRules.Names(RunRules.Current) : MissionFor(level.levelNumber);
+                if (ArenaMode.Active)
+                {
+                    Label(ui, "TitleCard/Number").text = "競技場";
+                    Label(ui, "TitleCard/Name").text = ArenaMode.Name(ArenaMode.Current);
+                    Label(ui, "TitleCard/Mission").text = ArenaMode.Current == ArenaKind.BossRush
+                        ? "五隻 Boss 連續登場，越快越好" : "怪物不會停，看你能撐幾波";
+                }
+
                 _title.Show(3f);
             }
 
@@ -204,7 +221,7 @@ namespace CyberInvasion
                 return;
             }
 
-            bool guardian = sector.Config != null && sector.Config.guardian;
+            bool guardian = LevelManager.Instance != null && LevelManager.Instance.GuardianFor(sector.Index) != null;
             ShowToast(sector.DisplayName, EnterText(sector.Type, guardian), 3f);
         }
 

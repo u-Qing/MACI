@@ -20,6 +20,7 @@ namespace CyberInvasion
         private RectTransform _panel;
         private TMP_Text _name;
         private TMP_Text _description;
+        private TMP_Text _label;
         private LevelManager _level;
         private SkillSystem _skills;
         private float _left;
@@ -50,6 +51,7 @@ namespace CyberInvasion
             _panel = (RectTransform)canvas.transform.Find("Panel");
             _name = canvas.transform.Find("Panel/Name").GetComponent<TMP_Text>();
             _description = canvas.transform.Find("Panel/Description").GetComponent<TMP_Text>();
+            _label = canvas.transform.Find("Panel/Label").GetComponent<TMP_Text>();
         }
 
         private static void ToastLayout(Transform ui)
@@ -116,6 +118,28 @@ namespace CyberInvasion
             }
 
             PlaceToast();
+            if (Reward() && SaveSystem.Instance != null)
+            {
+                SaveSystem.Instance.Save(); // 舊存檔補發
+            }
+        }
+
+        private static bool RewardEnabled
+        {
+            get { return Extras.AchievementChips && Extras.Active; }
+        }
+
+        /// <summary>發放還沒領的成就晶片；直接進持有數，失敗的那一場也保留。</summary>
+        private static bool Reward()
+        {
+            if (!RewardEnabled || ResourceSystem.Instance == null)
+            {
+                return false;
+            }
+
+            int chips = Achievements.ClaimRewards(Data);
+            ResourceSystem.Instance.GrantChips(chips);
+            return chips > 0;
         }
 
         /// <summary>選單的左下角是「技能樹」按鈕與劇情文字，提示改放上方，才不會蓋住。</summary>
@@ -132,7 +156,7 @@ namespace CyberInvasion
         // ---------------- 事件 ----------------
 
         /// <summary>這一擊是否打倒了怪物或 Boss；回傳牠的 id，沒有則為空字串。</summary>
-        private static string KilledId(IDamageable target)
+        internal static string KilledId(IDamageable target)
         {
             var enemy = target as EnemyBase;
             if (enemy != null)
@@ -179,6 +203,7 @@ namespace CyberInvasion
                 _queue.Enqueue(item);
             }
 
+            Reward();
             return unlocked.Count > 0;
         }
 
@@ -209,6 +234,7 @@ namespace CyberInvasion
                 }
             }
 
+            _label.text = RewardEnabled ? "成就解鎖　晶片 +" + Achievements.RewardChips : "成就解鎖";
             _name.text = item.Name;
             _description.text = item.Description;
             _left = ToastSeconds;

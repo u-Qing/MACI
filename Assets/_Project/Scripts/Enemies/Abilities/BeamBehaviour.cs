@@ -105,14 +105,20 @@ namespace CyberInvasion
         private void TryHit(Vector2 end)
         {
             PlayerController player = Owner.Target;
-            if (_hit || player == null || player.IsInvincible ||
+            if (_hit || player == null ||
                 EnemyTools.DistanceToSegment(player.transform.position, Owner.Position, end) > width * 0.5f + PlayerRadius)
             {
                 return;
             }
 
+            if (player.IsInvincible)
+            {
+                player.ReportDodged(Data.abilityDamage); // 用閃避穿過光束也算精準閃避
+                return;
+            }
+
             _hit = true;
-            CombatSystem.ApplyDamage(player, Data.abilityDamage);
+            CombatSystem.ApplyDamage(player, Data.abilityDamage, DamageSource.From(Owner, DamageWay.Beam));
             if (effect == BeamEffect.Bind)
             {
                 PlayerDebuffs.For(player).Bind(Data.abilityDuration, bindSprite);

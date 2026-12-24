@@ -36,6 +36,15 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>提早 seconds 秒冷卻完（連殺加成）。</summary>
+        public void Reduce(float seconds)
+        {
+            if (seconds > 0f)
+            {
+                Remaining = Mathf.Max(0f, Remaining - seconds);
+            }
+        }
+
         public void Tick(float deltaTime)
         {
             if (Remaining > 0f && deltaTime > 0f)

@@ -69,9 +69,18 @@ MonoBehaviour:
     type: 2
     waves: []
     guardian: 0
+  route:
+    sector:
+      displayName: Sector
+      type: 0
+      waves: []
+      guardian: 0
+    replaces: 2
+    bonusChips: 3
   guardianPool:
   - {fileID: 4520513705826646689, guid: b3e6281a06a5829408b9db16993d1927, type: 3}
   - {fileID: 1484709062562985139, guid: a613cbd5871564f45b26d7b16755a229, type: 3}
   - {fileID: 3293922286051646691, guid: 01c3d646386a66b45ad010b2b5f992e1, type: 3}
   - {fileID: 2269474286524777802, guid: 86e83db6a4c408b4399f8887d6bb14db, type: 3}
+  bossPrefab: {fileID: 4464352305462368848, guid: c8f34949a02fcd84fb697ff30e3b43a1, type: 3}
   maxHazardZones: 8

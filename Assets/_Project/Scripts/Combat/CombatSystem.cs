@@ -15,7 +15,11 @@ namespace CyberInvasion
         /// <summary>任何目標實際扣血時觸發（之後的命中特效、傷害數字可用）。</summary>
         public static event Action<IDamageable, int> DamageApplied;
 
-        public static int ApplyDamage(IDamageable target, int amount)
+        /// <summary>玩家這一場最後一次實際扣血的來源（失敗提示用，FR-10.18）；LevelManager 在關卡開始時清空。</summary>
+        public static DamageSource LastHit { get; set; }
+
+        /// <param name="source">是誰、用什麼方式造成的；只有打到玩家時會記錄。</param>
+        public static int ApplyDamage(IDamageable target, int amount, DamageSource source = default(DamageSource))
         {
             if (target == null || amount <= 0)
             {
@@ -45,9 +49,13 @@ namespace CyberInvasion
                 DamageApplied(target, dealt);
             }
 
-            if (target is PlayerController && PlayerDamaged != null)
+            if (target is PlayerController)
             {
-                PlayerDamaged(dealt);
+                LastHit = source;
+                if (PlayerDamaged != null)
+                {
+                    PlayerDamaged(dealt);
+                }
             }
 
             return dealt;

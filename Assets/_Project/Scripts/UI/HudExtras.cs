@@ -81,7 +81,7 @@ namespace CyberInvasion
         private void UpdateDodge()
         {
             bool ready = _player.DodgeReady;
-            float cooldown = _player.Stats != null ? Mathf.Max(0.01f, _player.Stats.dodgeCooldown) : 1f;
+            float cooldown = Mathf.Max(0.01f, _player.DodgeCooldown);
             if (!ready && _ready[3])
             {
                 _dodgeLeft = cooldown; // 剛閃避，開始倒數

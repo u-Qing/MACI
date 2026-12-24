@@ -53,7 +53,7 @@ MonoBehaviour:
         count: 2
       - prefab: {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
         count: 2
-    guardian: 0
+    guardian: 1
   - displayName: "\u6B0A\u9650\u9598\u9053"
     type: 0
     waves:
@@ -69,5 +69,32 @@ MonoBehaviour:
     type: 2
     waves: []
     guardian: 0
-  guardianPool: []
+  route:
+    sector:
+      displayName: "\u7DAD\u4FEE\u8C4E\u4E95"
+      type: 1
+      waves:
+      - entries:
+        - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+          count: 5
+        - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+          count: 2
+        - prefab: {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
+          count: 1
+      - entries:
+        - prefab: {fileID: 2788288573170241632, guid: 6262dda443eb933408d843ce4a439a96, type: 3}
+          count: 4
+        - prefab: {fileID: 3143244666658058401, guid: 2e7ef54e591428f468819ec019effc9c, type: 3}
+          count: 2
+        - prefab: {fileID: 940889543638501538, guid: efd47bc1d6941e143a40dbad62d34925, type: 3}
+          count: 1
+        - prefab: {fileID: 6357236154926013426, guid: c7f53b15c445a0245a1d9a696e3c61cb, type: 3}
+          count: 1
+      guardian: 0
+    replaces: 2
+    bonusChips: 3
+  guardianPool:
+  - {fileID: 4520513705826646689, guid: b3e6281a06a5829408b9db16993d1927, type: 3}
+  - {fileID: 1484709062562985139, guid: a613cbd5871564f45b26d7b16755a229, type: 3}
+  bossPrefab: {fileID: 6978639865282395550, guid: c295932827118f34ebec6b66d178e9b2, type: 3}
   maxHazardZones: 0

@@ -53,6 +53,9 @@ namespace CyberInvasion.EditorTools
             EnsureSkills(report);
             MonsterFactory.EnsureAll(report);
             EnsureLevels(report);
+            RouteBuilder.EnsureData(report);
+            HeroInstaller.Import(report);
+            ExtraArtInstaller.Import(report);
             AssetDatabase.SaveAssets();
 
             ArtInstaller.EditPrefabAt(Paths.Prefabs + "/UI_Gameplay.prefab", "UI_Gameplay（小地圖、晶片）", report, AddMinimap);
@@ -156,6 +159,20 @@ namespace CyberInvasion.EditorTools
             return new SectorConfig { displayName = name, type = SectorType.Lockdown, waves = waves, guardian = true };
         }
 
+        /// <summary>第 3、4 關：封鎖戰清光後多一隻守關者（FR-10.8）；抽選池由 P3Builder 設定。</summary>
+        private static void GuardLockdown(LevelData level, StringBuilder report)
+        {
+            foreach (SectorConfig sector in level.sectors)
+            {
+                if (sector.type == SectorType.Lockdown && !sector.guardian)
+                {
+                    sector.guardian = true;
+                    EditorUtility.SetDirty(level);
+                    report.AppendLine("✔ " + level.displayName + "「" + sector.displayName + "」加上守關者");
+                }
+            }
+        }
+
         private static WaveConfig Wave(params WaveEntry[] entries)
         {
             return Level1Builder.Wave(entries);
@@ -208,6 +225,8 @@ namespace CyberInvasion.EditorTools
                     Wave(Mob("Enemy_ZeroDay", 4), Mob("Enemy_AdversarialSniper", 2), Mob("Enemy_AptStalker", 1))),
                 Zone("後量子奇點母體", SectorType.Boss)
             }, report);
+            GuardLockdown(level3, report);
+            GuardLockdown(level4, report);
             SectorConfig[] finale =
             {
                 Guarded("權限外環",

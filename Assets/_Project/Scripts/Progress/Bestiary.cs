@@ -78,7 +78,7 @@ namespace CyberInvasion
             new BestiaryEntry("root_ghost", "Root 幽靈", 3, "菁英", 150,
                 "存活 12 秒後升級，開始發射雷射。",
                 "登場後 12 秒內優先擊敗。"),
-            new BestiaryEntry("byzantine_core", "拜占庭崩解體", 3, "Boss", 1500,
+            new BestiaryEntry("byzantine_core", "拜占庭崩解體", 3, "Boss", 1800,
                 "召喚 2 個假分身，加上螺旋彈幕。",
                 "只有本體有部位；打壞部位分身就消失。"),
             new BestiaryEntry("zero_day", "零日突擊兵", 4, "近戰", 30,
@@ -93,7 +93,7 @@ namespace CyberInvasion
             new BestiaryEntry("apt_stalker", "APT 幽靈特工", 4, "菁英", 150,
                 "隱形跟著你，在你腳下放磁場。",
                 "不要停下來；打中後會現形 1 秒。"),
-            new BestiaryEntry("quantum_mother", "後量子奇點母體", 4, "Boss", 1500,
+            new BestiaryEntry("quantum_mother", "後量子奇點母體", 4, "Boss", 2100,
                 "會張開整圈護盾，最多 7 秒。",
                 "集中火力打破護盾；衝擊波可以穿過去。"),
             new BestiaryEntry("replicating_worm", "自我複製蠕蟲", 5, "近戰", 30,
@@ -105,7 +105,7 @@ namespace CyberInvasion
             new BestiaryEntry("garbage_collector", "核心垃圾回收器", 5, "特化", 60,
                 "走過的地方會留下危害區。",
                 "拉開距離，別讓它繞過你的退路。"),
-            new BestiaryEntry("root_genesis", "Root Genesis Behemoth", 5, "Boss", 1500,
+            new BestiaryEntry("root_genesis", "Root Genesis Behemoth", 5, "Boss", 2700,
                 "剩 75%、50%、25% 血量時召喚一批怪物。",
                 "擊敗 Boss 就通關，不用清完召喚的怪物。")
         };

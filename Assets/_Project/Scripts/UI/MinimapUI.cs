@@ -21,6 +21,7 @@ namespace CyberInvasion
         private static readonly Color Cleared = new Color(0.3f, 1f, 0.6f, 1f);
         private static readonly Color Current = new Color(0.25f, 0.9f, 1f, 1f);
         private static readonly Color Upcoming = new Color(0.4f, 0.44f, 0.58f, 1f);
+        private static readonly Color RouteColor = new Color(1f, 0.65f, 0.25f, 1f);
         private static readonly Color BossColor = new Color(1f, 0.35f, 0.45f, 1f);
 
         private readonly List<Image> _nodes = new List<Image>();
@@ -82,11 +83,15 @@ namespace CyberInvasion
                 _states[i] = _sectors[i].State;
             }
 
-            int current = MinimapMath.CurrentIndex(_states);
+            // 走岔路時，被取代的那一個節點變成橘色，代表岔路（FR-11.3）
+            RouteFork fork = RouteFork.Instance;
+            bool taken = fork != null && fork.Phase == RoutePhase.Taken;
+            int current = taken && fork.Fighting ? fork.ReplacedIndex : MinimapMath.CurrentIndex(_states);
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 5f);
             for (int i = 0; i < _nodes.Count; i++)
             {
-                Color color = _states[i] == Sector.Phase.Cleared ? Cleared
+                Color color = taken && i == fork.ReplacedIndex ? RouteColor
+                    : _states[i] == Sector.Phase.Cleared ? Cleared
                     : i == current ? Color.Lerp(Current, Color.white, pulse * 0.5f)
                     : _sectors[i].Type == SectorType.Boss ? BossColor * 0.7f : Upcoming;
                 color.a = 1f;
@@ -118,8 +123,9 @@ namespace CyberInvasion
                 return;
             }
 
-            Sector sector = _sectors[current];
-            string text = "區域 " + (current + 1) + "/" + _sectors.Count + "　" + sector.DisplayName;
+            bool side = RouteFork.Instance != null && RouteFork.Instance.Fighting;
+            Sector sector = side ? RouteFork.Instance.Branch : _sectors[current];
+            string text = (side ? "岔路" : "區域 " + (current + 1) + "/" + _sectors.Count) + "　" + sector.DisplayName;
             if (sector.InGuardianWave)
             {
                 text += "　守關者";
@@ -127,6 +133,11 @@ namespace CyberInvasion
             else if (sector.State == Sector.Phase.Running && sector.WaveCount > 1)
             {
                 text += "　第 " + Mathf.Clamp(sector.CurrentWave, 1, sector.WaveCount) + "/" + sector.WaveCount + " 波";
+            }
+
+            if (ArenaDirector.Instance != null)
+            {
+                text = ArenaDirector.Instance.Status;
             }
 
             if (label.text != text)
@@ -148,7 +159,8 @@ namespace CyberInvasion
             {
                 if (distanceText != null && refreshText)
                 {
-                    distanceText.text = _states[current] == Sector.Phase.Running ? "清除敵人" : string.Empty;
+                    bool fighting = _states[current] == Sector.Phase.Running || RouteFork.Instance != null && RouteFork.Instance.Fighting;
+                    distanceText.text = fighting ? "清除敵人" : string.Empty;
                 }
 
                 return;
@@ -160,6 +172,12 @@ namespace CyberInvasion
             Vector2 entry = _sectors[current].EntryPoint.position;
             Vector2 target = gate != null && Vector2.Distance(from, entry) > Vector2.Distance(gate.position, entry)
                 ? (Vector2)gate.position : entry;
+            RouteFork fork = RouteFork.Instance;
+            if (fork != null && fork.Phase == RoutePhase.Taken)
+            {
+                target = fork.Contains(from) ? (Vector2)fork.Way.position : entry;
+            }
+
             arrow.localRotation = Quaternion.Euler(0f, 0f, MinimapMath.ArrowAngle(from, target));
             if (distanceText != null && refreshText)
             {

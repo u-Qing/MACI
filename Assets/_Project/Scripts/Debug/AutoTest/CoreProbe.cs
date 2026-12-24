@@ -115,62 +115,6 @@ namespace CyberInvasion
 
         // ---------------- 共用 ----------------
 
-        private static PlayerController Player
-        {
-            get { return PlayerController.Instance; }
-        }
-
-        /// <summary>開啟 Sandbox，關掉測試砲台、接觸傷害假人與原本的怪物，只留下玩家與測試靶。</summary>
-        private IEnumerator Sandbox()
-        {
-            Script.Release();
-            yield return Go("Sandbox");
-            foreach (TestTurret turret in FindObjectsByType<TestTurret>(FindObjectsSortMode.None))
-            {
-                turret.gameObject.SetActive(false);
-            }
-
-            foreach (Hitbox hitbox in FindObjectsByType<Hitbox>(FindObjectsSortMode.None))
-            {
-                hitbox.gameObject.SetActive(false);
-            }
-
-            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
-            {
-                enemy.gameObject.SetActive(false);
-            }
-
-            Player.Teleport(Vector2.zero);
-            yield return new WaitForSeconds(0.5f);
-        }
-
-        private static EnemyBase Prefab(string id)
-        {
-            foreach (EnemyBase prefab in Get<EnemyBase[]>(FindAnyObjectByType<MonsterLab>(), "enemies"))
-            {
-                if (prefab.Data.id == id)
-                {
-                    return prefab;
-                }
-            }
-
-            return null;
-        }
-
-        private static EnemyBase Spawn(EnemyBase prefab, Vector2 offset, bool still)
-        {
-            EnemyBase enemy = Instantiate(prefab, (Vector2)Player.transform.position + offset, Quaternion.identity);
-            if (still)
-            {
-                foreach (EnemyBehaviour behaviour in enemy.GetComponents<EnemyBehaviour>())
-                {
-                    behaviour.enabled = false;
-                }
-            }
-
-            return enemy;
-        }
-
         private void ClearHurt()
         {
             _hurtTimes.Clear();

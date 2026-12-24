@@ -11,13 +11,15 @@ using UnityEngine.UI;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 錄製展示影片的素材（只在編輯器，T30）：從全新的測試存檔開始，依序錄五關、技能樹、暫停、資料庫、設定與製作群，
+    /// 錄製展示影片的素材（只在編輯器，T30）：從全新的測試存檔開始，依序錄五關、技能樹、暫停、資料庫、設定、製作群與威脅等級，
     /// 每段一支 MP4，存到 Logs/demo/；同名的 .txt 是該段重要事件的時間，剪輯時對照用。
+    /// 精準閃避與三選一強化和正式遊玩一樣開啟，強化由畫面上的游標點選。
     /// 戰鬥由 AutoPilot 操作，選單移動畫面上的游標再按按鈕。
     /// </summary>
     public class DemoFilm : ProbeBase
     {
         private const string Folder = "Logs/demo";
+        private static readonly string[] Marks = { "[Rec]", "[Film]", "[Perk]", "[Dodge]", "[Threat]" };
 
         private static string[] _only;
 
@@ -74,7 +76,7 @@ namespace CyberInvasion
 
         private void HandleLog(string message, string stack, LogType type)
         {
-            if (_film != null && (message.StartsWith("[Rec]") || message.StartsWith("[Film]")))
+            if (_film != null && Array.Exists(Marks, message.StartsWith))
             {
                 _marks.AppendFormat("{0,6:F1}  {1}\n", _film.Seconds, message);
             }
@@ -88,6 +90,7 @@ namespace CyberInvasion
             }
 
             _pointer = gameObject.AddComponent<DemoPointer>();
+            Extras.AllowInTests = true;
             TestSave.Reset();
             yield return Go(GameStateManager.MainMenuScene);
             yield return new WaitForSecondsRealtime(1f);
@@ -101,6 +104,8 @@ namespace CyberInvasion
             yield return Level("07_level5", "level5", false, -1);
             yield return Ending();
             yield return Menus();
+            yield return Threat();
+            Extras.AllowInTests = false;
         }
 
         // ---------------- 段落 ----------------
@@ -256,6 +261,34 @@ namespace CyberInvasion
             Cut();
         }
 
+        /// <summary>重玩：在關卡選擇把第一關調到威脅等級 1，進場打一小段。</summary>
+        private IEnumerator Threat()
+        {
+            yield return Go(GameStateManager.LevelSelectScene);
+            Roll("10_threat");
+            yield return Hold(1f);
+            foreach (LevelCardView view in FindObjectsByType<LevelCardView>(FindObjectsSortMode.None))
+            {
+                if (view.Level != null && view.Level.levelId == "level1")
+                {
+                    yield return Hover(view.Button);
+                }
+            }
+
+            yield return Hold(1f);
+            yield return Click(Get<Button>(FindAnyObjectByType<ThreatPicker>(), "_more"));
+            yield return Hold(2f);
+            yield return Click(Find("進入關卡"));
+            _pointer.Show(false);
+            yield return WaitScene("Level1");
+            var pilot = new GameObject("AutoPilot").AddComponent<AutoPilot>();
+            pilot.AimSeconds = 0.05f;
+            yield return Hold(15f);
+            Destroy(pilot.gameObject);
+            Cut();
+            ThreatLevel.Select(0);
+        }
+
         // ---------------- 戰鬥 ----------------
 
         private IEnumerator Enter(string id)
@@ -283,12 +316,18 @@ namespace CyberInvasion
             var pilot = new GameObject("AutoPilot").AddComponent<AutoPilot>();
             pilot.AimSeconds = 0.05f;
             LevelManager level = LevelManager.Instance;
+            PerkPicker.Instance.AutoPick = false;
             int area = -1;
             float areaTime = 0f;
             int cast = 0;
             bool dodge = takeHit;
             while (level.LastResult == null || GameStateManager.Instance.State == GameState.Gameplay)
             {
+                if (PerkPicker.Instance.IsOpen)
+                {
+                    yield return PickPerk();
+                }
+
                 Sector active = null;
                 foreach (Sector sector in level.Sectors)
                 {
@@ -336,6 +375,21 @@ namespace CyberInvasion
                 yield return WaitScene(level.Level.sceneName);
                 yield return Battle(false, false, skillArea);
             }
+        }
+
+        /// <summary>三選一強化：停一下讓觀眾看清楚，再點第一個攻擊類；沒有就點中間。</summary>
+        private IEnumerator PickPerk()
+        {
+            PerkPicker picker = PerkPicker.Instance;
+            int choice = Mathf.Min(1, picker.Offered.Count - 1);
+            for (int i = picker.Offered.Count - 1; i >= 0; i--)
+            {
+                choice = picker.Offered[i].Kind == PerkKind.Attack ? i : choice;
+            }
+
+            yield return Hold(1.6f);
+            yield return Click(picker.transform.Find("PerkPicker/Card" + choice).GetComponent<Button>(), 0.6f);
+            _pointer.Show(false);
         }
 
         private static EnemyBase Near(float distance)
@@ -406,6 +460,24 @@ namespace CyberInvasion
             return null;
         }
 
+        private static PointerEventData Pointer()
+        {
+            return new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+                delta = Vector2.one // 關卡卡片只在滑鼠移動時換預覽
+            };
+        }
+
+        /// <summary>只移過去，不按。</summary>
+        private IEnumerator Hover(Button button)
+        {
+            yield return _pointer.MoveTo((RectTransform)button.transform, 0.5f, 0.6f);
+            ExecuteEvents.Execute(button.gameObject, Pointer(), ExecuteEvents.pointerEnterHandler);
+            yield return Hold(0.4f);
+            ExecuteEvents.Execute(button.gameObject, Pointer(), ExecuteEvents.pointerExitHandler);
+        }
+
         private IEnumerator Click(Button button, float pause = 0.35f)
         {
             if (button == null)
@@ -420,11 +492,7 @@ namespace CyberInvasion
                 yield break;
             }
 
-            var data = new PointerEventData(EventSystem.current)
-            {
-                button = PointerEventData.InputButton.Left,
-                delta = Vector2.one // 關卡卡片只在滑鼠移動時換預覽
-            };
+            PointerEventData data = Pointer();
             GameObject target = button.gameObject;
             ExecuteEvents.Execute(target, data, ExecuteEvents.pointerEnterHandler);
             yield return Hold(pause);

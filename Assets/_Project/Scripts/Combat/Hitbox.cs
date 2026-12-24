@@ -79,7 +79,7 @@ namespace CyberInvasion
                 return;
             }
 
-            CombatSystem.ApplyDamage(target, damage);
+            CombatSystem.ApplyDamage(target, damage, target is PlayerController ? DamageSource.From(this, DamageWay.Touch) : default(DamageSource));
         }
     }
 }

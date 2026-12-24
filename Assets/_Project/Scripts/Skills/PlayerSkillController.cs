@@ -155,6 +155,15 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>所有主動技能的剩餘冷卻減少 seconds 秒（連殺加成，FR-10.7）。</summary>
+        public void Recover(float seconds)
+        {
+            foreach (SkillCooldown cooldown in _cooldowns)
+            {
+                cooldown.Reduce(seconds);
+            }
+        }
+
         private void HandleSkillsChanged()
         {
             ApplyPassives();
@@ -235,7 +244,7 @@ namespace CyberInvasion
                     return false;
             }
 
-            _cooldowns[slot].Start(SkillLevels.Cooldown(skill, LevelOf(skill)));
+            _cooldowns[slot].Start(SkillLevels.Cooldown(skill, LevelOf(skill)) * _player.Modifiers.SkillCooldown);
             if (Casted != null)
             {
                 Casted(slot);
@@ -248,10 +257,16 @@ namespace CyberInvasion
         {
             Vector2 center = transform.position;
             float radius = Mathf.Max(0.1f, skill.radius + _shockwaveRadiusBonus);
-            int damage = Mathf.RoundToInt(SkillLevels.Value(skill, LevelOf(skill)) * _player.DamageMultiplier);
+            int damage = Mathf.RoundToInt(SkillLevels.Value(skill, LevelOf(skill)) * _player.DamageMultiplier *
+                                          _player.Modifiers.TotalDamage);
             if (_ring != null)
             {
                 _ring.Play(center, radius, shockwaveColor);
+            }
+
+            if (_player.Modifiers.PurgeBullets)
+            {
+                BulletQuery.Purge(center, radius);
             }
 
             _hitBuffer.Clear();

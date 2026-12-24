@@ -26,5 +26,9 @@
 | Resources/SkillIcons（12） | 技能圖示 | 2026-12-22 |
 | Audio/Music（4） | 選單、戰鬥、Boss、Boss 第二階段 | 2026-12-22 |
 | Audio/SFX（21） | 音效 | 2026-12-22 |
+| Resources/Characters（38） | 四名角色的頭像、立繪，三名新角色的動作圖；程式 `art_source/heroes.py` | 2026-12-23 |
+| Resources/Cosmetics（138） | 三種角色配色 132 張、子彈 6 張；程式 `art_source/extras.py` | 2026-12-23 |
+| Resources/UI/ex_*（13）、PerkIcons（12）、Fx（1） | 按鈕與規則圖示、強化圖示、掩體痕跡；程式 `art_source/extras.py` | 2026-12-23 |
+| Resources/Sfx（13） | 停電、復電、購買、換裝、精準閃避、強化、守關者、岔路、傳送、連殺、任務、新紀錄；程式 `audio_source/extras.py` | 2026-12-23 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

@@ -69,5 +69,30 @@ MonoBehaviour:
     type: 2
     waves: []
     guardian: 0
+  route:
+    sector:
+      displayName: "\u5EE2\u68C4\u5099\u63F4\u7DDA"
+      type: 1
+      waves:
+      - entries:
+        - prefab: {fileID: 6207041342472879480, guid: bb541df1789c1d647aa7dc5368cee3b0, type: 3}
+          count: 5
+        - prefab: {fileID: 8438792973063092041, guid: cb0821f74bf33dc45bac6228f18e1aff, type: 3}
+          count: 2
+        - prefab: {fileID: 9091327092366449511, guid: 612e989d579c77540952e461700b4936, type: 3}
+          count: 1
+      - entries:
+        - prefab: {fileID: 6207041342472879480, guid: bb541df1789c1d647aa7dc5368cee3b0, type: 3}
+          count: 4
+        - prefab: {fileID: 8438792973063092041, guid: cb0821f74bf33dc45bac6228f18e1aff, type: 3}
+          count: 2
+        - prefab: {fileID: 9091327092366449511, guid: 612e989d579c77540952e461700b4936, type: 3}
+          count: 1
+        - prefab: {fileID: 5055425720801923206, guid: cc4038d813cd9564e9541d213e9f7ee8, type: 3}
+          count: 1
+      guardian: 0
+    replaces: 2
+    bonusChips: 3
   guardianPool: []
+  bossPrefab: {fileID: 1812398750289352873, guid: a4892589a9ee5a843a468b088a410249, type: 3}
   maxHazardZones: 0

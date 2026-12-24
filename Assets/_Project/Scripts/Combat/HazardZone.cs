@@ -30,6 +30,7 @@ namespace CyberInvasion
         private SpriteRenderer _renderer;
         private System.Action<HazardZone> _release;
         private EnemyBase _owner;
+        private DamageSource _source;
         private Vector3 _scale = Vector3.one;
         private int _damage;
         private float _lifeLeft;
@@ -83,6 +84,7 @@ namespace CyberInvasion
             _lifeLeft = lifetime;
             _effectSeconds = effectSeconds;
             _owner = owner;
+            _source = DamageSource.From(owner, DamageWay.Zone);
             _release = release;
             _age = 0f;
             _tickLeft = 0f;
@@ -134,7 +136,7 @@ namespace CyberInvasion
             PlayerDebuffs debuffs = PlayerDebuffs.For(player);
             if (kind == ZoneKind.Trap)
             {
-                CombatSystem.ApplyDamage(player, _damage);
+                CombatSystem.ApplyDamage(player, _damage, _source);
                 debuffs.Invert(_effectSeconds);
                 RingBurst.Play(transform.position, radius * 1.4f, color);
                 End();
@@ -145,7 +147,7 @@ namespace CyberInvasion
             if (_tickLeft <= 0f)
             {
                 _tickLeft = TickInterval;
-                CombatSystem.ApplyDamage(player, _damage);
+                CombatSystem.ApplyDamage(player, _damage, _source);
             }
         }
 

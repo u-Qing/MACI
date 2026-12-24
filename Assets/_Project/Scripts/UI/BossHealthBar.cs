@@ -65,7 +65,8 @@ namespace CyberInvasion
             if (nameText != null)
             {
                 string displayName = _boss.Data != null && !string.IsNullOrEmpty(_boss.Data.displayName) ? _boss.Data.displayName : _boss.name;
-                string stagger = _boss.StateName == "Stagger" ? "　<color=#FFD24A>硬直</color>" : string.Empty;
+                string stagger = _boss.StateName != "Stagger" ? string.Empty
+                    : BossController.StaggerBonusEnabled ? "　<color=#FFD24A>硬直 傷害 +50%</color>" : "　<color=#FFD24A>硬直</color>";
                 nameText.text = displayName + stagger;
             }
 

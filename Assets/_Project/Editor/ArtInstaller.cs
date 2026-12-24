@@ -576,7 +576,7 @@ namespace CyberInvasion.EditorTools
             string[] additions =
             {
                 "角色、怪物、場景、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜Art/Game、Resources/SkillIcons｜自製",
-                "背景音樂 4 首、音效 " + SfxFiles.Length + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source/synth.py｜自製"
+                "背景音樂 4 首、音效 " + (SfxFiles.Length + ExtraArtInstaller.SoundCount) + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source/synth.py｜自製"
             };
             foreach (CreditsSection section in credits.sections)
             {
@@ -587,6 +587,7 @@ namespace CyberInvasion.EditorTools
 
                 var lines = new List<string>(section.lines ?? new string[0]);
                 lines.RemoveAll(text => text != null && text.StartsWith("角色、怪物、技能圖示等遊戲圖片")); // 第一批的舊寫法
+                lines.RemoveAll(text => text != null && text.StartsWith("背景音樂 4 首")); // 音效數量會變
                 foreach (string addition in additions)
                 {
                     if (!lines.Contains(addition))

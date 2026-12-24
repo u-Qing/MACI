@@ -61,4 +61,4 @@
 | 低血量心跳的門檻 | `Scripts/Feel/LowHpAlert.cs` |
 
 ## 範圍外
-手把、自訂鍵位、難度選擇。測試時要連設定一起清掉，用選單 CyberInvasion/工具/刪除存檔。
+手把、自訂鍵位。測試時要連設定一起清掉，用選單 CyberInvasion/工具/刪除存檔。

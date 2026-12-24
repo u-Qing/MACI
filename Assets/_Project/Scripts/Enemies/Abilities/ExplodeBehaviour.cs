@@ -74,7 +74,7 @@ namespace CyberInvasion
             Vector2 center = Owner.Position;
             RingBurst.Play(center, radius, color);
             AudioManager.PlaySfx(Sfx.PartBreak);
-            EnemyTools.HitPlayer(center, radius + 0.2f, Data.abilityDamage);
+            EnemyTools.HitPlayer(center, radius + 0.2f, Data.abilityDamage, DamageSource.From(Owner, DamageWay.Blast));
             Owner.Kill();
         }
 

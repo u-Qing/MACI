@@ -98,7 +98,7 @@ namespace CyberInvasion
                 return 0;
             }
 
-            int partDealt = Mathf.Min(amount, Hp);
+            int partDealt = Mathf.Min(_boss.ScaleIncoming(amount), Hp); // 另一個部位剛破壞的硬直期間 ×1.5
             Hp -= partDealt;
             _flashLeft = 0.06f;
             if (OnHpChanged != null)

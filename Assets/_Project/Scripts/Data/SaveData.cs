@@ -126,7 +126,7 @@ namespace CyberInvasion
         /// <summary>各怪物累計擊敗數，鍵為怪物 id（怪物圖鑑，FR-9.7）。</summary>
         public Dictionary<string, int> kills = new Dictionary<string, int>();
 
-        /// <summary>已解鎖的成就，值固定為 1（FR-9.8）。</summary>
+        /// <summary>已解鎖的成就（FR-9.8）；1 = 還沒領晶片，2 = 已領（FR-10.10）。</summary>
         public Dictionary<string, int> achievements = new Dictionary<string, int>();
 
         /// <summary>看過的劇情與教學，值固定為 1，看過就不再自動播放（FR-9.5、9.6）。</summary>

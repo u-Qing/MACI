@@ -11,7 +11,8 @@ namespace CyberInvasion.EditorTools
 {
     /// <summary>
     /// 依文字地圖建立關卡地圖：Data/Maps/levelN.txt，一個字 = 2×2 單位。
-    /// 圖例：. 關卡外、# 牆、0–3 該區地板、a–d 該區生成點、e–h 該區守關者位置、_ 不屬於任何區的地板、X 掩體、G 閘門、P 玩家、B Boss。
+    /// 圖例：. 關卡外、# 牆、0–3 該區地板、a–d 該區生成點、e–h 該區守關者位置、_ 不屬於任何區的地板、X 掩體、G 閘門、P 玩家、B Boss；
+    /// 岔路（RouteBuilder）：4 地板、i 生成點、R 岔路閘門、T 傳送點。
     /// 地板與牆畫在 Tilemap（可以用 Tile Palette 微調外觀）；碰撞用合併過的 BoxCollider2D，子彈與怪物才不會卡在磁磚接縫。
     /// 修改文字檔後重跑選單 7，地圖會依檔案重建。
     /// </summary>
@@ -94,6 +95,11 @@ namespace CyberInvasion.EditorTools
                 return symbol - 'e';
             }
 
+            if (symbol == '4' || symbol == 'i' || symbol == 'T')
+            {
+                return RouteBuilder.Region;
+            }
+
             return symbol == '_' ? -1 : -2;
         }
 
@@ -148,6 +154,7 @@ namespace CyberInvasion.EditorTools
             BuildCovers(root, map, level);
             List<Door> doors = BuildDoors(root, map);
             BuildSectors(root, map, data, doors, bossObject.GetComponent<BossController>(), player.transform.position);
+            RouteBuilder.Build(root, map.Rows, data);
 
             GameObject cameraObject = TestSceneBuilder.FindRoot(scene, "Main Camera");
             if (cameraObject != null)
@@ -216,6 +223,7 @@ namespace CyberInvasion.EditorTools
                             walls.SetTile(cell, below != '#' && below != '.' ? wallFront : wall); // 南邊是地板時看得到牆的正面
                             break;
                         case 'G':
+                        case 'R':
                             ground.SetTile(cell, door);
                             break;
                         default:

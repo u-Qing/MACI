@@ -27,6 +27,12 @@ namespace CyberInvasion
         public const string Breaker = "breaker";
         public const string Untouched = "untouched";
 
+        /// <summary>每個成就送的晶片（FR-10.10）。</summary>
+        public const int RewardChips = 1;
+
+        // 存檔中的值：1 = 已解鎖、還沒領晶片；2 = 已領。舊存檔全部是 1，讀檔後會補發一次
+        private const int Rewarded = 2;
+
         public static readonly Achievement[] All =
         {
             new Achievement("first_kill", "第一個錯誤", "擊敗第一隻怪物", 1),
@@ -139,9 +145,31 @@ namespace CyberInvasion
             return unlocked;
         }
 
+        /// <summary>把還沒領過的成就標成已領，回傳要發的晶片數。每個成就只會發一次。</summary>
+        public static int ClaimRewards(SaveData save)
+        {
+            int chips = 0;
+            if (save == null || save.playerData.achievements == null)
+            {
+                return chips;
+            }
+
+            foreach (Achievement item in All)
+            {
+                int state;
+                if (save.playerData.achievements.TryGetValue(item.Id, out state) && state < Rewarded)
+                {
+                    save.playerData.achievements[item.Id] = Rewarded;
+                    chips += RewardChips;
+                }
+            }
+
+            return chips;
+        }
+
         private static bool MeetsRun(string id, LevelResult result)
         {
-            if (result == null || !result.Victory)
+            if (result == null || !result.Victory || result.Arena != ArenaKind.None)
             {
                 return false;
             }
@@ -163,7 +191,7 @@ namespace CyberInvasion
             for (int level = 1; level <= 5; level++)
             {
                 Rank rank;
-                if (save.TryGetBestRank("level" + level, out rank) && rank == Rank.S)
+                if (save.TryGetBestRank("level" + level, out rank) && rank >= Rank.S)
                 {
                     count++;
                 }

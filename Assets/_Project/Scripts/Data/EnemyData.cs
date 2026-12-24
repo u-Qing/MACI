@@ -4,7 +4,7 @@ namespace CyberInvasion
 {
     /// <summary>
     /// 怪物數值（SDD §3.15）。預設值依 SRS §3：一般怪近戰 HP 30、遠程 HP 20、接觸傷害 8、彈幕 5；
-    /// 受擊硬直 0.2 秒、硬直冷卻 1.0 秒。Boss 也用這份資料（HP 1500、掉落核心 20）。
+    /// 受擊硬直 0.2 秒、硬直冷卻 1.0 秒。Boss 也用這份資料（HP 1500／1500／1800／2100／2700、掉落核心 20）。
     /// 行為由 prefab 上的行為元件（Chase、KeepDistance、RangedShoot）決定。
     /// </summary>
     [CreateAssetMenu(menuName = "CyberInvasion/Enemy Data", fileName = "EnemyData")]

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -56,7 +57,7 @@ namespace CyberInvasion
         public string displayName = "Sector";
         public SectorType type = SectorType.Encounter;
         public WaveConfig[] waves = new WaveConfig[0];
-        [Tooltip("清光所有波次後出現一隻守關者，從 guardianPool 隨機抽選（第五關，FR-1.3）。")]
+        [Tooltip("清光所有波次後出現一隻守關者，從 guardianPool 隨機抽選（第五關 FR-1.3；第 3、4 關 FR-10.8）。")]
         public bool guardian;
     }
 
@@ -84,12 +85,30 @@ namespace CyberInvasion
 
         [Header("Sector（3–4 個）")]
         public SectorConfig[] sectors = new SectorConfig[0];
+        [Tooltip("岔路（FR-11.3）；沒有波次表示沒有岔路。")]
+        public RouteConfig route = new RouteConfig();
 
-        [Header("第五關完整版（FR-1.3）")]
-        [Tooltip("守關者的抽選池：前四關 Boss 的菁英版 prefab。其他關卡留空。")]
+        [Header("守關者（FR-1.3、FR-10.8）")]
+        [Tooltip("守關者的抽選池：之前關卡 Boss 的菁英版 prefab。關卡 1、2 留空。")]
         public BossController[] guardianPool = new BossController[0];
+        [Tooltip("這一關的 Boss prefab，Boss 連戰用（FR-10.15）；由選單 7 設定。")]
+        public BossController bossPrefab;
         [Tooltip("同時存在的地面危害區上限；0 = 使用預設值。")]
         [Min(0)] public int maxHazardZones;
+
+        /// <summary>所有區域，有岔路時也包含在最後（預先建立物件池用）。</summary>
+        public IEnumerable<SectorConfig> AllSectors()
+        {
+            foreach (SectorConfig sector in sectors)
+            {
+                yield return sector;
+            }
+
+            if (route != null && route.Exists)
+            {
+                yield return route.sector;
+            }
+        }
 
         public SectorConfig GetSector(int index)
         {

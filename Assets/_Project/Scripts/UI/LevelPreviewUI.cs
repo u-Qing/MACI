@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 關卡選擇右側的預覽：地圖、Boss、區域、怪物、評級時間、最佳紀錄與「進入關卡」。
+    /// 關卡選擇右側的預覽：地圖、Boss、區域、怪物、評級時間、最佳紀錄、「進入關卡」、威脅等級、挑戰規則與每日挑戰。
     /// 內容讀 LevelData 與存檔，怪物頭像在 Resources/Portraits/{怪物 id}。鎖定的關卡只顯示剪影。
     /// </summary>
     public class LevelPreviewUI : MonoBehaviour
@@ -31,6 +31,8 @@ namespace CyberInvasion
         private static readonly Color Silhouette = new Color(0.05f, 0.08f, 0.16f, 1f);
 
         private TMP_Text _enterLabel;
+        private ThreatPicker _threat;
+        private ChallengeUI _challenge;
         private LevelCardView _shown;
 
         public static LevelPreviewUI Instance { get; private set; }
@@ -43,6 +45,15 @@ namespace CyberInvasion
                 _enterLabel = enterButton.GetComponentInChildren<TMP_Text>(true);
                 enterButton.onClick.AddListener(Enter);
             }
+        }
+
+        private void Start()
+        {
+            HeroPicker.Create(transform.parent);
+            _threat = ThreatPicker.Create(transform.parent);
+            _threat.Show(_shown != null ? _shown.Level : null, _shown != null && _shown.Unlocked);
+            _challenge = ChallengeUI.Create(transform.parent, owner); // 最後建立，視窗才會疊在最上面
+            _challenge.Show(_shown != null ? _shown.Level : null, _shown != null && _shown.Unlocked);
         }
 
         private void OnDestroy()
@@ -126,6 +137,15 @@ namespace CyberInvasion
             }
 
             SetText(_enterLabel, unlocked ? "進入關卡" : "尚未解鎖");
+            if (_threat != null)
+            {
+                _threat.Show(level, unlocked);
+            }
+
+            if (_challenge != null)
+            {
+                _challenge.Show(level, unlocked);
+            }
         }
 
         private void ShowMobs(LevelData level, bool unlocked)
@@ -171,7 +191,8 @@ namespace CyberInvasion
             int seconds;
             string time = save.playerData.bestTimeSec != null && save.playerData.bestTimeSec.TryGetValue(level.levelId, out seconds)
                 ? LevelResult.FormatTime(seconds) : "--:--";
-            return "最佳 " + rank + "　" + time;
+            int threat = ThreatLevel.Best(save, level.levelId);
+            return "最佳 " + rank + "　" + time + (threat > 0 ? "　威脅 " + threat : string.Empty);
         }
 
         /// <summary>這一關會出現的怪物，依出場順序、不重複。</summary>
@@ -205,9 +226,12 @@ namespace CyberInvasion
         public static string SectorLine(LevelData level)
         {
             var names = new List<string>();
-            foreach (SectorConfig sector in level.sectors)
+            for (int i = 0; i < level.sectors.Length; i++)
             {
-                names.Add(sector.type == SectorType.Boss ? "Boss" : sector.displayName);
+                SectorConfig sector = level.sectors[i];
+                bool fork = level.route != null && level.route.Exists && level.route.replaces == i;
+                names.Add(sector.type == SectorType.Boss ? "Boss"
+                    : sector.displayName + (fork ? "／岔路：" + level.route.sector.displayName : string.Empty));
             }
 
             return string.Join(" → ", names.ToArray());

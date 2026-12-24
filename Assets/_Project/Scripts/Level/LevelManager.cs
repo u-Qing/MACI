@@ -25,14 +25,18 @@ namespace CyberInvasion
         [Tooltip("從第幾個 Sector 開始（0 = 正常開始）。前面的 Sector 視為已清除，玩家移到該 Sector 的入口。")]
         [SerializeField, Min(0)] private int debugStartSector;
 
-        // 上一場抽到的守關者；重試與重玩都會重新載入場景，所以要用靜態欄位記住
-        private static int[] _lastGuardians;
+        private const int FinalLevel = 5;
+
+        // 各關上一場抽到的守關者；重試與重玩都會重新載入場景，所以要用靜態欄位記住。每關的抽選池不同，要分開記
+        private static readonly Dictionary<string, int[]> LastGuardians = new Dictionary<string, int[]>();
 
         private readonly List<BossController> _guardianPool = new List<BossController>();
         private int[] _guardianBySector = new int[0];
         private Sector[] _sectors = new Sector[0];
         private PlayerController _player;
         private Action<Sector> _onSectorActivated;
+        private PlannedWave[][] _plan;
+        private Vector2 _bossSpot;
 
         public static LevelManager Instance { get; private set; }
 
@@ -69,6 +73,23 @@ namespace CyberInvasion
                 Debug.LogWarning("LevelManager 沒有指定 LevelData。");
             }
 
+            string id = level != null ? level.levelId : string.Empty;
+            ArenaMode.Begin(id);
+            if (ArenaMode.Active)
+            {
+                DailyChallenge.Cancel();
+                RemoveBoss();
+            }
+
+            DailyChallenge.Begin(id);
+            DailyPlan daily = DailyChallenge.Current;
+            SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            EasyMode.Begin(data, daily == null && !ArenaMode.Active);
+            bool plain = ArenaMode.Active || EasyMode.Active; // 沒有威脅等級與規則
+            ThreatLevel.Begin(id, daily != null ? daily.Threat : plain ? 0 : (int?)null);
+            RunRules.Begin(id, daily != null ? daily.Rules : plain ? RunRule.None : (RunRule?)null);
+            CombatSystem.LastHit = default(DamageSource);
+
             _sectors = FindObjectsByType<Sector>(FindObjectsSortMode.None);
             Array.Sort(_sectors, (a, b) => a.Index.CompareTo(b.Index));
             _onSectorActivated = sector => CurrentSector = sector;
@@ -77,7 +98,12 @@ namespace CyberInvasion
                 sector.Activated += _onSectorActivated;
             }
 
-            DrawGuardians();
+            CoverShuffle.Apply(level, data, _sectors);
+            _plan = WaveShuffle.Create(level, data, daily != null ? daily.Date : (int?)null);
+            if (!ArenaMode.Active)
+            {
+                DrawGuardians();
+            }
         }
 
         private void Start()
@@ -95,7 +121,14 @@ namespace CyberInvasion
             }
 
             PrewarmPools();
-            ApplyDebugStart();
+            if (ArenaMode.Active)
+            {
+                StartArena();
+            }
+            else
+            {
+                ApplyDebugStart();
+            }
 
             if (ResourceSystem.Instance != null)
             {
@@ -132,13 +165,90 @@ namespace CyberInvasion
             if (Instance == this)
             {
                 Instance = null;
+                ThreatLevel.End();
+                RunRules.End();
+                EasyMode.End();
+                DailyChallenge.End();
+                ArenaMode.End();
             }
         }
 
-        /// <summary>第五關：每次進場重新抽守關者，分配給各區（FR-1.3、TC-LVL-10）。</summary>
+        // ---------------- 競技場（FR-10.14、10.15）----------------
+
+        /// <summary>場景裡的 Boss 不上場，只留下牠的位置；這時牠的 Awake 還沒執行。</summary>
+        private void RemoveBoss()
+        {
+            if (boss != null)
+            {
+                _bossSpot = boss.transform.position;
+                boss.gameObject.SetActive(false);
+                Destroy(boss.gameObject);
+                boss = null;
+            }
+        }
+
+        /// <summary>前面的區域視為已清除，玩家直接進入 Boss 區。</summary>
+        private void StartArena()
+        {
+            Sector area = _sectors[_sectors.Length - 1];
+            foreach (Sector sector in _sectors)
+            {
+                if (sector != area)
+                {
+                    sector.ForceClear();
+                }
+            }
+
+            area.BeginArena(); // 最後才關門：前一區會先把共用的閘門打開
+            CurrentSector = area;
+            MovePlayerTo(area);
+            gameObject.AddComponent<ArenaDirector>().Begin(area, _bossSpot);
+        }
+
+        /// <summary>Boss 連戰打完；時間與晶片已由 ArenaDirector 記錄。</summary>
+        public void FinishArena()
+        {
+            if (Ended)
+            {
+                return;
+            }
+
+            Ended = true;
+            if (_player != null)
+            {
+                _player.Invulnerable = true;
+            }
+
+            ClearHostiles();
+            RankSystem rank = RankSystem.Instance;
+            if (rank != null)
+            {
+                rank.StopTimer();
+            }
+
+            if (ResourceSystem.Instance != null)
+            {
+                ResourceSystem.Instance.DiscardRun();
+            }
+
+            LastResult = new LevelResult
+            {
+                Victory = true,
+                LevelId = level != null ? level.levelId : string.Empty,
+                LevelName = level != null ? level.displayName : string.Empty,
+                Seconds = rank != null ? rank.ElapsedSeconds : 0f,
+                DamageTaken = rank != null ? rank.DamageTaken : 0,
+                MaxHp = _player != null ? _player.MaxHp : 0,
+                Tally = CurrentTally
+            };
+            ArenaDirector.Instance.Fill(LastResult);
+            StartCoroutine(FinishVictory());
+        }
+
+        /// <summary>每次進場重新抽守關者，分配給各區（第五關 FR-1.3、TC-LVL-10；第 3、4 關 FR-10.8）。</summary>
         private void DrawGuardians()
         {
-            if (level == null || level.guardianPool == null)
+            if (level == null || level.guardianPool == null || (!IsFinal && !(Extras.MidGuardians && Extras.Active)))
             {
                 return;
             }
@@ -157,8 +267,19 @@ namespace CyberInvasion
                 return;
             }
 
-            int[] drawn = GuardianRules.Draw(_guardianPool.Count, count, _lastGuardians, max => UnityEngine.Random.Range(0, max));
-            _lastGuardians = drawn;
+            int[] drawn;
+            if (DailyChallenge.Active)
+            {
+                drawn = GuardianRules.Draw(_guardianPool.Count, count, null, DailyChallenge.Random(1)); // 同一天每次都一樣
+            }
+            else
+            {
+                int[] previous;
+                LastGuardians.TryGetValue(level.levelId, out previous);
+                drawn = GuardianRules.Draw(_guardianPool.Count, count, previous, max => UnityEngine.Random.Range(0, max));
+                LastGuardians[level.levelId] = drawn;
+            }
+
             _guardianBySector = GuardianRules.Assign(level.sectors, drawn);
 
             var names = new List<string>();
@@ -168,6 +289,34 @@ namespace CyberInvasion
             }
 
             Debug.Log("[Level] 本場守關者：" + string.Join(" → ", names.ToArray()));
+        }
+
+        private bool IsFinal
+        {
+            get { return level != null && level.levelNumber >= FinalLevel; }
+        }
+
+        /// <summary>擊敗守關者時直接回血（第五關）。第 3、4 關改為照常掉修復包，兩者不會同時給。</summary>
+        public bool GuardianHeals
+        {
+            get { return IsFinal; }
+        }
+
+        /// <summary>這一場某一波的內容；照 LevelData 出怪時回傳 null。</summary>
+        public PlannedWave WaveFor(int sectorIndex, int waveIndex)
+        {
+            if (_plan == null || sectorIndex < 0 || sectorIndex >= _plan.Length || waveIndex < 0 || waveIndex >= _plan[sectorIndex].Length)
+            {
+                return null;
+            }
+
+            return _plan[sectorIndex][waveIndex];
+        }
+
+        /// <summary>岔路開門時加入：玩家走進去之後，CurrentSector 就是岔路。它不在 Sectors 清單裡。</summary>
+        public void Track(Sector route)
+        {
+            route.Activated += _onSectorActivated;
         }
 
         /// <summary>這一區的守關者 prefab；沒有時回傳 null。</summary>
@@ -236,10 +385,22 @@ namespace CyberInvasion
                 DamageTaken = rank != null ? rank.DamageTaken : 0,
                 MaxHp = _player != null ? _player.MaxHp : 0,
                 PartsBroken = boss != null ? boss.PartsBroken : 0,
-                TotalParts = boss != null ? boss.TotalParts : 0
+                TotalParts = boss != null ? boss.TotalParts : 0,
+                Easy = EasyMode.Active,
+                KilledBy = CombatSystem.LastHit,
+                Tally = CurrentTally
             };
+            if (ArenaDirector.Instance != null)
+            {
+                ArenaDirector.Instance.Fill(LastResult);
+            }
 
             Finish(GameState.GameOver);
+        }
+
+        private static RunTally CurrentTally
+        {
+            get { return RunStats.Instance != null ? RunStats.Instance.Tally : null; }
         }
 
         private void HandleBossDied()
@@ -278,6 +439,11 @@ namespace CyberInvasion
             Rank previousRank = Rank.C;
             bool hadRank = save != null && save.Data.TryGetBestRank(levelId, out previousRank);
             int rankChips = ChipRules.RankChips(hadRank, previousRank, result);
+            SaveData data = save != null ? save.Data : null;
+            int extraChips = (DailyChallenge.Active ? DailyChallenge.RecordClear(data) : ThreatLevel.BonusChips + RunRules.RecordClear(data, levelId)) +
+                             (_player != null ? _player.Modifiers.BonusChips : 0);
+            List<MissionInfo> missions = MissionTracker.Complete(data, levelId);
+            extraChips += missions.Count * Missions.RewardChips;
 
             ResourceSystem resources = ResourceSystem.Instance;
             int fromRun = resources != null ? resources.RunCores : 0;
@@ -285,7 +451,7 @@ namespace CyberInvasion
             int partChips = resources != null ? resources.RunChips : 0;
             if (resources != null)
             {
-                resources.AddRunChips(rankChips);
+                resources.AddRunChips(rankChips + extraChips);
                 resources.CommitRun(level, firstClear);
             }
 
@@ -293,6 +459,11 @@ namespace CyberInvasion
             if (save != null)
             {
                 newBest = save.Data.RecordClear(levelId, result, Mathf.CeilToInt(seconds));
+                if (!DailyChallenge.Active)
+                {
+                    ThreatLevel.RecordClear(save.Data, levelId, firstClear); // 每日挑戰的等級不受解鎖限制，不能拿來開放下一級
+                }
+
                 save.Save();
             }
 
@@ -312,7 +483,15 @@ namespace CyberInvasion
                 FirstClear = firstClear,
                 ChipsFromParts = partChips,
                 ChipsFromRank = rankChips,
-                NewBestRank = newBest
+                ChipsFromExtras = extraChips,
+                Threat = ThreatLevel.Current,
+                Rules = RunRules.Current,
+                Daily = DailyChallenge.Active,
+                Easy = EasyMode.Active,
+                Missions = missions,
+                OpenedThreat = ThreatLevel.JustOpened,
+                NewBestRank = newBest,
+                Tally = CurrentTally
             };
 
             Debug.Log(string.Format(
@@ -346,7 +525,7 @@ namespace CyberInvasion
         }
 
         /// <summary>Boss 已經死了：召喚物與跳過的怪物一起消滅（核心隨後自動收取），飛行中的子彈收回。</summary>
-        private static void ClearHostiles()
+        internal static void ClearHostiles()
         {
             foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
             {
@@ -380,7 +559,7 @@ namespace CyberInvasion
         {
             if (level != null && level.sectors != null)
             {
-                foreach (SectorConfig sector in level.sectors)
+                foreach (SectorConfig sector in level.AllSectors())
                 {
                     if (sector == null || sector.waves == null)
                     {
@@ -423,7 +602,7 @@ namespace CyberInvasion
             }
         }
 
-        private static void PrewarmEnemy(EnemyBase prefab)
+        internal static void PrewarmEnemy(EnemyBase prefab)
         {
             RangedShootBehaviour shooter = prefab.GetComponent<RangedShootBehaviour>();
             if (shooter != null)
@@ -465,6 +644,17 @@ namespace CyberInvasion
                 return;
             }
 
+            MovePlayerTo(target);
+            Debug.Log("[Level] 除錯：從 Sector " + debugStartSector + "「" + target.DisplayName + "」開始");
+        }
+
+        private void MovePlayerTo(Sector target)
+        {
+            if (_player == null)
+            {
+                return;
+            }
+
             _player.Teleport(target.EntryPoint.position);
             Camera cam = Camera.main;
             CameraFollow follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
@@ -472,8 +662,6 @@ namespace CyberInvasion
             {
                 follow.Snap();
             }
-
-            Debug.Log("[Level] 除錯：從 Sector " + debugStartSector + "「" + target.DisplayName + "」開始");
         }
     }
 }

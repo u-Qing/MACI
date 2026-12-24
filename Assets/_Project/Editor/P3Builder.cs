@@ -12,7 +12,7 @@ namespace CyberInvasion.EditorTools
     /// <summary>
     /// P3 內容，由選單 CyberInvasion/7 在美術套用之後呼叫：
     /// 把前四關的 Boss prefab 複製成守關者（HP 500、部位 80、傷害七成且最多 12、只有第一階段、體型 0.8），
-    /// 放進第五關的抽選池（FR-1.3）。守關者 prefab 每次都由原本的 Boss 重建，外觀與招式會跟著 Boss 更新；
+    /// 放進第五關的抽選池（FR-1.3）；第 3 關抽第 1、2 關的 Boss，第 4 關抽第 1–3 關的（FR-10.8）。守關者 prefab 每次都由原本的 Boss 重建，外觀與招式會跟著 Boss 更新；
     /// 數值資產在 Data/Boss/Guardian，已存在就不覆蓋，可以直接調整。
     /// </summary>
     internal static class P3Builder
@@ -40,15 +40,47 @@ namespace CyberInvasion.EditorTools
             }
 
             AssetDatabase.SaveAssets();
-            var level = AssetDatabase.LoadAssetAtPath<LevelData>(Level1Builder.LevelDataDir + "/Level5.asset");
-            if (level == null)
+            BossController[] guardians = LoadGuardians();
+            SetBosses(report);
+            SetPool(3, guardians, 2, report);
+            SetPool(4, guardians, 3, report);
+            SetPool(5, guardians, guardians.Length, report);
+        }
+
+        /// <summary>每一關記住自己的 Boss prefab，Boss 連戰用（FR-10.15）。</summary>
+        private static void SetBosses(StringBuilder report)
+        {
+            for (int i = 0; i < P2Builder.BossPrefabs.Length; i++)
             {
-                throw new InvalidOperationException("找不到 Level5.asset。");
+                var level = AssetDatabase.LoadAssetAtPath<LevelData>(Level1Builder.LevelDataDir + "/Level" + (i + 1) + ".asset");
+                var go = AssetDatabase.LoadAssetAtPath<GameObject>(Paths.Prefabs + "/" + P2Builder.BossPrefabs[i] + ".prefab");
+                var boss = go != null ? go.GetComponent<BossController>() : null;
+                if (level == null || boss == null)
+                {
+                    throw new InvalidOperationException("找不到第 " + (i + 1) + " 關的資料或 Boss prefab。");
+                }
+
+                level.bossPrefab = boss;
+                EditorUtility.SetDirty(level);
             }
 
-            level.guardianPool = LoadGuardians();
+            report.AppendLine("✔ Boss 連戰：" + P2Builder.BossPrefabs.Length + " 隻");
+        }
+
+        /// <summary>前 count 隻守關者（依關卡順序）放進第 number 關的抽選池。</summary>
+        private static void SetPool(int number, BossController[] guardians, int count, StringBuilder report)
+        {
+            string file = "Level" + number + ".asset";
+            var level = AssetDatabase.LoadAssetAtPath<LevelData>(Level1Builder.LevelDataDir + "/" + file);
+            if (level == null)
+            {
+                throw new InvalidOperationException("找不到 " + file + "。");
+            }
+
+            level.guardianPool = new BossController[count];
+            Array.Copy(guardians, level.guardianPool, count);
             EditorUtility.SetDirty(level);
-            report.AppendLine("✔ 第五關：守關者抽選池 " + level.guardianPool.Length + " 隻");
+            report.AppendLine("✔ 第 " + number + " 關：守關者抽選池 " + count + " 隻");
         }
 
         private static BossController[] LoadGuardians()

@@ -92,7 +92,7 @@ namespace CyberInvasion
         }
     }
 
-    /// <summary>封鎖戰清除後，在最後一次命中怪物的地方放一個修復包；有守關者的區域改由守關者回復 HP。</summary>
+    /// <summary>封鎖戰清除後，在最後一次命中怪物的地方放一個修復包；第五關改由守關者回復 HP；第 3、4 關等守關者倒下後才放。</summary>
     public class RepairDirector : MonoBehaviour
     {
         private readonly List<Vector2> _reserved = new List<Vector2>();
@@ -138,17 +138,24 @@ namespace CyberInvasion
         private void HandleDamage(IDamageable target, int amount)
         {
             var enemy = target as EnemyBase;
+            var part = target as BodyPart;
+            BossController boss = part != null ? part.Boss : target as BossController;
             if (enemy != null)
             {
                 _lastDeath = enemy.Position;
+                _hasDeath = true;
+            }
+            else if (boss != null && boss.IsGuardian)
+            {
+                _lastDeath = boss.transform.position;
                 _hasDeath = true;
             }
         }
 
         private void HandleCleared(Sector sector)
         {
-            bool guardian = sector.Config != null && sector.Config.guardian;
-            if (!ShouldDrop(sector.Type, guardian))
+            bool guardian = sector.Config != null && sector.Config.guardian && LevelManager.Instance != null && LevelManager.Instance.GuardianHeals;
+            if (!ShouldDrop(sector.Type, guardian) || RunRules.Has(RunRule.NoRepair))
             {
                 return;
             }

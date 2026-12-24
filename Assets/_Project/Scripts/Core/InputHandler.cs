@@ -119,6 +119,23 @@ namespace CyberInvasion
             get { return ReadKeyDown(pauseKey) || (Source != null && Source.PausePressed); }
         }
 
+        /// <summary>這一幀按下的數字鍵 1–3，以 0–2 表示；沒有按時為 -1。只給三選一強化用，不受 InputEnabled 影響。</summary>
+        public int ChoicePressed
+        {
+            get
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    if (ReadKeyDown(KeyCode.Alpha1 + i) || ReadKeyDown(KeyCode.Keypad1 + i))
+                    {
+                        return i;
+                    }
+                }
+
+                return -1;
+            }
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

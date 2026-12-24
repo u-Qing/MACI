@@ -75,6 +75,19 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>換成另一個角色的圖（FR-11.1）；圖的大小與中心要和原本相同。</summary>
+        protected void UseSprites(Sprite idle, Sprite[] moves, Sprite faceSprite)
+        {
+            idleSprite = idle;
+            moveSprites = moves;
+            faceNormal = faceSprite;
+            faceCharge = faceSprite;
+            if (body != null)
+            {
+                body.sprite = idle;
+            }
+        }
+
         /// <summary>閃白 seconds 秒，逐漸淡出。</summary>
         protected void Flash(float alpha, float seconds)
         {

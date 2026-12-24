@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 執行中建立介面用的小工具（字卡、教學、成就提示）。函式的參數順序與 Editor/UIBuilder 相同，
+    /// 執行中建立介面用的小工具（字卡、教學、成就提示、三選一強化、威脅等級）。函式的參數順序與 Editor/UIBuilder 相同，
     /// 圖片放在 Resources/UI；找不到圖片時面板維持純色、圖示不顯示，不會出錯。
     /// </summary>
     public static class UiKit
@@ -126,6 +126,50 @@ namespace CyberInvasion
                 : style[0] == 'R' ? TextAlignmentOptions.Right : TextAlignmentOptions.Center;
             label.fontStyle = style.Length > 1 ? FontStyles.Bold : FontStyles.Normal;
             return label;
+        }
+
+        /// <summary>按鈕：面板加置中文字，滑過時外框變亮並略微放大。所在的畫布要有 GraphicRaycaster；鍵盤方向鍵不會選到。</summary>
+        public static Button Btn(Transform parent, string name, string text, float size, float x, float y, float width, float height,
+            string fill, string line)
+        {
+            RectTransform node = Panel(parent, name, MC, x, y, width, height, fill, line);
+            node.GetComponent<Image>().raycastTarget = true;
+            var button = node.gameObject.AddComponent<Button>();
+            button.targetGraphic = node.Find("Line").GetComponent<Image>();
+            button.navigation = new Navigation { mode = Navigation.Mode.None };
+            ColorBlock colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 0.6f);
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = new Color(1f, 1f, 1f, 0.6f);
+            colors.pressedColor = new Color(1f, 1f, 1f, 0.8f);
+            colors.disabledColor = new Color(1f, 1f, 1f, 0.25f);
+            button.colors = colors;
+            node.gameObject.AddComponent<ButtonHover>();
+            node.gameObject.AddComponent<ButtonSfx>();
+            if (!string.IsNullOrEmpty(text))
+            {
+                Txt(node, "Label", text, size, MC, 0f, 0f, width - 16f, height - 10f, "CB", "#EAF4FFFF");
+            }
+
+            return button;
+        }
+
+        /// <summary>在按鈕左邊加圖示，文字往右讓開；找不到圖片時按鈕不變。</summary>
+        public static void Icon(Button button, string sprite, float size, string color)
+        {
+            if (Resources.Load<Sprite>("UI/" + sprite) == null)
+            {
+                return;
+            }
+
+            Pic(button.transform, "Icon", sprite, ML, 10f, 0f, size, size, color);
+            Transform label = button.transform.Find("Label");
+            if (label != null)
+            {
+                var rect = (RectTransform)label;
+                rect.anchoredPosition += new Vector2(size * 0.5f + 2f, 0f);
+                rect.sizeDelta -= new Vector2(size + 8f, 0f);
+            }
         }
 
         public static Color Hex(string html)

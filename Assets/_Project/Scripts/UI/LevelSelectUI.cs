@@ -8,7 +8,7 @@ namespace CyberInvasion
     /// <summary>
     /// 關卡選擇（FR-1.8、1.9、7.1、SDD §3.13）。
     /// - 只列出已實作的關卡；依 LevelProgression 顯示鎖定狀態，最佳評級與時間來自存檔。
-    /// - 「技能樹」開啟 SkillTreeUI；「返回」回主選單；ESC 先關技能樹，再按一次回主選單。
+    /// - 「技能樹」開啟 SkillTreeUI；「返回」回主選單；ESC 先關技能樹或挑戰視窗，再按一次回主選單。
     /// 卡片由 cardTemplate（停用的子物件）複製而來。
     /// </summary>
     public class LevelSelectUI : MonoBehaviour
@@ -71,11 +71,15 @@ namespace CyberInvasion
                 return;
             }
 
-            if (skillTree != null && skillTree.IsOpen)
+            if (HeroPicker.Instance != null && HeroPicker.Instance.IsOpen)
+            {
+                HeroPicker.Instance.Back();
+            }
+            else if (skillTree != null && skillTree.IsOpen)
             {
                 skillTree.Close();
             }
-            else
+            else if (ChallengeUI.Instance == null || !ChallengeUI.Instance.CloseWindow())
             {
                 BackToMainMenu();
             }

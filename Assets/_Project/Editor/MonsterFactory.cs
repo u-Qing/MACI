@@ -9,7 +9,7 @@ namespace CyberInvasion.EditorTools
 {
     /// <summary>
     /// 補齊 SRS §4.4 的 24 種怪物（含 5 隻 Boss）：建立數值資產、行為組合與 prefab，由選單 7（P2Builder）呼叫。
-    /// 數值依 SRS §3：一般怪 HP 30／20、接觸 8、彈幕 5；特化 HP 60、菁英 HP 150、攻擊 10–12、核心 5；Boss HP 1500、部位 200、招式 15–20。
+    /// 數值依 SRS §3：一般怪 HP 30／20、接觸 8、彈幕 5；特化 HP 60、菁英 HP 150、攻擊 10–12、核心 5；Boss HP 1800／2100／2700（第 3–5 關）、部位 200、招式 15–20。
     /// prefab 與資產已存在就不覆蓋；想重建就刪掉再執行。
     /// </summary>
     internal static class MonsterFactory
@@ -28,6 +28,7 @@ namespace CyberInvasion.EditorTools
         internal sealed class BossSpec
         {
             public int Level;
+            public int Hp;
             public string Prefab;
             public string File;
             public string Id;
@@ -254,11 +255,13 @@ namespace CyberInvasion.EditorTools
             Parts = (root, kit) => root.AddComponent<ChaseBehaviour>()
         };
 
+        private const int OldBossHp = 1500;
+
         internal static readonly BossSpec[] Bosses =
         {
             new BossSpec
             {
-                Level = 3, Prefab = "Boss_ByzantineCore", File = "byzantine_core", Id = "byzantine_core", Name = "拜占庭崩解體",
+                Level = 3, Hp = 1800, Prefab = "Boss_ByzantineCore", File = "byzantine_core", Id = "byzantine_core", Name = "拜占庭崩解體",
                 PartFile = "consensus_chip", LeftName = "左共識晶片", RightName = "右共識晶片",
                 PixelsPerUnit = 380f, Radius = 1.35f, Interval = 1.6f,
                 AimedWaves = 5, SpreadBullets = 7, RadialBullets = 16, SpiralWaves = 16, SpiralArms = 3,
@@ -266,7 +269,7 @@ namespace CyberInvasion.EditorTools
             },
             new BossSpec
             {
-                Level = 4, Prefab = "Boss_QuantumMother", File = "quantum_mother", Id = "quantum_mother", Name = "後量子奇點母體",
+                Level = 4, Hp = 2100, Prefab = "Boss_QuantumMother", File = "quantum_mother", Id = "quantum_mother", Name = "後量子奇點母體",
                 PartFile = "quantum_matrix", LeftName = "左量子矩陣", RightName = "右量子矩陣",
                 PixelsPerUnit = 380f, Radius = 1.4f, Interval = 1.5f,
                 AimedWaves = 6, SpreadBullets = 7, RadialBullets = 18, SpiralWaves = 20, SpiralArms = 4,
@@ -274,7 +277,7 @@ namespace CyberInvasion.EditorTools
             },
             new BossSpec
             {
-                Level = 5, Prefab = "Boss_RootGenesis", File = "root_genesis", Id = "root_genesis", Name = "Root Genesis Behemoth",
+                Level = 5, Hp = 2700, Prefab = "Boss_RootGenesis", File = "root_genesis", Id = "root_genesis", Name = "Root Genesis Behemoth",
                 PartFile = "sovereign_chip", LeftName = "左主權晶片", RightName = "右主權晶片",
                 PixelsPerUnit = 345f, Radius = 1.5f, Interval = 1.5f,
                 AimedWaves = 6, SpreadBullets = 9, RadialBullets = 20, SpiralWaves = 24, SpiralArms = 4,
@@ -364,8 +367,26 @@ namespace CyberInvasion.EditorTools
             return prefab.GetComponent<EnemyBase>();
         }
 
+        private static string DataName(BossSpec spec)
+        {
+            return spec.Prefab.Replace("Boss_", "EnemyData_");
+        }
+
+        /// <summary>已建立的專案：Boss 還是舊的 HP 1500 時改成新數值，自己調整過的不動。</summary>
+        private static void RaiseHp(BossSpec spec, StringBuilder report)
+        {
+            var data = AssetDatabase.LoadAssetAtPath<EnemyData>(Level1Builder.EnemyDataDir + "/" + DataName(spec) + ".asset");
+            if (data != null && data.maxHp == OldBossHp && spec.Hp != OldBossHp)
+            {
+                data.maxHp = spec.Hp;
+                EditorUtility.SetDirty(data);
+                report.AppendLine("✔ " + spec.Name + " HP " + OldBossHp + " → " + spec.Hp);
+            }
+        }
+
         private static void EnsureBoss(BossSpec spec, Kit kit, StringBuilder report)
         {
+            RaiseHp(spec, report);
             string path = Paths.Prefabs + "/" + spec.Prefab + ".prefab";
             var existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (existing != null && existing.GetComponent<BossController>() != null)
@@ -373,11 +394,11 @@ namespace CyberInvasion.EditorTools
                 return;
             }
 
-            EnemyData data = Level1Builder.EnsureEnemyData(spec.Prefab.Replace("Boss_", "EnemyData_"), d =>
+            EnemyData data = Level1Builder.EnsureEnemyData(DataName(spec), d =>
             {
                 d.id = spec.Id;
                 d.displayName = spec.Name;
-                d.maxHp = 1500;
+                d.maxHp = spec.Hp;
                 d.moveSpeed = 1.2f;
                 d.contactDamage = 15;
                 d.coreDropMin = 20;

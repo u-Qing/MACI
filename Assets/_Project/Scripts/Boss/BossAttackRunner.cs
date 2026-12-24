@@ -8,6 +8,8 @@ namespace CyberInvasion
     /// </summary>
     public sealed class BossAttackRunner
     {
+        private const float HeldWindup = 0.2f; // 忍住不開火時保留的蓄力，玩家露頭後還有這段時間反應
+
         private float _windupLeft;
         private float _waveTimer;
         private int _wave;
@@ -23,6 +25,9 @@ namespace CyberInvasion
         {
             get { return Current != null && _windupLeft > 0f; }
         }
+
+        /// <summary>蓄力快完成，但被要求先不要發射。</summary>
+        public bool Holding { get; private set; }
 
         /// <summary>已發射的輪數。</summary>
         public int WavesFired
@@ -42,10 +47,11 @@ namespace CyberInvasion
             Begin(attack, UnityEngine.Random.Range(min, max));
         }
 
-        /// <summary>指定蓄力時間（測試用）。</summary>
+        /// <summary>指定蓄力時間。</summary>
         public void Begin(BossAttackData attack, float windup)
         {
             Current = attack;
+            Holding = false;
             _windupLeft = Mathf.Max(0f, windup);
             _waveTimer = 0f;
             _wave = 0;
@@ -54,13 +60,16 @@ namespace CyberInvasion
         public void Cancel()
         {
             Current = null;
+            Holding = false;
             _windupLeft = 0f;
             _wave = 0;
         }
 
         /// <summary>推進 deltaTime；到了發射時間就呼叫 fire(招式, 第幾輪)。回傳 true 表示這招剛結束。</summary>
-        public bool Tick(float deltaTime, System.Action<BossAttackData, int> fire)
+        /// <param name="hold">先不要發射：蓄力停在最後 0.2 秒，直到 hold 變回 false。已經開始發射就不受影響。</param>
+        public bool Tick(float deltaTime, System.Action<BossAttackData, int> fire, bool hold = false)
         {
+            Holding = false;
             if (Current == null)
             {
                 return false;
@@ -69,6 +78,12 @@ namespace CyberInvasion
             if (_windupLeft > 0f)
             {
                 _windupLeft -= deltaTime;
+                if (hold && _windupLeft < HeldWindup)
+                {
+                    _windupLeft = HeldWindup;
+                    Holding = true;
+                }
+
                 if (_windupLeft > 0f)
                 {
                     return false;

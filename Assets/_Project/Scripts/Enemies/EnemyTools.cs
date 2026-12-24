@@ -25,7 +25,7 @@ namespace CyberInvasion
         }
 
         /// <summary>以圓形範圍傷害玩家，回傳實際扣血。</summary>
-        public static int HitPlayer(Vector2 center, float radius, int damage)
+        public static int HitPlayer(Vector2 center, float radius, int damage, DamageSource source)
         {
             PlayerController player = PlayerController.Instance;
             if (player == null || !player.IsAlive ||
@@ -34,7 +34,7 @@ namespace CyberInvasion
                 return 0;
             }
 
-            return CombatSystem.ApplyDamage(player, damage);
+            return CombatSystem.ApplyDamage(player, damage, source);
         }
 
         /// <summary>瞬間移動怪物，剛體與物件一起更新。</summary>

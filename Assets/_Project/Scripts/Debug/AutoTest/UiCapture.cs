@@ -40,9 +40,10 @@ namespace CyberInvasion
 
         private IEnumerator Walk()
         {
+            TestSave.Use(true);
+            yield return Go(GameStateManager.MainMenuScene); // 換解析度後第一個畫面還是舊的大小，先等一次載入
             _folder = "Logs/ui/" + Screen.width + "x" + Screen.height;
             Directory.CreateDirectory(_folder);
-            TestSave.Use(true);
             Debug.Log("[UI] 開始 " + Screen.width + "x" + Screen.height);
 
             yield return Go(GameStateManager.MainMenuScene);
@@ -97,25 +98,11 @@ namespace CyberInvasion
             yield return Shot("08_暫停");
             GameStateManager.Instance.Resume();
             yield return new WaitForSecondsRealtime(0.2f);
-            JumpToBoss();
-            BossController boss = LevelManager.Instance.Boss;
-            float limit = 8f;
-            while (!boss.IsActivated && limit > 0f)
-            {
-                limit -= Time.unscaledDeltaTime;
-                yield return null;
-            }
-
-            yield return new WaitForSecondsRealtime(1.5f);
-            boss.Parts[0].TakeDamage(9999);
+            yield return EnterBoss();
+            LevelManager.Instance.Boss.Parts[0].TakeDamage(9999);
             PlayerController.Instance.Heal(999);
             yield return Shot("09_Boss", 0.8f);
-            boss.TakeDamage(99999);
-            while (GameStateManager.Instance.State != GameState.Victory)
-            {
-                yield return null;
-            }
-
+            yield return KillBoss();
             yield return Shot("10_通關結算", 1.5f);
             FindAnyObjectByType<ResultUI>().Retry();
             yield return new WaitForSecondsRealtime(0.3f);
@@ -129,9 +116,173 @@ namespace CyberInvasion
             }
 
             yield return Shot("12_失敗結算", 1.5f);
+            yield return Replay();
+            yield return Extra();
             Debug.Log("[UI] 完成 " + Screen.width + "x" + Screen.height + "：" + _shots + " 張，問題 " + _problems + " 項");
             TestSave.Restore();
             Destroy(gameObject);
+        }
+
+        /// <summary>重玩玩法（FR-10）：第一關已經通關，可以選威脅等級 1；三選一直接打開，不必真的清完一區。</summary>
+        private IEnumerator Replay()
+        {
+            yield return Go(GameStateManager.LevelSelectScene);
+            yield return new WaitForSecondsRealtime(0.3f);
+            ThreatLevel.Select(1);
+            foreach (LevelCardView card in FindObjectsByType<LevelCardView>(FindObjectsSortMode.None))
+            {
+                if (card.Level != null && card.Level.levelId == "level1")
+                {
+                    LevelPreviewUI.Instance.Show(card);
+                }
+            }
+
+            yield return Shot("13_威脅等級");
+            yield return Go("Level1");
+            yield return Shot("14_進場_威脅", 0.8f);
+            MethodInfo open = typeof(PerkPicker).GetMethod("Open", BindingFlags.Instance | BindingFlags.NonPublic);
+            for (int i = 0; i < 3; i++)
+            {
+                open.Invoke(PerkPicker.Instance, new object[] { PlayerController.Instance });
+                yield return Shot("15_三選一_" + (i + 1), 0.8f);
+                PerkPicker.Instance.Choose(i);
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+
+            yield return Shot("16_強化圖示");
+            yield return EnterBoss();
+            yield return KillBoss();
+            yield return Shot("17_通關結算_威脅", 1.5f);
+            ThreatLevel.Select(0);
+        }
+
+        /// <summary>n2–n7 新增的畫面：挑戰視窗、角色、外觀、輕鬆模式、岔路、停電區、失敗原因與競技場。</summary>
+        private IEnumerator Extra()
+        {
+            SaveData save = SaveSystem.Instance.Data;
+            for (int level = 1; level <= 5; level++)
+            {
+                save.RecordClear("level" + level, Rank.A, 200 + level * 20);
+            }
+
+            ResourceSystem.Instance.GrantChips(20);
+            yield return Go(GameStateManager.LevelSelectScene);
+            yield return Shot("18_關卡選擇_全部開放");
+            ChallengeUI challenge = ChallengeUI.Instance;
+            challenge.OpenMissions();
+            yield return Shot("19_任務", 0.3f);
+            challenge.OpenRules();
+            challenge.Toggle(RunRule.NoRepair);
+            challenge.Toggle(RunRule.Fragile);
+            yield return Shot("20_規則", 0.3f);
+            challenge.OpenDaily();
+            yield return Shot("21_每日挑戰", 0.3f);
+            challenge.OpenArena();
+            yield return Shot("22_競技場", 0.3f);
+            challenge.CloseWindow();
+            yield return Shot("23_規則已選", 0.3f);
+            RunRules.Select(RunRule.None);
+            challenge.ToggleEasy();
+            yield return Shot("24_輕鬆模式", 0.3f);
+            challenge.ToggleEasy();
+
+            HeroPicker.Instance.Open();
+            yield return Shot("25_選擇角色", 0.3f);
+            if (Cosmetics.Available)
+            {
+                var shop = FindAnyObjectByType<CosmeticShop>(FindObjectsInactive.Include);
+                shop.Open();
+                yield return Shot("26_外觀", 0.3f);
+                Click(shop, "suit_crimson");
+                yield return Shot("27_外觀_確認購買", 0.3f);
+                Click(shop, "suit_crimson");
+                Click(shop, "bullet_ember");
+                Click(shop, "bullet_ember");
+                yield return Shot("28_外觀_已購買", 0.3f);
+                shop.Close();
+            }
+
+            HeroRoster.Select(save, HeroRoster.Find("breaker"));
+            yield return Go("Level1");
+            PlayerController.Instance.Invulnerable = true;
+            for (int i = 0; i < 2; i++)
+            {
+                LevelManager.Instance.Sectors[i].ForceClear();
+            }
+
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (RouteFork.Instance != null)
+            {
+                Vector2 door = RouteFork.Instance.Entry.transform.position;
+                Vector2 room = LevelManager.Instance.Sectors[1].transform.position;
+                PlayerController.Instance.Teleport(Vector2.Lerp(door, room, 0.45f));
+            }
+
+            yield return Shot("29_岔路", 1.8f);
+
+            yield return Go("Level3");
+            PlayerController.Instance.Invulnerable = true;
+            LevelManager.Instance.Sectors[0].Activate();
+            yield return Shot("30_停電區", 2.5f);
+            PlayerController.Instance.Invulnerable = false;
+            CombatSystem.ApplyDamage(PlayerController.Instance, 99999, new DamageSource("adversarial_sniper", DamageWay.Bullet));
+            while (GameStateManager.Instance.State != GameState.GameOver)
+            {
+                yield return null;
+            }
+
+            yield return Shot("31_失敗原因", 1.5f);
+
+            foreach (ArenaKind kind in new[] { ArenaKind.Endless, ArenaKind.BossRush })
+            {
+                yield return Go(GameStateManager.LevelSelectScene);
+                ChallengeUI.Instance.StartArena(kind);
+                yield return WaitScene("Level5");
+                PlayerController.Instance.Invulnerable = true;
+                yield return Shot("32_競技場_" + kind, 5f);
+                PlayerController.Instance.Invulnerable = false;
+                CombatSystem.ApplyDamage(PlayerController.Instance, 99999);
+                while (GameStateManager.Instance.State != GameState.GameOver)
+                {
+                    yield return null;
+                }
+
+                yield return Shot("33_競技場結算_" + kind, 1.5f);
+            }
+
+            HeroRoster.Select(save, HeroRoster.Default);
+        }
+
+        private static void Click(Component root, string button)
+        {
+            Transform target = root.transform.Find(button);
+            if (target != null)
+            {
+                target.GetComponent<Button>().onClick.Invoke();
+            }
+        }
+
+        private static IEnumerator EnterBoss()
+        {
+            JumpToBoss();
+            BossController boss = LevelManager.Instance.Boss;
+            float limit = 8f;
+            while (!boss.IsActivated && limit > 0f)
+            {
+                limit -= Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(1.5f);
+        }
+
+        private static IEnumerator KillBoss()
+        {
+            LevelManager.Instance.Boss.TakeDamage(99999);
+            while (GameStateManager.Instance.State != GameState.Victory)
+            {
+                yield return null;
+            }
         }
 
         private static void JumpToBoss()

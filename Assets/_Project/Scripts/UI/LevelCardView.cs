@@ -48,7 +48,9 @@ namespace CyberInvasion
                 else if (cleared)
                 {
                     detailText.text = "最佳時間 " + (hasTime ? LevelResult.FormatTime(bestSeconds) : "--:--") +
-                                      "　S：" + LevelResult.FormatTime(level.t1) + " 內・受傷低於 20%・部位全破";
+                                      (rank >= Rank.S && RankSystem.PerfectEnabled
+                                          ? "　SS：" + LevelResult.FormatTime(RankSystem.PerfectSeconds(level)) + " 內・零受傷・部位全破"
+                                          : "　S：" + LevelResult.FormatTime(level.t1) + " 內・受傷低於 20%・部位全破");
                 }
                 else
                 {

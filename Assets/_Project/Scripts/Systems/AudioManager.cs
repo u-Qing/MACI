@@ -23,6 +23,20 @@ namespace CyberInvasion
         [SerializeField, Min(0.05f)] private float crossFade = 0.8f;
         [SerializeField, Min(0f)] private float minInterval = 0.05f;
 
+        // 第一個對應 Sfx.Blackout，順序和 Sfx 相同：檔名，以及沒有音檔時代替的音效
+        private static readonly string[] ExtraFiles =
+        {
+            "sfx_blackout", "sfx_power_on", "sfx_buy", "sfx_equip", "sfx_perfect_dodge", "sfx_perk_open", "sfx_perk_pick",
+            "sfx_guardian", "sfx_route_open", "sfx_portal", "sfx_streak", "sfx_mission", "sfx_record"
+        };
+
+        private static readonly Sfx[] ExtraFallbacks =
+        {
+            Sfx.Gate, Sfx.Shield, Sfx.SkillUnlock, Sfx.SkillUnlock, Sfx.Overload, Sfx.Shield, Sfx.SkillUnlock,
+            Sfx.Gate, Sfx.Gate, Sfx.Shockwave, Sfx.Pickup, Sfx.Achievement, Sfx.Achievement
+        };
+
+        private readonly AudioClip[] _extraClips = new AudioClip[ExtraFiles.Length];
         private readonly AudioSource[] _music = new AudioSource[2];
         private readonly float[] _weight = new float[2];
         private readonly AudioSource[] _voices = new AudioSource[Voices];
@@ -104,6 +118,7 @@ namespace CyberInvasion
             {
                 case GameState.Gameplay:
                 case GameState.Pause:
+                case GameState.Upgrade:
                     if (!bossFighting)
                     {
                         return MusicTrack.Battle;
@@ -124,6 +139,7 @@ namespace CyberInvasion
             switch (state)
             {
                 case GameState.Pause:
+                case GameState.Upgrade:
                     return 0.4f;
                 case GameState.Victory:
                 case GameState.GameOver:
@@ -160,7 +176,12 @@ namespace CyberInvasion
                 _voices[i] = CreateSource(false);
             }
 
-            _lastPlayed = new float[sfxClips.Length];
+            _lastPlayed = new float[(int)Sfx.Blackout + ExtraFiles.Length];
+            for (int i = 0; i < ExtraFiles.Length; i++)
+            {
+                _extraClips[i] = Resources.Load<AudioClip>("Sfx/" + ExtraFiles[i]);
+            }
+
             for (int i = 0; i < _lastPlayed.Length; i++)
             {
                 _lastPlayed[i] = -10f;
@@ -257,7 +278,8 @@ namespace CyberInvasion
         public void Play(Sfx sound)
         {
             int index = (int)sound;
-            if (index < 0 || index >= sfxClips.Length || sfxClips[index] == null)
+            AudioClip clip = ClipOf(sound);
+            if (clip == null)
             {
                 return;
             }
@@ -278,7 +300,7 @@ namespace CyberInvasion
             AudioSource voice = _voices[_nextVoice];
             _nextVoice = (_nextVoice + 1) % _voices.Length;
             voice.Stop();
-            voice.clip = sfxClips[index];
+            voice.clip = clip;
             voice.volume = volume;
             voice.pitch = VariesPitch(sound) ? UnityEngine.Random.Range(0.94f, 1.06f) : 1f;
             voice.Play();
@@ -286,6 +308,18 @@ namespace CyberInvasion
             {
                 SfxPlayed(sound);
             }
+        }
+
+        private AudioClip ClipOf(Sfx sound)
+        {
+            int extra = (int)sound - (int)Sfx.Blackout;
+            if (extra >= 0 && extra < _extraClips.Length)
+            {
+                return _extraClips[extra] != null ? _extraClips[extra] : ClipOf(ExtraFallbacks[extra]);
+            }
+
+            int index = (int)sound;
+            return index >= 0 && index < sfxClips.Length ? sfxClips[index] : null;
         }
 
         private static bool VariesPitch(Sfx sound)

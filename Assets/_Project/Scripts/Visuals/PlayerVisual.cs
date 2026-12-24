@@ -40,6 +40,40 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>角色在 PlayerController.Awake 決定，所以等到 Start 才換圖。缺圖時維持特務的外觀。</summary>
+        private void Start()
+        {
+            Hero hero = HeroRoster.Current;
+            Cosmetic suit = Cosmetics.CurrentSuit;
+            Cosmetic bullet = Cosmetics.CurrentBullet;
+            if (muzzleFlash != null && bullet.Price > 0)
+            {
+                muzzleFlash.color = Color.Lerp(Color.white, UiKit.Hex(bullet.Color), 0.6f);
+            }
+
+            if (hero == HeroRoster.Default && suit.Price <= 0)
+            {
+                return;
+            }
+
+            Sprite idle = HeroSkin.Load(hero, suit, "player");
+            Sprite visor = HeroSkin.Load(hero, suit, "player_face");
+            Sprite[] moves = HeroSkin.LoadMoves(hero, suit);
+            if (idle == null || visor == null || moves == null)
+            {
+                Debug.LogWarning("缺少角色圖片：" + hero.Id);
+                return;
+            }
+
+            UseSprites(idle, moves, visor);
+            dodgeSprite = HeroSkin.Load(hero, suit, "player_dodge");
+            downSprite = HeroSkin.Load(hero, suit, "player_down");
+            if (gun != null)
+            {
+                gun.color = Color.Lerp(Color.white, UiKit.Hex(suit.Price > 0 ? suit.Color : hero.Color), 0.45f);
+            }
+        }
+
         private void OnEnable()
         {
             SfxOnSpawn.Spawned += HandleSpawned;

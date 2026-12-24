@@ -7,7 +7,7 @@ namespace CyberInvasion
     /// <summary>
     /// 關卡區域（FR-1.4、SDD §3.5）。觸發區放 Trigger 圖層，只偵測玩家。
     /// 流程：玩家進入 →（封鎖戰／Boss 區關閘門）→ 依 LevelData 的波次生成 → 敵人數歸零 → 下一波 → 全部清光開閘門。
-    /// 第五關（FR-1.3）：波次清光後再出現一隻守關者，擊敗牠才算清除。
+    /// 第五關（FR-1.3）與第 3、4 關的封鎖戰（FR-10.8）：波次清光後再出現一隻守關者，擊敗牠才算清除。
     /// Boss 區：啟動場景中的 Boss，Boss 死亡即清除；Boss 召喚或複製出來的怪物不影響。
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
@@ -22,6 +22,8 @@ namespace CyberInvasion
 
         [Tooltip("對應 LevelData.sectors 的索引。")]
         [SerializeField, Min(0)] private int sectorIndex;
+        [Tooltip("岔路：設定讀 LevelData.route，不用 sectorIndex。")]
+        [SerializeField] private bool isRoute;
         [SerializeField] private Transform[] spawnPoints = new Transform[0];
         [Tooltip("封鎖戰／Boss 區進入時關閉、清光時打開的閘門。")]
         [SerializeField] private Gate[] lockGates = new Gate[0];
@@ -54,6 +56,12 @@ namespace CyberInvasion
         public int Index
         {
             get { return sectorIndex; }
+        }
+
+        /// <summary>這是岔路，不在 LevelManager.Sectors 裡（FR-11.3）。</summary>
+        public bool IsRoute
+        {
+            get { return isRoute; }
         }
 
         public Phase State { get; private set; }
@@ -136,8 +144,9 @@ namespace CyberInvasion
         private void Start()
         {
             LevelManager manager = LevelManager.Instance;
-            Config = manager != null && manager.Level != null ? manager.Level.GetSector(sectorIndex) : null;
-            _guardianPrefab = manager != null ? manager.GuardianFor(sectorIndex) : null;
+            LevelData level = manager != null ? manager.Level : null;
+            Config = level == null ? null : isRoute ? level.route.sector : level.GetSector(sectorIndex);
+            _guardianPrefab = manager != null && !isRoute ? manager.GuardianFor(sectorIndex) : null;
             if (Config == null && boss == null)
             {
                 Debug.LogWarning(name + "：LevelData 沒有第 " + sectorIndex + " 個 Sector 的設定。");
@@ -261,6 +270,22 @@ namespace CyberInvasion
             _alive.Add(enemy);
         }
 
+        /// <summary>競技場模式：關上閘門，怪物由 ArenaDirector 登記進來；不啟動 Boss，也不會自己清除。</summary>
+        public void BeginArena()
+        {
+            State = Phase.Running;
+            SetGates(false);
+        }
+
+        /// <summary>玩家選了另一條路：這一區視為已清除，不生成怪物、不動閘門，也不觸發 Cleared（沒有獎勵）。</summary>
+        public void Bypass()
+        {
+            if (State == Phase.Waiting)
+            {
+                State = Phase.Cleared;
+            }
+        }
+
         /// <summary>除錯跳關：不生成怪物，直接標記清除並打開閘門。</summary>
         public void ForceClear()
         {
@@ -308,7 +333,7 @@ namespace CyberInvasion
                 _waveDelayLeft = guardianDelay;
                 string guardianName = _guardianPrefab.Data != null ? _guardianPrefab.Data.displayName : _guardianPrefab.name;
                 NoticeUI.Show(guardianName + " 即將出現", guardianDelay + 0.6f);
-                AudioManager.PlaySfx(Sfx.Gate);
+                AudioManager.PlaySfx(Sfx.Guardian);
             }
         }
 
@@ -360,7 +385,8 @@ namespace CyberInvasion
             _guardian.OnDied -= HandleGuardianDied;
             _guardian = null;
             PlayerController player = PlayerController.Instance;
-            if (player != null && player.IsAlive)
+            bool heals = (LevelManager.Instance == null || LevelManager.Instance.GuardianHeals) && !RunRules.Has(RunRule.NoRepair);
+            if (heals && player != null && player.IsAlive)
             {
                 player.Heal(GuardianRules.ClearHeal);
                 NoticeUI.Show("擊敗守關者，回復 " + GuardianRules.ClearHeal + " HP", 1.6f);
@@ -371,9 +397,10 @@ namespace CyberInvasion
 
         private void SpawnWave(int index)
         {
-            WaveConfig wave = Config.waves[index];
+            PlannedWave planned = LevelManager.Instance != null ? LevelManager.Instance.WaveFor(sectorIndex, index) : null;
+            WaveConfig wave = planned != null ? planned.Config : Config.waves[index];
             _reserved.Clear();
-            int pointIndex = 0;
+            int pointIndex = planned != null ? planned.FirstPoint : 0;
             int spawned = 0;
             if (wave != null && wave.entries != null)
             {

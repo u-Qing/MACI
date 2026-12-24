@@ -34,6 +34,11 @@ namespace CyberInvasion
             get { return bulletPrefab; }
         }
 
+        private float BulletSpeed
+        {
+            get { return Data.bulletSpeed * ThreatLevel.BulletSpeed; }
+        }
+
         /// <summary>即將開火。</summary>
         public bool IsWindingUp { get; private set; }
 
@@ -58,7 +63,7 @@ namespace CyberInvasion
                 return;
             }
 
-            _cooldown = Data.fireInterval;
+            _cooldown = Data.fireInterval * ThreatLevel.Interval;
             IsWindingUp = false;
             Fire();
         }
@@ -67,7 +72,7 @@ namespace CyberInvasion
         {
             _shots++;
             Vector2 center = Owner.Position;
-            Vector2 direction = EnemyAim.Lead(center, Owner.Target, Data.bulletSpeed, _shots % 2 == 0 ? lead : 0f).normalized;
+            Vector2 direction = EnemyAim.Lead(center, Owner.Target, BulletSpeed, _shots % 2 == 0 ? lead : 0f).normalized;
             if (_canFan)
             {
                 int side = _shots % 3 == 0 ? 1 : 0;
@@ -91,7 +96,7 @@ namespace CyberInvasion
 
         private void Shoot(Vector2 position, Vector2 direction)
         {
-            PoolRegistry.FireProjectile(bulletPrefab, position, direction, Data.bulletSpeed, Data.bulletDamage,
+            PoolRegistry.FireProjectile(bulletPrefab, position, direction, BulletSpeed, Data.bulletDamage,
                 bulletLifetime, Owner.transform);
         }
 

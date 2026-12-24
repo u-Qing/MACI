@@ -1,0 +1,235 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace CyberInvasion
+{
+    /// <summary>
+    /// 關卡選擇的角色按鈕與選擇畫面（FR-11.2）。由 LevelPreviewUI 建立，和「技能樹」「返回主選單」排成一列。
+    /// 尚未開放的角色顯示剪影與開放條件。選了就存檔；點「完成」或按 ESC 關閉。
+    /// </summary>
+    public class HeroPicker : MonoBehaviour
+    {
+        private const float CardWidth = 400f;
+        private const float BarWidth = 210f;
+
+        private sealed class Card
+        {
+            public Hero Hero;
+            public Button Button;
+            public Image Line;
+            public Image Portrait;
+            public TMP_Text State;
+        }
+
+        private readonly List<Card> _cards = new List<Card>();
+        private GameObject _screen;
+        private Image _icon;
+        private TMP_Text _label;
+        private GameObject _lastSelected;
+        private CosmeticShop _shop;
+
+        public static HeroPicker Instance { get; private set; }
+
+        public bool IsOpen
+        {
+            get { return _screen != null && _screen.activeSelf; }
+        }
+
+        private static SaveData Save
+        {
+            get { return SaveSystem.Instance != null ? SaveSystem.Instance.Data : null; }
+        }
+
+        /// <param name="screen">關卡選擇畫面的根節點；座標與 Editor/UIBuilder 的 LevelSelectLayout 相同。</param>
+        public static HeroPicker Create(Transform screen)
+        {
+            if (!Extras.Heroes)
+            {
+                return null;
+            }
+
+            // 原本兩個 420 寬的按鈕縮小，空出中間的位置
+            Fit(screen.Find("SkillTree"), -722f, 316f);
+            Fit(screen.Find("Back"), -148f, 256f);
+            Button button = UiKit.Btn(screen, "Hero", string.Empty, 30f, -420f, -410f, 268f, 78f, "#0A1228F2", "#3DEBFFFF");
+            var picker = button.gameObject.AddComponent<HeroPicker>();
+            picker._icon = UiKit.Pic(button.transform, "Icon", "", UiKit.ML, 14f, 0f, 60f, 60f, "#FFFFFFFF");
+            picker._label = UiKit.Txt(button.transform, "Label", "角色", 30f, UiKit.ML, 84f, 0f, 172f, 60f, "LB", "#EAF4FFFF");
+            button.onClick.AddListener(picker.Open);
+            picker.Build(screen);
+            picker.Refresh();
+            return picker;
+        }
+
+        private static void Fit(Transform target, float x, float width)
+        {
+            var rect = target as RectTransform;
+            if (rect == null)
+            {
+                return;
+            }
+
+            rect.anchoredPosition = new Vector2(x, rect.anchoredPosition.y);
+            rect.sizeDelta = new Vector2(width, rect.sizeDelta.y);
+            var label = target.GetComponentInChildren<TMP_Text>(true);
+            if (label != null)
+            {
+                label.fontSizeMax = label.fontSize;
+                label.fontSizeMin = 18f;
+                label.enableAutoSizing = true;
+                label.textWrappingMode = TextWrappingModes.NoWrap; // 按鈕變窄後縮小字，不折成兩行
+            }
+        }
+
+        private void Awake()
+        {
+            Instance = this;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        // ---------------- 版面 ----------------
+
+        private void Build(Transform screen)
+        {
+            RectTransform root = UiKit.Node(screen, "HeroScreen", UiKit.MC, 0f, 0f, 1920f, 1080f);
+            _screen = root.gameObject;
+            UiKit.Pic(root, "Dim", "", UiKit.MC, 0f, 0f, 4000f, 3000f, "#04070FF5").raycastTarget = true; // 擋住下面的按鈕
+            UiKit.Txt(root, "Title", "選擇角色", 56f, UiKit.MC, -588f, 448f, 500f, 80f, "LB", "#EAF4FFFF");
+            UiKit.Txt(root, "Note", "技能樹、強化與評級標準所有角色共用", 27f, UiKit.MC, 0f, 384f, 1200f, 44f, "C", "#9DB0D6FF");
+            IReadOnlyList<Hero> heroes = HeroRoster.All;
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                _cards.Add(CreateCard(root, heroes[i], (i - (heroes.Count - 1) * 0.5f) * (CardWidth + 24f)));
+            }
+
+            bool cosmetics = Cosmetics.Available;
+            UiKit.Btn(root, "Done", "完成", 32f, cosmetics ? 170f : 0f, -444f, 300f, 72f, "#0A1228F2", "#3DEBFFFF").onClick.AddListener(Close);
+            if (cosmetics)
+            {
+                Button look = UiKit.Btn(root, "Look", "外觀", 32f, -170f, -444f, 300f, 72f, "#0A1228F2", "#C9A8FFFF");
+                UiKit.Icon(look, "ex_palette", 44f, "#C9A8FFFF");
+                _shop = CosmeticShop.Create(root);
+                look.onClick.AddListener(_shop.Open);
+            }
+
+            _screen.SetActive(false);
+        }
+
+        private Card CreateCard(Transform root, Hero hero, float x)
+        {
+            Button button = UiKit.Btn(root, "Hero_" + hero.Id, string.Empty, 20f, x, -26f, CardWidth, 730f, "#0A1228FF", hero.Color + "FF");
+            button.onClick.AddListener(() => Choose(hero));
+            Transform card = button.transform;
+            string color = hero.Color + "FF";
+            var result = new Card
+            {
+                Hero = hero,
+                Button = button,
+                Line = card.Find("Line").GetComponent<Image>(),
+                Portrait = UiKit.Pic(card, "Portrait", "", UiKit.MC, 0f, 208f, 256f, 256f, "#FFFFFFFF")
+            };
+            result.Portrait.sprite = HeroSkin.Load(hero, "portrait");
+            result.Portrait.enabled = result.Portrait.sprite != null;
+            UiKit.Txt(card, "Name", hero.Name, 44f, UiKit.MC, 0f, 50f, 360f, 58f, "CB", "#EAF4FFFF");
+            UiKit.Txt(card, "Role", hero.Role, 26f, UiKit.MC, 0f, 8f, 360f, 38f, "C", color);
+            Bar(card, "Hp", "生命", hero.MaxHp.ToString(), hero.MaxHp / 140f, -44f, color);
+            Bar(card, "Speed", "速度", hero.MoveSpeed.ToString("0.0"), hero.MoveSpeed / 5.8f, -86f, color);
+            Bar(card, "Power", "火力", Mathf.RoundToInt(hero.FullDamagePerSecond).ToString(), hero.FullDamagePerSecond / 64f, -128f, color);
+            Bar(card, "Range", "射程", hero.Range.ToString("0"), hero.Range / 17f, -170f, color);
+            Bar(card, "Dodge", "閃避", hero.DodgeCooldown.ToString("0.0#") + " 秒", 0.75f / hero.DodgeCooldown, -212f, color);
+            UiKit.Txt(card, "Trait", hero.Trait, 24f, UiKit.MC, 0f, -270f, 352f, 68f, "C", "#C6D4F0FF");
+            result.State = UiKit.Txt(card, "State", string.Empty, 28f, UiKit.MC, 0f, -330f, 360f, 44f, "CB", "#EAF4FFFF");
+            return result;
+        }
+
+        private static void Bar(Transform card, string name, string label, string value, float ratio, float y, string color)
+        {
+            UiKit.Txt(card, name + "Label", label, 23f, UiKit.ML, 26f, y, 60f, 34f, "L", "#9DB0D6FF");
+            UiKit.Pic(card, name + "Back", "", UiKit.ML, 92f, y, BarWidth, 12f, "#1B2747FF");
+            UiKit.Pic(card, name + "Fill", "", UiKit.ML, 92f, y, BarWidth * Mathf.Clamp01(ratio), 12f, color);
+            UiKit.Txt(card, name + "Value", value, 23f, UiKit.MR, -20f, y, 72f, 34f, "R", "#EAF4FFFF");
+        }
+
+        // ---------------- 操作 ----------------
+
+        public void Open()
+        {
+            Refresh();
+            EventSystem events = EventSystem.current;
+            _lastSelected = events != null ? events.currentSelectedGameObject : null;
+            if (events != null)
+            {
+                events.SetSelectedGameObject(null); // 按 Enter 不會進入後面的關卡
+            }
+
+            _screen.transform.SetAsLastSibling();
+            _screen.SetActive(true);
+        }
+
+        /// <summary>ESC：先關外觀畫面，再關角色畫面。</summary>
+        public void Back()
+        {
+            if (_shop != null && _shop.IsOpen)
+            {
+                _shop.Close();
+            }
+            else
+            {
+                Close();
+            }
+        }
+
+        public void Close()
+        {
+            _screen.SetActive(false);
+            if (EventSystem.current != null && _lastSelected != null)
+            {
+                EventSystem.current.SetSelectedGameObject(_lastSelected);
+            }
+        }
+
+        public void Choose(Hero hero)
+        {
+            SaveData save = Save;
+            if (!HeroRoster.Select(save, hero))
+            {
+                return;
+            }
+
+            SaveSystem.Instance.Save();
+            AudioManager.PlaySfx(Sfx.Equip);
+            Refresh();
+        }
+
+        public void Refresh()
+        {
+            Hero selected = HeroRoster.Selected(Save);
+            Cosmetic suit = Cosmetics.Selected(Save, Cosmetics.Suit);
+            foreach (Card card in _cards)
+            {
+                bool unlocked = HeroRoster.IsUnlocked(Save, card.Hero);
+                bool chosen = card.Hero == selected;
+                card.Button.interactable = unlocked;
+                card.Portrait.sprite = HeroSkin.Load(card.Hero, suit, "portrait");
+                card.Portrait.color = unlocked ? Color.white : new Color(0.2f, 0.28f, 0.45f, 1f);
+                card.Line.color = chosen ? Color.white : UiKit.Hex(card.Hero.Color + "FF");
+                card.State.text = chosen ? "使用中" : unlocked ? "點選使用" : "通關第 " + card.Hero.UnlockLevel + " 關後開放";
+                card.State.color = chosen ? UiKit.Hex("#FFD24AFF") : UiKit.Hex(unlocked ? "#EAF4FFFF" : "#9DB0D6FF");
+            }
+
+            _icon.sprite = HeroSkin.Load(selected, "avatar");
+            _icon.enabled = _icon.sprite != null;
+            _label.text = "角色：" + selected.Name;
+        }
+    }
+}
