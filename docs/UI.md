@@ -1,6 +1,6 @@
 # 介面內容與驗收
 
-對應 STD v2.0，結果記在 STR。版面由選單 7 依 `Editor/UIBuilder.cs` 產生；實際畫面見 README 的截圖，或執行「工具 → 介面截圖」。
+對應 STD v2.1，結果記在 STR。版面由選單 7 依 `Editor/UIBuilder.cs` 產生；實際畫面見 README 的截圖，或執行「工具 → 介面截圖」。
 
 ## 各畫面
 

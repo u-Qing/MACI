@@ -1,6 +1,6 @@
 # 怪物討伐：賽博入侵（Cyber Invasion: Monster Hunt）
 
-軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.8、SDD v2.11、STD v2.0
+軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.9、SDD v2.12、STD v2.1
 
 2D 頂視角的賽博朋克動作 RPG。五個關卡、24 種由真實資安攻擊化身的怪物：清光封鎖戰、破壞 Boss 的部位、取得高能核心與賽博晶片強化技能，把被佔領的城市一關一關搶回來。
 
@@ -9,6 +9,8 @@
 | ![主選單](docs/images/menu.jpg) | ![關卡選擇](docs/images/levels.jpg) |
 | **封鎖戰** | **Boss 戰** |
 | ![封鎖戰](docs/images/battle.jpg) | ![Boss 戰](docs/images/boss.jpg) |
+| **三選一強化** | **威脅等級** |
+| ![三選一強化](docs/images/perks.jpg) | ![威脅等級](docs/images/threat.jpg) |
 
 ## 下載與執行
 
@@ -23,8 +25,9 @@
 |---|---|
 | WASD | 八向移動 |
 | 滑鼠／左鍵按住 | 瞄準／連射（每秒 4 發，可以邊走邊射） |
-| Space | 閃避（無敵 0.3 秒、冷卻 1 秒） |
+| Space | 閃避（無敵 0.3 秒、冷卻 1 秒）；快被打中時才按會觸發精準閃避 |
 | Q／E／R | 衝擊波／電磁護盾／過載（在技能樹解鎖） |
+| 1／2／3 | 清光一區後選擇強化（也可以用滑鼠） |
 | ESC | 暫停；選單中為返回 |
 
 ## 遊戲內容
@@ -35,6 +38,7 @@
 | 怪物 | 19 種小怪（近戰、遠程、特化、菁英）與 5 隻 Boss；Boss 各有 2 個可破壞的部位，破壞後硬直並封鎖一種招式，HP 低於 50% 進入第二階段 |
 | 評級 | S／A／B／C，依時間、傷害比與破壞部位；失敗可從關卡開頭重試 |
 | 成長 | 6 個基本技能、6 個進階技能（高能核心解鎖）、技能升級（賽博晶片） |
+| 重玩 | 精準閃避（慢動作與傷害加成）、每清光一區三選一強化、通關後可調高的威脅等級 1–5、關卡 1 的活動障礙物 |
 | 其他 | 教學、劇情、怪物圖鑑、12 個成就、音量與畫面設定；存檔有備份與損壞復原 |
 
 ## 開啟專案
@@ -49,7 +53,7 @@
 
 ## 測試
 
-- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 137 個。
+- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 171 個。
 - **自動測試工具**：選單 CyberInvasion → 工具，可以自動玩完五關、量測瞄準誤差、碰撞、存檔、怪物機制與每個畫面的版面，對照表見 [docs/AUTOTEST.md](docs/AUTOTEST.md)。
 - **手動步驟**：`docs/TESTS_*.md`，編號與 STD 相同；結果記在 STR。
 - **開發版按鍵**（v1.0 不作用）：F1 效能監看、F2 幀率、F3 核心 +50、F4 技能全開、F5 晶片 +10、F9 測試例外、F10 受到 999 傷害；Sandbox 場景按 Tab 開怪物測試場。
@@ -63,6 +67,7 @@ Assets/_Project/
     Player/  Combat/  Skills/        玩家、傷害與子彈、主動技能
     Enemies/  Boss/  Level/          怪物行為與能力、Boss 與部位、關卡區域與閘門
     Systems/     存檔、資源、技能樹、評級、音效
+    Run/         精準閃避、三選一強化、威脅等級
     Feel/  Progress/  Visuals/       打擊回饋、教學與成就、角色動畫
     UI/  Data/   介面、ScriptableObject 資料類別
     Debug/       測試工具（AutoTest 不會編進 v1.0）

@@ -1,6 +1,6 @@
 # M0–M1 驗收（T01–T09）
 
-對應 STD v2.0，結果記在 STR。全部在 **Sandbox** 測試場景（`Assets/_Project/Scenes/Sandbox.unity`）按 Play 進行。Level1 是正式關卡，見 docs/TESTS_M2.md。
+對應 STD v2.1，結果記在 STR。全部在 **Sandbox** 測試場景（`Assets/_Project/Scenes/Sandbox.unity`）按 Play 進行。Level1 是正式關卡，見 docs/TESTS_M2.md。
 畫面左下角的除錯列會顯示 FPS、遊戲狀態、玩家狀態與 HP；Console 會記錄受傷、閃避與量測結果。
 
 ## 0. 單元測試

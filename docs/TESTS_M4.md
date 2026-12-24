@@ -1,6 +1,6 @@
 # M4 驗收（美術、音效、角色動畫、設定畫面與效能）
 
-對應 STD v2.0，結果記在 STR。打擊回饋、教學、劇情、資料庫見 `docs/TESTS_FEEL.md`，怪物與地圖見 `docs/TESTS_P2.md`。
+對應 STD v2.1，結果記在 STR。打擊回饋、教學、劇情、資料庫見 `docs/TESTS_FEEL.md`，怪物與地圖見 `docs/TESTS_P2.md`。
 
 ## 圖片與聲音
 從 MainMenu 按 Play，走一次 主選單 → 設定 → 關卡選擇 → 技能樹 → 關卡 1 → 關卡 2。

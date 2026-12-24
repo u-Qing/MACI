@@ -1,6 +1,6 @@
 # M3 驗收（T16–T21）
 
-對應 STD v2.0，結果記在 STR。從 **MainMenu** 場景按 Play（開始遊戲 → 關卡選擇 → 技能樹／關卡）。
+對應 STD v2.1，結果記在 STR。從 **MainMenu** 場景按 Play（開始遊戲 → 關卡選擇 → 技能樹／關卡）。
 
 除錯鍵（開發版）：**F3** 持有核心 +50 並存檔、**F4** 切換「所有技能可用」（只影響目前關卡，不改存檔）。
 存檔位置：選單 **CyberInvasion/工具/開啟存檔資料夾**（Windows 是 `%USERPROFILE%\AppData\LocalLow\<公司>\<產品>\save.json`）。
