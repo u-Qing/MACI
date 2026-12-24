@@ -20,6 +20,8 @@ namespace CyberInvasion.EditorTools
     {
         private const string Game = Paths.Art + "/Game";
         private const string Icons = Paths.Resources + "/SkillIcons";
+        private const string PerkIcons = Paths.Resources + "/PerkIcons";
+        private const int RunSounds = 3; // Resources/Sfx：精準閃避、強化出現、選好強化
 
         // 閃白由 Flash 圖層負責；底色略暗，Boss 蓄力時 BossController 的明暗閃爍才看得出來。
         private static readonly Color Tint = new Color(0.88f, 0.88f, 0.88f, 1f);
@@ -63,6 +65,11 @@ namespace CyberInvasion.EditorTools
                 foreach (string id in AllSkillIds)
                 {
                     Import(Icons + "/" + id + ".png", 256f);
+                }
+
+                foreach (Perk perk in PerkRules.All)
+                {
+                    Import(PerkIcons + "/" + perk.Id + ".png", 100f);
                 }
 
                 UIBuilder.Prepare(report);
@@ -575,8 +582,8 @@ namespace CyberInvasion.EditorTools
 
             string[] additions =
             {
-                "角色、怪物、場景、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜Art/Game、Resources/SkillIcons｜自製",
-                "背景音樂 4 首、音效 " + SfxFiles.Length + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source/synth.py｜自製"
+                "角色、怪物、場景、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜Art/Game、Resources/SkillIcons、PerkIcons｜自製",
+                "背景音樂 4 首、音效 " + (SfxFiles.Length + RunSounds) + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source｜自製"
             };
             foreach (CreditsSection section in credits.sections)
             {
@@ -587,6 +594,7 @@ namespace CyberInvasion.EditorTools
 
                 var lines = new List<string>(section.lines ?? new string[0]);
                 lines.RemoveAll(text => text != null && text.StartsWith("角色、怪物、技能圖示等遊戲圖片")); // 第一批的舊寫法
+                lines.RemoveAll(text => text != null && (text.StartsWith("角色、怪物、場景、介面與技能圖示") || text.StartsWith("背景音樂 4 首"))); // 內容會變，重新加入
                 foreach (string addition in additions)
                 {
                     if (!lines.Contains(addition))

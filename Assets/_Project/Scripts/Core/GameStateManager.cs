@@ -14,12 +14,15 @@ namespace CyberInvasion
         GameOver,
         Victory,
         Settings,
-        Credits
+        Credits,
+
+        /// <summary>三選一強化（FR-10.2）：時間停止，選完或略過後回到 Gameplay。</summary>
+        Upgrade
     }
 
     /// <summary>
     /// 遊戲狀態與暫停（FR-8、SDD §3.11）。
-    /// Pause、GameOver、Victory 時 Time.timeScale = 0（規格補充 G）；只有 Gameplay 開放玩家輸入。
+    /// Pause、GameOver、Victory、Upgrade 時 Time.timeScale = 0（規格補充 G）；只有 Gameplay 開放玩家輸入。
     /// 場景載入時依場景名稱決定狀態：MainMenu、LevelSelect，其餘視為關卡（Gameplay）。
     /// </summary>
     public class GameStateManager : MonoBehaviour
@@ -152,7 +155,8 @@ namespace CyberInvasion
 
         private static bool IsFrozen(GameState state)
         {
-            return state == GameState.Pause || state == GameState.GameOver || state == GameState.Victory;
+            return state == GameState.Pause || state == GameState.GameOver || state == GameState.Victory ||
+                   state == GameState.Upgrade;
         }
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)

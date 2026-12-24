@@ -26,5 +26,7 @@
 | Resources/SkillIcons（12） | 技能圖示 | 2026-12-22 |
 | Audio/Music（4） | 選單、戰鬥、Boss、Boss 第二階段 | 2026-12-22 |
 | Audio/SFX（21） | 音效 | 2026-12-22 |
+| Resources/PerkIcons（12） | 三選一強化的圖示；程式 `art_source/extras.py` | 2026-12-23 |
+| Resources/Sfx（3） | 精準閃避、強化出現、選好強化的音效；程式 `audio_source/extras.py` | 2026-12-23 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

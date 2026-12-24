@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
   id: byzantine_core
   displayName: "\u62DC\u5360\u5EAD\u5D29\u89E3\u9AD4"
-  maxHp: 1500
+  maxHp: 1800
   moveSpeed: 1.2
   contactDamage: 15
   bulletDamage: 5

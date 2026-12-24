@@ -69,6 +69,8 @@ namespace CyberInvasion
                 Debug.LogWarning("LevelManager 沒有指定 LevelData。");
             }
 
+            ThreatLevel.Begin(level != null ? level.levelId : string.Empty);
+
             _sectors = FindObjectsByType<Sector>(FindObjectsSortMode.None);
             Array.Sort(_sectors, (a, b) => a.Index.CompareTo(b.Index));
             _onSectorActivated = sector => CurrentSector = sector;
@@ -132,6 +134,7 @@ namespace CyberInvasion
             if (Instance == this)
             {
                 Instance = null;
+                ThreatLevel.End();
             }
         }
 
@@ -278,6 +281,7 @@ namespace CyberInvasion
             Rank previousRank = Rank.C;
             bool hadRank = save != null && save.Data.TryGetBestRank(levelId, out previousRank);
             int rankChips = ChipRules.RankChips(hadRank, previousRank, result);
+            int extraChips = ThreatLevel.BonusChips + (_player != null ? _player.Modifiers.BonusChips : 0);
 
             ResourceSystem resources = ResourceSystem.Instance;
             int fromRun = resources != null ? resources.RunCores : 0;
@@ -285,7 +289,7 @@ namespace CyberInvasion
             int partChips = resources != null ? resources.RunChips : 0;
             if (resources != null)
             {
-                resources.AddRunChips(rankChips);
+                resources.AddRunChips(rankChips + extraChips);
                 resources.CommitRun(level, firstClear);
             }
 
@@ -293,6 +297,7 @@ namespace CyberInvasion
             if (save != null)
             {
                 newBest = save.Data.RecordClear(levelId, result, Mathf.CeilToInt(seconds));
+                ThreatLevel.RecordClear(save.Data, levelId, firstClear);
                 save.Save();
             }
 
@@ -312,6 +317,9 @@ namespace CyberInvasion
                 FirstClear = firstClear,
                 ChipsFromParts = partChips,
                 ChipsFromRank = rankChips,
+                ChipsFromExtras = extraChips,
+                Threat = ThreatLevel.Current,
+                OpenedThreat = ThreatLevel.JustOpened,
                 NewBestRank = newBest
             };
 

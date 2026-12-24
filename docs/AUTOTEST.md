@@ -23,9 +23,10 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | P2 功能量測 | TC-SAV-01（變更設定）、TC-SAV-02–05、TC-SKL-03、04、TC-AUD-01、TC-UI-03 | `[P2]` |
 | 怪物機制量測（Sandbox） | TC-ENM-02、03 | `[Enm]` |
 | P3 功能量測 | TC-EXP-01–17、TC-LVL-10、TC-RES-05；另檢查第五關 Boss 戰的閘門、擊敗演出與結算按鈕（BUG-010–012） | `[P3]` |
+| 重玩玩法量測 | TC-RUN-01–07 | `[Run]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（137 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（170 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 
@@ -43,7 +44,9 @@ CyberInvasion.exe -autotest "keep back clean uncap perf soak:720:level5,level2,l
 | `levelN`、`levelN:body` | 玩到通關（`tries:N` 設定每關最多幾次）；`body` 只打 Boss 身體 |
 | `buy` | 到技能樹把買得起的都買 |
 | `soak:秒`、`soak:秒:level4,level5` | 連續遊玩指定的時間（可限定關卡），結束時印出例外數 |
-| `probe:P1`、`P2`、`P3`、`Enm`、`Collision` | 執行上表的量測工具 |
+| `probe:P1`、`P2`、`P3`、`Enm`、`Collision`、`Run` | 執行上表的量測工具 |
+| `extras` | 之後的關卡也啟用精準閃避、三選一強化（直接選第一項）與威脅等級；沒有這個指令時全部關閉 |
+| `threat:N` | 之後的關卡使用威脅等級 N（0–5），不受解鎖限制 |
 | `perf` | 開始／停止 F1 效能監看（幀率、延遲、記憶體、GC 配置、Draw Call），結果寫入 `perf_log.csv` |
 | `uncap` | 關閉垂直同步，量測最高幀率 |
 | `back` | 把視窗放到最後面，不影響正在使用電腦的人 |

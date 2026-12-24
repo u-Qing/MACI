@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -10,8 +11,7 @@ namespace CyberInvasion
     {
         private static TimeFx _instance;
 
-        private float _scale = 1f;
-        private float _left;
+        private readonly SlowMix _mix = new SlowMix();
         private bool _active;
 
         private static bool Playing
@@ -32,8 +32,7 @@ namespace CyberInvasion
                 return;
             }
 
-            _instance._scale = Mathf.Clamp(scale, 0.02f, 1f);
-            _instance._left = Mathf.Max(_instance._left, seconds);
+            _instance._mix.Add(Mathf.Clamp(scale, 0.02f, 1f), seconds);
             _instance._active = true;
         }
 
@@ -65,20 +64,60 @@ namespace CyberInvasion
             if (!Playing)
             {
                 _active = false;
-                _left = 0f;
+                _mix.Clear();
                 return;
             }
 
-            _left -= Time.unscaledDeltaTime;
-            if (_left > 0f)
+            Time.timeScale = _mix.Tick(Time.unscaledDeltaTime);
+            _active = _mix.Active;
+        }
+    }
+
+    /// <summary>
+    /// 同時有好幾個慢動作時的規則（純 C#）：每一個各自倒數，取目前最慢的。
+    /// 只記最後一個倍率會讓 0.08 秒的停頓沿用慢動作剩下的時間，畫面看起來像當掉（BUG-019）。
+    /// </summary>
+    public sealed class SlowMix
+    {
+        private readonly List<Vector2> _items = new List<Vector2>(); // x = 倍率，y = 剩下的秒數
+
+        public bool Active
+        {
+            get { return _items.Count > 0; }
+        }
+
+        public void Add(float scale, float seconds)
+        {
+            if (seconds > 0f)
             {
-                Time.timeScale = _scale;
-                return;
+                _items.Add(new Vector2(scale, seconds));
+            }
+        }
+
+        public void Clear()
+        {
+            _items.Clear();
+        }
+
+        /// <summary>經過 deltaTime 秒（實際時間），回傳現在的倍率；全部結束時為 1。</summary>
+        public float Tick(float deltaTime)
+        {
+            float scale = 1f;
+            for (int i = _items.Count - 1; i >= 0; i--)
+            {
+                Vector2 item = _items[i];
+                item.y -= deltaTime;
+                if (item.y <= 0f)
+                {
+                    _items.RemoveAt(i);
+                    continue;
+                }
+
+                _items[i] = item;
+                scale = Mathf.Min(scale, item.x);
             }
 
-            _active = false;
-            _left = 0f;
-            Time.timeScale = 1f;
+            return scale;
         }
     }
 

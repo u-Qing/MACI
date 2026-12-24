@@ -44,6 +44,37 @@ namespace CyberInvasion
             _lastTime = Time.time;
         }
 
+        /// <summary>估計的玩家速度。閃避衝刺只有 0.3 秒，所以最多當成正常跑速的 1.2 倍，不會被閃避騙走。</summary>
+        public static Vector2 PlayerVelocity(PlayerController player)
+        {
+            return player == null || _tracked != player
+                ? Vector2.zero
+                : Vector2.ClampMagnitude(_velocity, player.Stats.moveSpeed * 1.2f);
+        }
+
+        /// <summary>完全預判比直射多轉幾度（逆時針為正）：假設玩家維持目前速度，前方是牆就停在牆前。</summary>
+        public static float LeadAngle(Vector2 origin, PlayerController player, float bulletSpeed)
+        {
+            Vector2 position = player.transform.position;
+            Vector2 toPlayer = position - origin;
+            Vector2 velocity = PlayerVelocity(player);
+            Vector2 travel = velocity * BossBrain.InterceptTime(toPlayer, velocity, bulletSpeed, 1.2f);
+            float distance = travel.magnitude;
+            if (distance < 0.01f)
+            {
+                return 0f;
+            }
+
+            return Vector2.SignedAngle(toPlayer, toPlayer + travel / distance * FreeDistance(position, travel, distance));
+        }
+
+        /// <summary>從 from 往 direction 走，遇到牆、掩體或閘門前能走多遠（最多 distance）。</summary>
+        public static float FreeDistance(Vector2 from, Vector2 direction, float distance)
+        {
+            RaycastHit2D hit = Physics2D.CircleCast(from, 0.3f, direction.normalized, distance, 1 << GameLayers.Environment);
+            return hit.collider == null ? distance : hit.distance;
+        }
+
         /// <summary>朝玩家預計到達的位置瞄準；strength 0 = 直接瞄準，1 = 完全預判。</summary>
         public static Vector2 Lead(Vector2 origin, PlayerController player, float bulletSpeed, float strength)
         {

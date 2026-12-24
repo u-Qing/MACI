@@ -235,7 +235,7 @@ namespace CyberInvasion
                     return false;
             }
 
-            _cooldowns[slot].Start(SkillLevels.Cooldown(skill, LevelOf(skill)));
+            _cooldowns[slot].Start(SkillLevels.Cooldown(skill, LevelOf(skill)) * _player.Modifiers.SkillCooldown);
             if (Casted != null)
             {
                 Casted(slot);
@@ -248,10 +248,16 @@ namespace CyberInvasion
         {
             Vector2 center = transform.position;
             float radius = Mathf.Max(0.1f, skill.radius + _shockwaveRadiusBonus);
-            int damage = Mathf.RoundToInt(SkillLevels.Value(skill, LevelOf(skill)) * _player.DamageMultiplier);
+            int damage = Mathf.RoundToInt(SkillLevels.Value(skill, LevelOf(skill)) * _player.DamageMultiplier *
+                                          _player.Modifiers.TotalDamage);
             if (_ring != null)
             {
                 _ring.Play(center, radius, shockwaveColor);
+            }
+
+            if (_player.Modifiers.PurgeBullets)
+            {
+                BulletQuery.Purge(center, radius);
             }
 
             _hitBuffer.Clear();

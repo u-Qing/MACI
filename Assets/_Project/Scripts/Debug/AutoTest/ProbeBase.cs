@@ -104,6 +104,66 @@ namespace CyberInvasion
             return info != null ? info.GetValue(owner) as T : null;
         }
 
+        // ---------------- 玩家與測試場 ----------------
+
+        protected static PlayerController Player
+        {
+            get { return PlayerController.Instance; }
+        }
+
+        /// <summary>開啟 Sandbox，關掉測試砲台、接觸傷害假人與原本的怪物，只留下玩家與測試靶。</summary>
+        protected IEnumerator Sandbox()
+        {
+            Script.Release();
+            yield return Go("Sandbox");
+            foreach (TestTurret turret in FindObjectsByType<TestTurret>(FindObjectsSortMode.None))
+            {
+                turret.gameObject.SetActive(false);
+            }
+
+            foreach (Hitbox hitbox in FindObjectsByType<Hitbox>(FindObjectsSortMode.None))
+            {
+                hitbox.gameObject.SetActive(false);
+            }
+
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                enemy.gameObject.SetActive(false);
+            }
+
+            Player.Teleport(Vector2.zero);
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        /// <summary>怪物測試場（Sandbox）裡指定 id 的怪物。</summary>
+        protected static EnemyBase Prefab(string id)
+        {
+            foreach (EnemyBase prefab in Get<EnemyBase[]>(FindAnyObjectByType<MonsterLab>(), "enemies"))
+            {
+                if (prefab.Data.id == id)
+                {
+                    return prefab;
+                }
+            }
+
+            return null;
+        }
+
+        /// <param name="still">關閉行為，站著不動。</param>
+        protected static EnemyBase Spawn(EnemyBase prefab, Vector2 offset, bool still)
+        {
+            EnemyBase enemy = Instantiate(prefab, (Vector2)Player.transform.position + offset, Quaternion.identity);
+            if (still)
+            {
+                foreach (EnemyBehaviour behaviour in enemy.GetComponents<EnemyBehaviour>())
+                {
+                    behaviour.enabled = false;
+                }
+            }
+
+            return enemy;
+        }
+
         // ---------------- 關卡 ----------------
 
         protected static Sector Area(SectorType type)

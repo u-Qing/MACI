@@ -10,6 +10,7 @@ namespace CyberInvasion
     /// - 受擊：先由 IDamageAbsorber（護盾）吸收，剩餘扣 HP；即使全被吸收也進入 0.5 秒受擊無敵並閃爍
     ///   （規格補充 D、TC-HIT-01、03）。HP 不會低於 0（TC-FSM-02）。
     /// - 子彈從槍口射向準星位置，彈道一定通過準星（TC-AIM-01）。
+    /// - Modifiers：只在這一場有效的加成（三選一強化、精準閃避，FR-10）；沒有時全部是 1 或 0，數值不變。
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerController : MonoBehaviour, IDamageable
@@ -26,7 +27,10 @@ namespace CyberInvasion
         [Tooltip("開發版在 Console 記錄受傷、閃避無效等訊息（TC-DOD-01、02、HIT-01 驗收用）。")]
         [SerializeField] private bool logCombat = true;
 
+        private const float SideShotAngle = 11f;
+
         private readonly StateMachine _fsm = new StateMachine();
+        private readonly RunModifiers _modifiers = new RunModifiers();
         private Rigidbody2D _body;
         private IDamageAbsorber[] _absorbers = new IDamageAbsorber[0];
         private ObjectPool<Projectile> _bulletPool;
@@ -55,6 +59,18 @@ namespace CyberInvasion
         public event Action<int, int> OnHpChanged;
 
         public event Action OnDied;
+
+        /// <summary>開始閃避（精準閃避的判定用）。</summary>
+        public event Action DodgeStarted;
+
+        /// <summary>閃避的無敵時間擋下一次攻擊，參數為原本的傷害。</summary>
+        public event Action<int> HitDodged;
+
+        /// <summary>只在這一場有效的加成（FR-10）。</summary>
+        public RunModifiers Modifiers
+        {
+            get { return _modifiers; }
+        }
 
         /// <summary>身體的 SpriteRenderer（技能特效改色用）。</summary>
         public SpriteRenderer BodyRenderer
@@ -115,6 +131,12 @@ namespace CyberInvasion
         public bool DodgeReady
         {
             get { return _dodgeCooldownLeft <= 0f; }
+        }
+
+        /// <summary>閃避冷卻的總秒數（含強化）。</summary>
+        public float DodgeCooldown
+        {
+            get { return stats.dodgeCooldown * _modifiers.DodgeCooldown; }
         }
 
         public Vector2 AimDirection
@@ -225,13 +247,10 @@ namespace CyberInvasion
                 return 0;
             }
 
+            amount = _modifiers.ScaleTaken(ThreatLevel.ScaleDamage(amount));
             if (IsInvincible)
             {
-                if (IsDodgeInvincible)
-                {
-                    LogCombat("閃避無敵中，忽略 " + amount + " 傷害");
-                }
-
+                ReportDodged(amount);
                 return 0;
             }
 
@@ -272,6 +291,21 @@ namespace CyberInvasion
             }
 
             return dealt;
+        }
+
+        /// <summary>有攻擊打到身上，但被閃避的無敵時間擋下。</summary>
+        public void ReportDodged(int amount)
+        {
+            if (!IsDodgeInvincible)
+            {
+                return;
+            }
+
+            LogCombat("閃避無敵中，忽略 " + amount + " 傷害");
+            if (HitDodged != null)
+            {
+                HitDodged(amount);
+            }
         }
 
         /// <summary>重新抓身上的 IDamageAbsorber（執行中加上護盾元件後呼叫）。</summary>
@@ -379,7 +413,7 @@ namespace CyberInvasion
                 ChangeState(next);
             }
 
-            _desiredVelocity = MoveInput * (stats.moveSpeed * MoveSpeedMultiplier * DebuffMoveMultiplier);
+            _desiredVelocity = MoveInput * (stats.moveSpeed * MoveSpeedMultiplier * DebuffMoveMultiplier * _modifiers.MoveSpeed);
             if (next == Attacking)
             {
                 FireTick();
@@ -394,8 +428,12 @@ namespace CyberInvasion
         internal void BeginDodge()
         {
             IsDodgeInvincible = true;
-            _dodgeCooldownLeft = stats.dodgeCooldown;
-            LogCombat("閃避開始（無敵 " + stats.dodgeDuration + " 秒，冷卻 " + stats.dodgeCooldown + " 秒）");
+            _dodgeCooldownLeft = DodgeCooldown;
+            LogCombat("閃避開始（無敵 " + stats.dodgeDuration + " 秒，冷卻 " + DodgeCooldown + " 秒）");
+            if (DodgeStarted != null)
+            {
+                DodgeStarted();
+            }
         }
 
         internal void EndDodge()
@@ -501,7 +539,7 @@ namespace CyberInvasion
                 return;
             }
 
-            float interval = 1f / Mathf.Max(0.01f, stats.fireRate * FireRateMultiplier);
+            float interval = 1f / Mathf.Max(0.01f, stats.fireRate * FireRateMultiplier * _modifiers.FireRate);
             int guard = 0;
             while (_fireCooldown <= 0f && guard < 4)
             {
@@ -528,9 +566,21 @@ namespace CyberInvasion
                 }
             }
 
-            int damage = Mathf.RoundToInt(stats.bulletDamage * DamageMultiplier);
+            float power = stats.bulletDamage * DamageMultiplier * _modifiers.BulletDamage * _modifiers.TotalDamage;
+            Shoot(origin, direction, power);
+            for (int i = 1; i <= _modifiers.SideShots; i++)
+            {
+                Shoot(origin, VectorUtil.Rotate(direction, SideShotAngle * i), power * _modifiers.SideDamage);
+                Shoot(origin, VectorUtil.Rotate(direction, -SideShotAngle * i), power * _modifiers.SideDamage);
+            }
+        }
+
+        private void Shoot(Vector2 origin, Vector2 direction, float power)
+        {
             Projectile bullet = _bulletPool.Get();
-            bullet.Launch(origin, direction, stats.bulletSpeed, damage, stats.bulletLifetime, transform, _releaseBullet);
+            bullet.Launch(origin, direction, stats.bulletSpeed, Mathf.Max(1, Mathf.RoundToInt(power)), stats.bulletLifetime,
+                transform, _releaseBullet);
+            bullet.Enhance(_modifiers.BulletSize, _modifiers.Pierce);
         }
 
         private void ReleaseBullet(Projectile bullet)

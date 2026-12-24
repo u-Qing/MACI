@@ -33,7 +33,8 @@ namespace CyberInvasion
             "提示：先打壞 Boss 的部位，牠會停住，也會少一招。",
             "提示：到技能樹解鎖技能，衝擊波可以一次清掉圍上來的怪物。",
             "提示：主選單的資料庫有每一種怪物的破解方式。",
-            "提示：遠程怪血量比較少，先清掉牠們再處理近戰。"
+            "提示：遠程怪血量比較少，先清掉牠們再處理近戰。",
+            "提示：子彈快打中時才閃避，會變成精準閃避，接下來 2 秒傷害提高。"
         };
 
         private const float FocusDelay = 0.6f;
@@ -96,10 +97,11 @@ namespace CyberInvasion
                 panel.SetActive(true);
             }
 
+            FitTip();
             SetupNext(result);
             if (result.Victory)
             {
-                SetText(titleText, "關卡完成：" + result.LevelName);
+                SetText(titleText, "關卡完成：" + result.LevelName + (result.Threat > 0 ? "（威脅 " + result.Threat + "）" : string.Empty));
                 SetText(rankText, result.Rank.ToString());
                 if (rankText != null)
                 {
@@ -122,7 +124,7 @@ namespace CyberInvasion
                 string chips = "獲得晶片　+" + result.ChipsGained;
                 if (result.ChipsGained > 0)
                 {
-                    chips += "（部位 +" + result.ChipsFromParts + "、評級 +" + result.ChipsFromRank + "）";
+                    chips += "（" + ChipNote(result) + "）";
                 }
 
                 cores += "\n" + chips;
@@ -165,14 +167,33 @@ namespace CyberInvasion
             SetRow(3, win ? "+" + result.CoresGained : "0",
                 !win ? "這一場撿到的不保留" : result.FirstClearBonus > 0 ? "含首次通關 +" + result.FirstClearBonus : string.Empty);
             SetRow(4, win ? "+" + result.ChipsGained : "0",
-                !win ? "這一場得到的不保留" : result.ChipsGained > 0
-                    ? "部位 +" + result.ChipsFromParts + "、評級 +" + result.ChipsFromRank : string.Empty);
+                !win ? "這一場得到的不保留" : result.ChipsGained > 0 ? ChipNote(result) : string.Empty);
             SetText(detailText, win ? (result.NewBestRank ? "最佳評級更新！" : string.Empty) : "沒有評級，可以從關卡開頭重試");
-            SetText(tipText, win ? SkillHints.ResultTip(SkillHints.CountAvailable(SkillSystem.Instance)) : NextTip());
+            SetText(tipText, win
+                ? WinTip(SkillHints.ResultTip(SkillHints.CountAvailable(SkillSystem.Instance)), result.OpenedThreat) : NextTip());
             if (rankBadge != null && rankText != null)
             {
                 rankBadge.color = rankText.color;
             }
+        }
+
+        /// <summary>晶片的來源；威脅等級與強化有多給時才列出「額外」。</summary>
+        public static string ChipNote(LevelResult result)
+        {
+            return "部位 +" + result.ChipsFromParts + "、評級 +" + result.ChipsFromRank +
+                   (result.ChipsFromExtras > 0 ? "、額外 +" + result.ChipsFromExtras : string.Empty);
+        }
+
+        /// <summary>通關時的提示：可以強化的技能，以及新開放的威脅等級（FR-10.3）。</summary>
+        public static string WinTip(string skillTip, int openedThreat)
+        {
+            if (openedThreat <= 0)
+            {
+                return skillTip;
+            }
+
+            string threat = "這一關開放威脅等級 " + openedThreat + "，可以在關卡選擇調高難度";
+            return string.IsNullOrEmpty(skillTip) ? threat : skillTip + "　｜　" + threat;
         }
 
         private void SetRow(int index, string value, string note)
@@ -181,6 +202,18 @@ namespace CyberInvasion
             if (index < rowNotes.Length)
             {
                 SetText(rowNotes[index], note);
+            }
+        }
+
+        /// <summary>提示固定一行，太長時縮小字，不超出視窗。</summary>
+        private void FitTip()
+        {
+            if (tipText != null && !tipText.enableAutoSizing)
+            {
+                tipText.fontSizeMax = tipText.fontSize;
+                tipText.fontSizeMin = 15f;
+                tipText.enableAutoSizing = true;
+                tipText.textWrappingMode = TextWrappingModes.NoWrap;
             }
         }
 

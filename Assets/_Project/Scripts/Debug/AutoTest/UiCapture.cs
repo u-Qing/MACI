@@ -40,9 +40,10 @@ namespace CyberInvasion
 
         private IEnumerator Walk()
         {
+            TestSave.Use(true);
+            yield return Go(GameStateManager.MainMenuScene); // 換解析度後第一個畫面還是舊的大小，先等一次載入
             _folder = "Logs/ui/" + Screen.width + "x" + Screen.height;
             Directory.CreateDirectory(_folder);
-            TestSave.Use(true);
             Debug.Log("[UI] 開始 " + Screen.width + "x" + Screen.height);
 
             yield return Go(GameStateManager.MainMenuScene);
@@ -97,25 +98,11 @@ namespace CyberInvasion
             yield return Shot("08_暫停");
             GameStateManager.Instance.Resume();
             yield return new WaitForSecondsRealtime(0.2f);
-            JumpToBoss();
-            BossController boss = LevelManager.Instance.Boss;
-            float limit = 8f;
-            while (!boss.IsActivated && limit > 0f)
-            {
-                limit -= Time.unscaledDeltaTime;
-                yield return null;
-            }
-
-            yield return new WaitForSecondsRealtime(1.5f);
-            boss.Parts[0].TakeDamage(9999);
+            yield return EnterBoss();
+            LevelManager.Instance.Boss.Parts[0].TakeDamage(9999);
             PlayerController.Instance.Heal(999);
             yield return Shot("09_Boss", 0.8f);
-            boss.TakeDamage(99999);
-            while (GameStateManager.Instance.State != GameState.Victory)
-            {
-                yield return null;
-            }
-
+            yield return KillBoss();
             yield return Shot("10_通關結算", 1.5f);
             FindAnyObjectByType<ResultUI>().Retry();
             yield return new WaitForSecondsRealtime(0.3f);
@@ -129,9 +116,66 @@ namespace CyberInvasion
             }
 
             yield return Shot("12_失敗結算", 1.5f);
+            yield return Replay();
             Debug.Log("[UI] 完成 " + Screen.width + "x" + Screen.height + "：" + _shots + " 張，問題 " + _problems + " 項");
             TestSave.Restore();
             Destroy(gameObject);
+        }
+
+        /// <summary>重玩玩法（FR-10）：第一關已經通關，可以選威脅等級 1；三選一直接打開，不必真的清完一區。</summary>
+        private IEnumerator Replay()
+        {
+            yield return Go(GameStateManager.LevelSelectScene);
+            yield return new WaitForSecondsRealtime(0.3f);
+            ThreatLevel.Select(1);
+            foreach (LevelCardView card in FindObjectsByType<LevelCardView>(FindObjectsSortMode.None))
+            {
+                if (card.Level != null && card.Level.levelId == "level1")
+                {
+                    LevelPreviewUI.Instance.Show(card);
+                }
+            }
+
+            yield return Shot("13_威脅等級");
+            yield return Go("Level1");
+            yield return Shot("14_進場_威脅", 0.8f);
+            MethodInfo open = typeof(PerkPicker).GetMethod("Open", BindingFlags.Instance | BindingFlags.NonPublic);
+            for (int i = 0; i < 3; i++)
+            {
+                open.Invoke(PerkPicker.Instance, new object[] { PlayerController.Instance });
+                yield return Shot("15_三選一_" + (i + 1), 0.8f);
+                PerkPicker.Instance.Choose(i);
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+
+            yield return Shot("16_強化圖示");
+            yield return EnterBoss();
+            yield return KillBoss();
+            yield return Shot("17_通關結算_威脅", 1.5f);
+            ThreatLevel.Select(0);
+        }
+
+        private static IEnumerator EnterBoss()
+        {
+            JumpToBoss();
+            BossController boss = LevelManager.Instance.Boss;
+            float limit = 8f;
+            while (!boss.IsActivated && limit > 0f)
+            {
+                limit -= Time.unscaledDeltaTime;
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(1.5f);
+        }
+
+        private static IEnumerator KillBoss()
+        {
+            LevelManager.Instance.Boss.TakeDamage(99999);
+            while (GameStateManager.Instance.State != GameState.Victory)
+            {
+                yield return null;
+            }
         }
 
         private static void JumpToBoss()

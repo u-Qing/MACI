@@ -30,6 +30,10 @@ namespace CyberInvasion
         private ContactFilter2D _filter;
         private bool _flying;
         private IHitEffect _hitEffect;
+        private Vector3 _baseScale = Vector3.one;
+        private float _size = 1f;
+        private int _pierceLeft;
+        private Transform _pierced;
 
         public int Damage
         {
@@ -54,6 +58,7 @@ namespace CyberInvasion
         private void Awake()
         {
             _hitEffect = GetComponent<IHitEffect>();
+            _baseScale = transform.localScale;
         }
 
         /// <param name="owner">發射者，路徑上碰到自己的碰撞體會略過。</param>
@@ -75,6 +80,21 @@ namespace CyberInvasion
             _filter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
             _filter.useTriggers = true;
             _flying = true;
+            _pierced = null;
+            Enhance(1f, 0);
+        }
+
+        /// <summary>發射後套用玩家這一場的強化（FR-10.2）。</summary>
+        /// <param name="size">大小與判定半徑的倍率。</param>
+        /// <param name="pierce">可以打穿幾隻小怪；Boss、護盾與掩體打不穿。</param>
+        public void Enhance(float size, int pierce)
+        {
+            _pierceLeft = Mathf.Max(0, pierce);
+            if (!Mathf.Approximately(_size, size))
+            {
+                _size = Mathf.Max(0.1f, size);
+                transform.localScale = _baseScale * _size;
+            }
         }
 
         private void Update()
@@ -92,14 +112,14 @@ namespace CyberInvasion
 
             Vector2 origin = transform.position;
             float distance = _speed * dt;
-            int count = Physics2D.CircleCast(origin, radius, _direction, _filter, Hits, distance);
+            int count = Physics2D.CircleCast(origin, radius * _size, _direction, _filter, Hits, distance);
 
             int best = -1;
             float bestDistance = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
                 Collider2D other = Hits[i].collider;
-                if (other == null || IsOwner(other))
+                if (other == null || IsOwner(other) || (_pierced != null && other.transform.IsChildOf(_pierced)))
                 {
                     continue;
                 }
@@ -140,6 +160,14 @@ namespace CyberInvasion
                 if (_hitEffect != null)
                 {
                     _hitEffect.OnHit(target, dealt);
+                }
+
+                var enemy = target as EnemyBase;
+                if (_pierceLeft > 0 && dealt > 0 && enemy != null)
+                {
+                    _pierceLeft--;
+                    _pierced = enemy.transform;
+                    return; // 打穿後從命中的位置繼續飛
                 }
             }
 

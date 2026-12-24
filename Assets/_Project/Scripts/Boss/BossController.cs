@@ -8,7 +8,9 @@ namespace CyberInvasion
     /// Boss（FR-4.2、4.7、4.8、SDD §3.3）。狀態機：Dormant（等玩家進入 Boss 區）→ Active → Stagger → Dead。
     /// - 打身體只扣總 HP、閃白，不進入 Hurt（FR-4.7、TC-BRK-03）。
     /// - 部位（BodyPart）破壞：記錄評級、播放火花特效、封鎖對應招式，Boss 硬直 1.5 秒不移動不出招（TC-BRK-02、06、07）。
-    /// - 招式：從目前階段可用且未封鎖的招式中隨機選，蓄力後依波次發射；至少一招不可封鎖（規格補充 E）。
+    /// - 招式：從目前階段可用且未封鎖的招式中，依戰況挑選（BossBrain），蓄力後依波次發射；至少一招不可封鎖（規格補充 E）。
+    /// - 判斷：學玩家的走位習慣修正預判（AimHabit）；看不到玩家時忍住不開火，先繞到有視線的位置；
+    ///   硬直結束後提早反擊；走位會避開牆角，並用身體擋住受損部位。關卡越後面反應越快。
     /// - 總 HP 歸零：掉落核心 20、觸發 OnDied（LevelManager 進入結算）。
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
@@ -30,6 +32,10 @@ namespace CyberInvasion
         [Tooltip("第五關的守關者（FR-1.3）：部位不計入評級，音樂不切換到第二階段。")]
         [SerializeField] private bool guardian;
 
+        private const int Directions = 16;
+        private const float SteerInterval = 0.2f;
+        private static readonly RaycastHit2D[] CastHits = new RaycastHit2D[16];
+
         private readonly StateMachine _fsm = new StateMachine();
         private readonly BossAttackRunner _runner = new BossAttackRunner();
         private readonly HashSet<string> _blocked = new HashSet<string>();
@@ -48,8 +54,17 @@ namespace CyberInvasion
         private float _strafeTimer = 2f;
         private int _phaseIndex;
         private BossAttackData _lastAttack;
-        private float _repathLeft;
-        private Vector2 _waypoint;
+        private AimHabit _habit;
+        private ContactFilter2D _wallFilter;
+        private float _intellect;
+        private int _lastBurst = -1;
+        private float _runSide = 1f;
+        private bool _sees = true;
+        private bool _retaliate;
+        private float _holdTime;
+        private float _repositionLeft;
+        private float _steerLeft;
+        private Vector2 _heading;
         private bool _dead;
 
         private IState _dormant;
@@ -156,6 +171,9 @@ namespace CyberInvasion
             _body = GetComponent<Rigidbody2D>();
             _body.gravityScale = 0f;
             _body.freezeRotation = true;
+            _wallFilter = new ContactFilter2D();
+            _wallFilter.SetLayerMask(GameLayers.Mask(GameLayers.Environment));
+            _wallFilter.useTriggers = false;
 
             if (data == null)
             {
@@ -197,6 +215,10 @@ namespace CyberInvasion
 
         private void Start()
         {
+            LevelManager manager = LevelManager.Instance;
+            int number = manager != null && manager.Level != null ? manager.Level.levelNumber : 1;
+            _intellect = BossBrain.Intellect(number, guardian);
+            _habit = new AimHabit(BossBrain.LearnRate(_intellect));
             _fsm.ChangeState(activateOnStart ? _active : _dormant);
         }
 
@@ -337,7 +359,7 @@ namespace CyberInvasion
             get
             {
                 BossPhaseData phase = CurrentPhase;
-                return phase != null ? phase.attackInterval : 1.8f;
+                return (phase != null ? phase.attackInterval : 1.8f) * ThreatLevel.Interval;
             }
         }
 
@@ -346,11 +368,12 @@ namespace CyberInvasion
             get
             {
                 BossPhaseData phase = CurrentPhase;
-                return phase != null ? phase.moveSpeed : data.moveSpeed;
+                return (phase != null ? phase.moveSpeed : data.moveSpeed) * ThreatLevel.MoveSpeed;
             }
         }
 
-        private BossAttackData PickAttack()
+        /// <summary>從可用且未封鎖的招式中，挑目前戰況下分數最高的；帶一點隨機，玩家背不出順序。</summary>
+        private BossAttackData PickAttack(PlayerController player)
         {
             _candidates.Clear();
             BossPhaseData phase = CurrentPhase;
@@ -373,22 +396,77 @@ namespace CyberInvasion
                 _candidates.Remove(_lastAttack);
             }
 
-            if (_candidates.Count == 0)
+            BossSense sense = Observe(player);
+            float noise = BossBrain.Noise(_intellect);
+            BossAttackData pick = null;
+            float best = float.MinValue;
+            foreach (BossAttackData attack in _candidates)
             {
-                return null;
+                float score = BossBrain.Score(attack.pattern, sense) + UnityEngine.Random.Range(0f, noise);
+                if (score > best)
+                {
+                    best = score;
+                    pick = attack;
+                }
             }
 
-            // 依距離挑招：近身偏好環狀，遠距偏好瞄準與扇形
-            PlayerController player = PlayerController.Instance;
-            bool near = player != null && Vector2.Distance(player.transform.position, _body.position) < 5f;
-            BossAttackData pick = _candidates[UnityEngine.Random.Range(0, _candidates.Count)];
-            if ((pick.pattern == BossAttackPattern.Radial) != near)
+            if (pick != null)
             {
-                pick = _candidates[UnityEngine.Random.Range(0, _candidates.Count)];
+                _lastAttack = pick;
             }
 
-            _lastAttack = pick;
             return pick;
+        }
+
+        /// <summary>看玩家的距離、移動方式與前方空間，供挑招使用。</summary>
+        private BossSense Observe(PlayerController player)
+        {
+            Vector2 position = player.transform.position;
+            Vector2 toPlayer = position - _body.position;
+            var sense = new BossSense { Distance = toPlayer.magnitude, Room = 1f, Visible = _sees };
+            Vector2 velocity = EnemyAim.PlayerVelocity(player);
+            if (velocity.sqrMagnitude > 1f)
+            {
+                float sideways = Mathf.Abs(Cross(toPlayer.normalized, velocity));
+                sense.Sideways = Mathf.Clamp01(sideways / Mathf.Max(0.1f, player.Stats.moveSpeed));
+                sense.Room = EnemyAim.FreeDistance(position, velocity, 3f) / 3f;
+            }
+
+            return sense;
+        }
+
+        private static float Cross(Vector2 a, Vector2 b)
+        {
+            return a.x * b.y - a.y * b.x;
+        }
+
+        private void BeginAttack(BossAttackData attack, PlayerController player)
+        {
+            if (attack.pattern == BossAttackPattern.AimedBurst)
+            {
+                bool allowSweep = _phaseIndex > 0 || _intellect > 0.75f; // 關卡 1、2 到第二階段才會掃射
+                _lastBurst = (int)BossBrain.PickBurst(_habit.Value, _lastBurst, allowSweep, UnityEngine.Random.value);
+            }
+
+            _holdTime = 0f;
+            _runner.Begin(attack, BossBrain.Windup(attack.windupMin, attack.windupMax, player.DodgeReady, UnityEngine.Random.value));
+        }
+
+        /// <summary>推進目前的招式。蓄力好了卻看不到玩家就先忍住，露頭才開火，不對著掩體浪費子彈。</summary>
+        private void TickAttack(float deltaTime)
+        {
+            bool finished = _runner.Tick(deltaTime, _fireWave, !_sees && _holdTime < BossBrain.MaxHold);
+            if (_runner.Holding)
+            {
+                _holdTime += deltaTime;
+            }
+
+            if (finished)
+            {
+                _holdTime = 0f;
+                _attackTimer = AttackInterval;
+                _repositionLeft = BossBrain.RepositionTime;
+            }
         }
 
         private Vector2 FireOrigin
@@ -405,26 +483,52 @@ namespace CyberInvasion
 
             PlayerController player = PlayerController.Instance;
             Vector2 origin = FireOrigin;
-            Vector2 aim = player != null ? (Vector2)player.transform.position - origin : Vector2.down;
-            if (player != null)
-            {
-                // 連射逐輪交替直射與預判；扇形半預判，封住走位方向
-                float lead = attack.pattern == BossAttackPattern.Spread ? 0.5f : (waveIndex % 2 == 1 ? 1f : 0f);
-                aim = EnemyAim.Lead(origin, player, attack.bulletSpeed, lead);
-            }
-
+            Vector2 aim = player != null ? Aim(attack, waveIndex, origin, player) : Vector2.down;
             Vector2[] directions = BossAttackMath.WaveDirections(attack.pattern, aim, attack.bulletsPerWave,
                 attack.spreadAngle, waveIndex);
             foreach (Vector2 direction in directions)
             {
-                PoolRegistry.FireProjectile(bulletPrefab, origin + direction * 0.3f, direction, attack.bulletSpeed,
+                PoolRegistry.FireProjectile(bulletPrefab, origin + direction * 0.3f, direction, BulletSpeed(attack),
                     attack.damage, attack.bulletLifetime, transform);
+            }
+        }
+
+        private static float BulletSpeed(BossAttackData attack)
+        {
+            return attack.bulletSpeed * ThreatLevel.BulletSpeed;
+        }
+
+        /// <summary>這一輪瞄哪裡：預判幾成由玩家的走位習慣決定；連射依打法改變，扇形只取一半，讓兩側都蓋得到。</summary>
+        private Vector2 Aim(BossAttackData attack, int waveIndex, Vector2 origin, PlayerController player)
+        {
+            Vector2 toPlayer = (Vector2)player.transform.position - origin;
+            float speed = BulletSpeed(attack);
+            float lead = EnemyAim.LeadAngle(origin, player, speed);
+            _habit.Observe(origin, toPlayer, lead, speed, Time.time);
+            float learned = lead * _habit.Value;
+            switch (attack.pattern)
+            {
+                case BossAttackPattern.AimedBurst:
+                    float side = Cross(toPlayer.normalized, EnemyAim.PlayerVelocity(player));
+                    if (Mathf.Abs(side) > 0.5f)
+                    {
+                        _runSide = Mathf.Sign(side);
+                    }
+
+                    float full = _runSide * BossBrain.FullLead(player.Stats.moveSpeed, speed);
+                    return VectorUtil.Rotate(toPlayer,
+                        BossBrain.BurstAngle((BurstStyle)_lastBurst, waveIndex, attack.waves, learned, full));
+                case BossAttackPattern.Spread:
+                    return VectorUtil.Rotate(toPlayer, learned * 0.5f);
+                default:
+                    return VectorUtil.Rotate(toPlayer, learned);
             }
         }
 
         private void TickMovement(float deltaTime, PlayerController target)
         {
-            if (target == null || _runner.InWindup)
+            // 蓄力時停下來當預兆；蓄好力在等玩家露頭時，邊走邊找視線
+            if (target == null || (_runner.InWindup && !_runner.Holding))
             {
                 _desiredVelocity = Vector2.zero;
                 return;
@@ -437,37 +541,95 @@ namespace CyberInvasion
                 _strafeTimer = UnityEngine.Random.Range(2f, 4f);
             }
 
-            Vector2 toTarget = (Vector2)target.transform.position - _body.position;
-            float distance = toTarget.magnitude;
-            Vector2 direction = distance > 0.0001f ? toTarget / distance : Vector2.down;
-            Vector2 velocity;
-            _repathLeft -= deltaTime;
-            if (!EnemyAim.HasLineOfSight(_body.position, _body.position + toTarget))
+            Vector2 player = target.transform.position;
+            _repositionLeft -= deltaTime;
+            _steerLeft -= deltaTime;
+            if (_steerLeft <= 0f)
             {
-                if (_repathLeft <= 0f || (_waypoint - _body.position).sqrMagnitude < 0.04f)
+                _steerLeft = SteerInterval;
+                _heading = ChooseHeading(player);
+            }
+
+            float distance = Vector2.Distance(player, _body.position);
+            bool inRange = distance >= preferredDistanceMin && distance <= preferredDistanceMax;
+            // 發射中移動減半；忍住不開火時要趕快找到視線，不減速
+            float speed = _runner.IsRunning && !_runner.Holding ? MoveSpeed * 0.5f : MoveSpeed;
+            _desiredVelocity = _heading * (speed * BossBrain.MoveFactor(_sees, _repositionLeft > 0f, inRange));
+        }
+
+        /// <summary>比較 16 個方向：保持距離、避開牆角、看得到玩家、繞著玩家走，並用身體擋住受損部位。</summary>
+        private Vector2 ChooseHeading(Vector2 player)
+        {
+            Vector2 position = _body.position;
+            Vector2 toPlayer = VectorUtil.SafeNormalize(player - position, Vector2.down);
+            Vector2 circle = new Vector2(-toPlayer.y, toPlayer.x) * _strafeSign;
+            if (ClearDistance(circle, 1f) < 0.4f)
+            {
+                _strafeSign = -_strafeSign; // 這一側是牆，換邊繞
+                circle = -circle;
+            }
+
+            Vector2 guard = GuardDirection();
+            float reach = _sees ? BossBrain.Look : BossBrain.FarLook;
+            Vector2 best = _heading;
+            float bestScore = float.MinValue;
+            for (int i = 0; i < Directions; i++)
+            {
+                Vector2 direction = VectorUtil.Rotate(Vector2.right, 360f * i / Directions);
+                float clear = ClearDistance(direction, reach);
+                Vector2 next = position + direction * Mathf.Min(clear, BossBrain.Look);
+                var view = new HeadingView
                 {
-                    _waypoint = ChaseBehaviour.FindWaypoint(_body.position, _body.position + toTarget);
-                    _repathLeft = 0.4f;
+                    Clear = clear,
+                    Distance = Vector2.Distance(next, player),
+                    Visible = EnemyAim.HasLineOfSight(next, player),
+                    OpensView = !_sees && clear > 2f && EnemyAim.HasLineOfSight(position + direction * clear, player)
+                };
+
+                float score = BossBrain.HeadingScore(view, _sees, preferredDistanceMin, preferredDistanceMax) +
+                              BossBrain.HeadingBias(direction, circle, guard, _heading);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = direction;
                 }
-
-                velocity = (_waypoint - _body.position).normalized;
-            }
-            else if (distance > preferredDistanceMax)
-            {
-                velocity = direction;
-            }
-            else if (distance < preferredDistanceMin)
-            {
-                velocity = -direction;
-            }
-            else
-            {
-                velocity = new Vector2(-direction.y, direction.x) * (0.5f * _strafeSign);
             }
 
-            // 發射中移動減半
-            float speed = _runner.IsRunning ? MoveSpeed * 0.5f : MoveSpeed;
-            _desiredVelocity = velocity * speed;
+            return best;
+        }
+
+        /// <summary>整個身體（含部位）往這個方向能走多遠；部位比身體寬，只看身體會卡在掩體旁。</summary>
+        private float ClearDistance(Vector2 direction, float distance)
+        {
+            int count = _body.Cast(direction, _wallFilter, CastHits, distance);
+            float nearest = distance;
+            for (int i = 0; i < count; i++)
+            {
+                // 已經貼著牆時，沿著牆或往外走不算被擋住
+                Vector2 toWall = CastHits[i].collider.ClosestPoint(_body.position) - _body.position;
+                if (CastHits[i].distance > 0.02f || Vector2.Dot(toWall, direction) > 0.1f)
+                {
+                    nearest = Mathf.Min(nearest, CastHits[i].distance);
+                }
+            }
+
+            return Mathf.Max(0f, nearest);
+        }
+
+        /// <summary>往受損部位那一側移動，玩家就會落到另一側，要繞過來才打得到。</summary>
+        private Vector2 GuardDirection()
+        {
+            Vector2 sum = Vector2.zero;
+            foreach (BodyPart part in _parts)
+            {
+                float lost = part.IsBroken || part.MaxHp <= 0 ? 0f : 1f - (float)part.Hp / part.MaxHp;
+                if (lost > 0.15f)
+                {
+                    sum += ((Vector2)(part.transform.position - transform.position)).normalized * lost;
+                }
+            }
+
+            return sum;
         }
 
         private void UpdateColor()
@@ -547,7 +709,12 @@ namespace CyberInvasion
 
             public override void Enter()
             {
-                Boss._attackTimer = Boss.AttackInterval;
+                // 部位破壞的硬直結束後提早反擊，其他情況照原本的間隔
+                Boss._attackTimer = Boss._retaliate
+                    ? BossBrain.RetaliateDelay(Boss.AttackInterval, Boss._intellect)
+                    : Boss.AttackInterval;
+                Boss._retaliate = false;
+                Boss._steerLeft = 0f;
             }
 
             public override void Tick(float deltaTime)
@@ -555,6 +722,13 @@ namespace CyberInvasion
                 PlayerController player = PlayerController.Instance;
                 PlayerController target = player != null && player.IsAlive ? player : null;
                 EnemyAim.Track(target);
+                if (target != null)
+                {
+                    Vector2 position = target.transform.position;
+                    Boss._sees = EnemyAim.HasLineOfSight(Boss._body.position, position);
+                    Boss._habit.Resolve(position, Time.time);
+                }
+
                 Boss.TickMovement(deltaTime, target);
                 if (target == null)
                 {
@@ -563,11 +737,7 @@ namespace CyberInvasion
 
                 if (Boss._runner.IsRunning)
                 {
-                    if (Boss._runner.Tick(deltaTime, Boss._fireWave))
-                    {
-                        Boss._attackTimer = Boss.AttackInterval;
-                    }
-
+                    Boss.TickAttack(deltaTime);
                     return;
                 }
 
@@ -577,10 +747,10 @@ namespace CyberInvasion
                     return;
                 }
 
-                BossAttackData next = Boss.PickAttack();
+                BossAttackData next = Boss.PickAttack(target);
                 if (next != null)
                 {
-                    Boss._runner.Begin(next);
+                    Boss.BeginAttack(next, target);
                 }
                 else
                 {
@@ -599,6 +769,8 @@ namespace CyberInvasion
             public override void Enter()
             {
                 Boss._runner.Cancel();
+                Boss._holdTime = 0f;
+                Boss._retaliate = true;
                 Boss._desiredVelocity = Vector2.zero;
             }
 

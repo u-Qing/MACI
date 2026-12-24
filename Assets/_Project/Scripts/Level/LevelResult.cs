@@ -19,9 +19,18 @@ namespace CyberInvasion
         public int ChipsFromParts;
         public int ChipsFromRank;
 
+        /// <summary>威脅等級與三選一強化多給的晶片（FR-10）。</summary>
+        public int ChipsFromExtras;
+
+        /// <summary>這一場的威脅等級。</summary>
+        public int Threat;
+
+        /// <summary>這次通關新開放的威脅等級；沒有為 0。</summary>
+        public int OpenedThreat;
+
         public int ChipsGained
         {
-            get { return ChipsFromParts + ChipsFromRank; }
+            get { return ChipsFromParts + ChipsFromRank + ChipsFromExtras; }
         }
 
         public float DamageRatio

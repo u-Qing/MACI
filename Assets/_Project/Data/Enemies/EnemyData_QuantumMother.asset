@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
   id: quantum_mother
   displayName: "\u5F8C\u91CF\u5B50\u5947\u9EDE\u6BCD\u9AD4"
-  maxHp: 1500
+  maxHp: 2100
   moveSpeed: 1.2
   contactDamage: 15
   bulletDamage: 5

@@ -14,7 +14,8 @@ namespace CyberInvasion
     /// 全部透過畫面上的按鈕事件切換，戰鬥交給 AutoPilot，使用獨立的測試存檔（TestSave）。
     /// 計畫以空白分隔：fresh（全新存檔）、levelN（打到通關）、levelN:body（只打 Boss 身體）、buy（到技能樹買得起的都買）、
     /// tries:N（每關最多嘗試次數）、soak:秒 或 soak:秒:level4,level5（連續遊玩，TC-STB-01、TC-PERF-01）、
-    /// probe:P1、P2、P3、Enm、Collision（執行量測工具）、perf（開始／停止 F1 效能監看）、uncap（關閉垂直同步，不限幀率）、back（把測試版的視窗放到最後面）、
+    /// probe:P1、P2、P3、Enm、Collision、Run（執行量測工具）、perf（開始／停止 F1 效能監看）、uncap（關閉垂直同步，不限幀率）、back（把測試版的視窗放到最後面）、
+    /// extras（之後的關卡也啟用精準閃避、三選一強化與威脅等級，預設關閉）、threat:N（之後的關卡使用這個威脅等級，不受解鎖限制）、
     /// clean（隱藏左下角的除錯文字，錄影與截圖用）、film 或 film:段落,段落（錄製展示影片，只在編輯器）、quit（結束程式，測試版用）。
     /// 測試版以命令列參數 -autotest "計畫" 啟動。
     /// </summary>
@@ -95,6 +96,8 @@ namespace CyberInvasion
 
         private void OnDestroy()
         {
+            Extras.AllowInTests = false;
+            ThreatLevel.TestLevel = -1;
             if (Current == this)
             {
                 Current = null;
@@ -148,6 +151,14 @@ namespace CyberInvasion
                     yield return WaitProbe();
                 }
 #endif
+                else if (parts[0] == "extras")
+                {
+                    Extras.AllowInTests = true;
+                }
+                else if (parts[0] == "threat")
+                {
+                    ThreatLevel.TestLevel = int.Parse(parts[1]);
+                }
                 else if (parts[0] == "perf")
                 {
                     TogglePerf();
@@ -205,6 +216,9 @@ namespace CyberInvasion
                 case "Collision":
                     yield return Go("Level1");
                     CollisionProbe.Run();
+                    break;
+                case "Run":
+                    RunProbe.Run();
                     break;
                 default:
                     Debug.LogWarning("[Auto] 沒有這個量測工具：" + id);
@@ -426,8 +440,25 @@ namespace CyberInvasion
             _lastVictory = result.Victory;
             Note(levelId + (bodyOnly ? "（只打身體）" : string.Empty) + " 第 " + attempt + " 次：" +
                  (result.Victory ? "通關 " + result.Rank : "失敗") + "，" + LevelResult.FormatTime(result.Seconds) +
-                 "，傷害比 " + result.DamageRatio.ToString("P0") + "，部位 " + result.PartsBroken + "/" + result.TotalParts);
+                 "，傷害比 " + result.DamageRatio.ToString("P0") + "，部位 " + result.PartsBroken + "/" + result.TotalParts + ExtrasNote(result));
             yield return new WaitForSecondsRealtime(2f);
+        }
+
+        /// <summary>這一場的威脅等級、精準閃避次數與拿到的強化；沒有啟用時為空字串。</summary>
+        private static string ExtrasNote(LevelResult result)
+        {
+            if (!Extras.AllowInTests)
+            {
+                return string.Empty;
+            }
+
+            var names = new List<string>();
+            foreach (Perk perk in PerkPicker.Instance.Taken)
+            {
+                names.Add(perk.Name);
+            }
+
+            return "，威脅 " + result.Threat + "，精準閃避 " + PerfectDodge.Instance.Count + " 次，強化 " + string.Join("、", names.ToArray());
         }
 
         /// <summary>技能樹：按鈕可以按的都按，直到買不起。</summary>

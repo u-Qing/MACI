@@ -200,10 +200,10 @@ namespace CyberInvasion
             return dealt;
         }
 
-        /// <summary>行為元件設定移動速度（每幀覆寫）。</summary>
+        /// <summary>行為元件設定移動速度（每幀覆寫）。威脅等級只加快走路，不改衝刺與撲擊。</summary>
         public void SetDesiredVelocity(Vector2 velocity)
         {
-            _desiredVelocity = velocity;
+            _desiredVelocity = ThreatLevel.ScaleWalk(velocity, data.moveSpeed);
         }
 
         /// <summary>立刻死亡（測試或關卡重置用）。</summary>
