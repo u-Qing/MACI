@@ -23,7 +23,7 @@ namespace CyberInvasion
         {
             var bullets = new List<Projectile>();
             Collect(bullets);
-            int count = 0;
+            int count = SkillTarget.Purge(center, radius); // fork 炸彈也算子彈
             foreach (Projectile bullet in bullets)
             {
                 if (((Vector2)bullet.transform.position - center).sqrMagnitude <= radius * radius)

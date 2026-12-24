@@ -55,6 +55,7 @@ namespace CyberInvasion
         private int _phaseIndex;
         private BossAttackData _lastAttack;
         private AimHabit _habit;
+        private BossSkillRunner _skills;
         private ContactFilter2D _wallFilter;
         private float _intellect;
         private int _lastBurst = -1;
@@ -140,7 +141,15 @@ namespace CyberInvasion
         /// <summary>目前施放中的招式 id；沒有時為空字串。</summary>
         public string CurrentAttackId
         {
-            get { return _runner.Current != null ? _runner.Current.id : string.Empty; }
+            get
+            {
+                if (_skills != null && _skills.IsRunning)
+                {
+                    return _skills.Current.Id;
+                }
+
+                return _runner.Current != null ? _runner.Current.id : string.Empty;
+            }
         }
 
         public Projectile BulletPrefab
@@ -222,6 +231,7 @@ namespace CyberInvasion
             int number = manager != null && manager.Level != null ? manager.Level.levelNumber : 1;
             _intellect = BossBrain.Intellect(number, guardian);
             _habit = new AimHabit(BossBrain.LearnRate(_intellect));
+            _skills = BossSkillRunner.Attach(this); // 沒有啟用專屬技能時為 null，行為和原本相同
             _fsm.ChangeState(activateOnStart ? _active : _dormant);
         }
 
@@ -350,6 +360,18 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>破解技能的獎勵：硬直 seconds 秒，和部位破壞相同；已經在硬直時取較長的。</summary>
+        public void StaggerFor(float seconds)
+        {
+            if (!IsAlive || _fsm.Current == _dormant)
+            {
+                return;
+            }
+
+            _staggerLeft = _fsm.Current == _stagger ? Mathf.Max(_staggerLeft, seconds) : seconds;
+            ChangeState(_stagger);
+        }
+
         private void ChangeState(IState next)
         {
             if (_fsm.Current != next)
@@ -404,10 +426,16 @@ namespace CyberInvasion
 
             foreach (BossAttackData attack in phase.attacks)
             {
-                if (attack != null && !IsAttackBlocked(attack.id))
+                if (attack != null && !IsAttackBlocked(attack.id) &&
+                    (_skills == null || attack.pattern != BossAttackPattern.Spiral || _skills.KeepsSpiral))
                 {
                     _candidates.Add(attack);
                 }
+            }
+
+            if (_skills != null && _skills.TryBasic(_candidates.Count))
+            {
+                return null; // 這次用專屬普攻，由 BossSkillRunner 施放
             }
 
             // 不連續出同一招
@@ -423,6 +451,7 @@ namespace CyberInvasion
             foreach (BossAttackData attack in _candidates)
             {
                 float score = BossBrain.Score(attack.pattern, sense) + UnityEngine.Random.Range(0f, noise);
+                score += _skills != null ? _skills.FreshBonus(attack.id) : 0f;
                 if (score > best)
                 {
                     best = score;
@@ -433,6 +462,10 @@ namespace CyberInvasion
             if (pick != null)
             {
                 _lastAttack = pick;
+                if (_skills != null)
+                {
+                    _skills.NoteShared(pick.id);
+                }
             }
 
             return pick;
@@ -487,6 +520,31 @@ namespace CyberInvasion
                 _attackTimer = AttackInterval;
                 _repositionLeft = BossBrain.RepositionTime;
             }
+        }
+
+        /// <summary>推進專屬普攻與技能；進行中時由它決定移動，回傳 true。</summary>
+        private bool TickSkills(float deltaTime, PlayerController target)
+        {
+            if (_skills == null)
+            {
+                return false;
+            }
+
+            bool was = _skills.IsRunning;
+            if (_skills.Tick(deltaTime, target, _runner.IsRunning))
+            {
+                _desiredVelocity = _skills.Velocity;
+                return true;
+            }
+
+            if (was)
+            {
+                _attackTimer = _skills.LastWasSkill ? 0.8f : AttackInterval;
+                _repositionLeft = BossBrain.RepositionTime;
+                _steerLeft = 0f;
+            }
+
+            return false;
         }
 
         private Vector2 FireOrigin
@@ -749,6 +807,11 @@ namespace CyberInvasion
                     Boss._habit.Resolve(position, Time.time);
                 }
 
+                if (target != null && Boss.TickSkills(deltaTime, target))
+                {
+                    return;
+                }
+
                 Boss.TickMovement(deltaTime, target);
                 if (target == null)
                 {
@@ -772,7 +835,7 @@ namespace CyberInvasion
                 {
                     Boss.BeginAttack(next, target);
                 }
-                else
+                else if (Boss._skills == null || !Boss._skills.IsRunning)
                 {
                     Boss._attackTimer = Boss.AttackInterval;
                 }
@@ -789,6 +852,11 @@ namespace CyberInvasion
             public override void Enter()
             {
                 Boss._runner.Cancel();
+                if (Boss._skills != null)
+                {
+                    Boss._skills.Cancel(); // 硬直會中斷進行中的技能
+                }
+
                 Boss._holdTime = 0f;
                 Boss._retaliate = true;
                 Boss._desiredVelocity = Vector2.zero;

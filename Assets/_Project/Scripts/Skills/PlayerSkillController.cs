@@ -206,6 +206,13 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>這一格有已解鎖的主動技能（冷卻中也算）。</summary>
+        public bool CanUse(int slot)
+        {
+            SkillNodeData skill = FindActive(slot);
+            return skill != null && IsUsable(skill);
+        }
+
         /// <summary>施放某個快捷鍵的技能，成功回傳 true。</summary>
         public bool TryCast(int slot)
         {
@@ -218,6 +225,12 @@ namespace CyberInvasion
             if (!IsUsable(skill))
             {
                 Debug.Log("[Skill] " + SkillNodeData.SlotKey(slot) + "「" + skill.displayName + "」尚未解鎖");
+                return false;
+            }
+
+            if (SkillLock.IsLocked(slot))
+            {
+                NoticeUI.Show(SkillLock.KeyName(slot) + " 被加密，打掉金鑰才能解鎖", 1f);
                 return false;
             }
 

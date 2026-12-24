@@ -27,6 +27,18 @@ namespace CyberInvasion
             return gained;
         }
 
+        /// <summary>扣掉這一場撿到的核心；不夠時不扣，回傳 false。</summary>
+        public bool TakeRun(int amount)
+        {
+            if (amount <= 0 || Run < amount)
+            {
+                return false;
+            }
+
+            Run -= amount;
+            return true;
+        }
+
         public void DiscardRun()
         {
             Run = 0;

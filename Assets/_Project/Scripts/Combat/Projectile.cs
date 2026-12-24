@@ -106,6 +106,22 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>飛行中改變方向（擺動、轉彎的子彈）。</summary>
+        public void Steer(Vector2 direction)
+        {
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                _direction = direction.normalized;
+                transform.rotation = Quaternion.Euler(0f, 0f, VectorUtil.Angle(_direction));
+            }
+        }
+
+        /// <summary>飛行中改變速度；0 為停在原地，仍然會打到碰上來的玩家。</summary>
+        public void SetSpeed(float speed)
+        {
+            _speed = Mathf.Max(0f, speed);
+        }
+
         private void Resolve(bool hit)
         {
             if (_shot != null)

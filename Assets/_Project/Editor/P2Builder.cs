@@ -30,14 +30,14 @@ namespace CyberInvasion.EditorTools
             "Boss_NeuronCore", "Boss_RansomMother", "Boss_ByzantineCore", "Boss_QuantumMother", "Boss_RootGenesis"
         };
 
-        // 每關：近戰、遠程、特化、菁英（第五關沒有專屬菁英，SRS §4.4）
+        // 每關：近戰、遠程、特化、菁英
         private static readonly string[] EnemyPrefabs =
         {
             "Enemy_TrojanHorse", "Enemy_PacketBlocker", "Enemy_PhishingPacket", "Enemy_OverfitPhantom",
             "Enemy_ZombieProcess", "Enemy_MitmSniper", "Enemy_FirewallStalker", "Enemy_DeadlockStalker",
             "Enemy_NullPointer", "Enemy_HashSpecter", "Enemy_NatPhantom", "Enemy_RootGhost",
             "Enemy_ZeroDay", "Enemy_AdversarialSniper", "Enemy_LogicBomb", "Enemy_AptStalker",
-            "Enemy_ReplicatingWorm", "Enemy_Sentinel", "Enemy_GarbageCollector"
+            "Enemy_ReplicatingWorm", "Enemy_Sentinel", "Enemy_GarbageCollector", "Enemy_TicketForger"
         };
 
         internal static void Build(StringBuilder report)
@@ -79,7 +79,7 @@ namespace CyberInvasion.EditorTools
                 return true;
             });
             ArtInstaller.EditScene(Paths.SandboxScene, report, AddMonsterLab);
-            report.AppendLine("✔ 怪物共 " + (EnemyPrefabs.Length + BossPrefabs.Length) + " 種（近戰 5、遠程 5、特化 5、菁英 4、Boss 5）");
+            report.AppendLine("✔ 怪物共 " + (EnemyPrefabs.Length + BossPrefabs.Length) + " 種（近戰 5、遠程 5、特化 5、菁英 5、Boss 5）");
         }
 
         // =====================================================================
@@ -159,6 +159,34 @@ namespace CyberInvasion.EditorTools
             return new SectorConfig { displayName = name, type = SectorType.Lockdown, waves = waves, guardian = true };
         }
 
+        /// <summary>已建立的第五關：「根目錄前廳」最後一波用黃金票證偽造者換掉 1 隻核心垃圾回收器，總隻數不變（FR-13.4）。</summary>
+        private static void AddForger(LevelData level, StringBuilder report)
+        {
+            EnemyBase forger = MonsterFactory.LoadEnemy("Enemy_TicketForger");
+            EnemyBase collector = MonsterFactory.LoadEnemy("Enemy_GarbageCollector");
+            foreach (SectorConfig sector in level.sectors)
+            {
+                if (sector.displayName != "根目錄前廳" || sector.waves.Length == 0)
+                {
+                    continue;
+                }
+
+                WaveConfig wave = sector.waves[sector.waves.Length - 1];
+                WaveEntry swap = Array.Find(wave.entries, entry => entry.prefab == collector);
+                if (Array.Exists(wave.entries, entry => entry.prefab == forger) || swap == null || swap.count < 2)
+                {
+                    return; // 已經換過，或自己調整過波次
+                }
+
+                swap.count--;
+                var entries = new List<WaveEntry>(wave.entries) { Mob("Enemy_TicketForger", 1) };
+                wave.entries = entries.ToArray();
+                EditorUtility.SetDirty(level);
+                report.AppendLine("✔ 第五關「根目錄前廳」加入黃金票證偽造者");
+                return;
+            }
+        }
+
         /// <summary>第 3、4 關：封鎖戰清光後多一隻守關者（FR-10.8）；抽選池由 P3Builder 設定。</summary>
         private static void GuardLockdown(LevelData level, StringBuilder report)
         {
@@ -236,7 +264,7 @@ namespace CyberInvasion.EditorTools
                     Wave(Mob("Enemy_ReplicatingWorm", 4), Mob("Enemy_Sentinel", 2), Mob("Enemy_GarbageCollector", 1))),
                 Guarded("根目錄前廳",
                     Wave(Mob("Enemy_ReplicatingWorm", 4), Mob("Enemy_Sentinel", 3), Mob("Enemy_GarbageCollector", 1)),
-                    Wave(Mob("Enemy_ReplicatingWorm", 5), Mob("Enemy_Sentinel", 2), Mob("Enemy_GarbageCollector", 2))),
+                    Wave(Mob("Enemy_ReplicatingWorm", 5), Mob("Enemy_Sentinel", 2), Mob("Enemy_GarbageCollector", 1), Mob("Enemy_TicketForger", 1))),
                 Zone("Root Genesis Behemoth", SectorType.Boss)
             };
             LevelData level5 = NewLevel(5, "終局核心", 450f, 630f, 900f, finale, report);
@@ -249,6 +277,7 @@ namespace CyberInvasion.EditorTools
                 report.AppendLine("✔ 第五關改為完整版");
             }
 
+            AddForger(level5, report);
             if (level5.maxHazardZones == 0)
             {
                 level5.maxHazardZones = 8; // 雷射、彈幕與地面危害同時出現，數量要比其他關少（SRS §4.4）

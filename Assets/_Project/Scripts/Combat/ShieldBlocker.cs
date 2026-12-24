@@ -138,6 +138,13 @@ namespace CyberInvasion
             UpdateLook();
         }
 
+        /// <summary>關閉護盾，seconds 秒內不會打開（Boss 大技能期間）。</summary>
+        public void Suppress(float seconds)
+        {
+            SetUp(false);
+            _timer = Mathf.Max(_timer, seconds);
+        }
+
         private void TurnToPlayer(float dt)
         {
             PlayerController player = PlayerController.Instance;

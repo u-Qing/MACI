@@ -139,7 +139,7 @@ namespace CyberInvasion.Tests
         // ---------------- 圖鑑、成就、劇情 ----------------
 
         [Test]
-        public void Bestiary_Has24UniqueMonstersWithPortraits()
+        public void Bestiary_Has25UniqueMonstersWithPortraits()
         {
             var ids = new HashSet<string>();
             foreach (BestiaryEntry entry in Bestiary.Entries)
@@ -151,7 +151,7 @@ namespace CyberInvasion.Tests
                 Assert.IsNotNull(Resources.Load<Texture2D>("Portraits/" + entry.Id), "缺少頭像：" + entry.Id);
             }
 
-            Assert.AreEqual(24, ids.Count);
+            Assert.AreEqual(25, ids.Count);
         }
 
         [Test]

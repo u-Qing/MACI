@@ -296,7 +296,7 @@ namespace CyberInvasion.EditorTools
             Pic(panel, "Header", "ui_header", MC, -596f, 424f, 600f, 92f, "#1A63A6FF");
             Pic(panel, "HeaderIcon", "ic_book", MC, -846f, 424f, 56f, 56f, White);
             Txt(panel, "Title", "資料庫", 52f, MC, -580f, 424f, 440f, 80f, "LB", Bright);
-            Txt(panel, "Count", "已收錄 12 / 24", 30f, MC, 660f, 424f, 400f, 60f, "R", Gold);
+            Txt(panel, "Count", "已收錄 12 / 25", 30f, MC, 660f, 424f, 400f, 60f, "R", Gold);
             Btn(panel, "TabBeasts", "怪物圖鑑", "ic_skull", MC, -716f, 336f, 280f, 64f, "ui_button", 27f);
             Btn(panel, "TabAchievements", "成就", "ic_trophy", MC, -422f, 336f, 280f, 64f, "ui_button", 27f);
             Btn(panel, "TabStory", "劇情", "ic_play", MC, -128f, 336f, 280f, 64f, "ui_button", 27f);
@@ -306,7 +306,7 @@ namespace CyberInvasion.EditorTools
             Btn(panel, "Back", "返回", "ic_back", MC, 0f, -416f, 420f, 76f, "ui_button", 34f);
         }
 
-        /// <summary>左邊 5×5 的格子（列是關卡，欄是類型），右邊是選到的怪物。第五關沒有專屬菁英，那一格改放說明。</summary>
+        /// <summary>左邊 5×5 的格子（列是關卡，欄是類型），右邊是選到的怪物。</summary>
         private static void BeastLayout(Transform page)
         {
             string[] kinds = { "近戰", "遠程", "特化", "菁英", "Boss" };
@@ -322,11 +322,11 @@ namespace CyberInvasion.EditorTools
                 {
                     Transform cell = Btn(page, "Cell" + r + c, "", "", TL, 104f + c * 126f, -34f - r * 122f, 116f, 116f, "ui_button", 20f).transform;
                     Pic(cell, "Face", "", MC, 0f, 0f, 98f, 98f, White);
+                    cell.gameObject.SetActive(true); // 第 5 關菁英那一格以前是隱藏的
                 }
             }
 
-            Hide(page, "Cell43");
-            Txt(page, "GuardianNote", "守關者\n前四關\nBoss", 20f, TL, 482f, -522f, 116f, 116f, "C", Muted);
+            Hide(page, "GuardianNote");
 
             Transform card = Panel(page, "Detail", TL, 766f, 0f, 946f, 640f, Deep, CyanSoft);
             Panel(card, "FaceBack", TL, 28f, -28f, 292f, 292f, "#101E3CFF", "#3DEBFF59");

@@ -86,6 +86,18 @@ namespace CyberInvasion
             Notify();
         }
 
+        /// <summary>扣掉這一場撿到的核心（勒索加密的贖金）；不夠時不扣，回傳 false。不會動到已經存檔的核心。</summary>
+        public bool TakeRunCores(int amount)
+        {
+            if (!_wallet.TakeRun(amount))
+            {
+                return false;
+            }
+
+            Notify();
+            return true;
+        }
+
         public void AddRunChips(int amount)
         {
             if (amount > 0)

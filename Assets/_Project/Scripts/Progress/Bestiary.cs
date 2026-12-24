@@ -27,8 +27,8 @@ namespace CyberInvasion
     }
 
     /// <summary>
-    /// 怪物圖鑑的內容（FR-9.7）：SRS §4.4 的 24 種怪物，能力與破解方式同 SDD §3.3、§3.4。
-    /// 順序是關卡 1–5，每關依近戰、遠程、特化、菁英、Boss 排列；第五關沒有專屬菁英。
+    /// 怪物圖鑑的內容（FR-9.7）：SRS §4.4 的 24 種怪物，加上擴充版的黃金票證偽造者共 25 種，能力與破解方式同 SDD §3.3、§3.4。
+    /// 順序是關卡 1–5，每關依近戰、遠程、特化、菁英、Boss 排列。
     /// </summary>
     public static class Bestiary
     {
@@ -105,6 +105,9 @@ namespace CyberInvasion
             new BestiaryEntry("garbage_collector", "核心垃圾回收器", 5, "特化", 60,
                 "走過的地方會留下危害區。",
                 "拉開距離，別讓它繞過你的退路。"),
+            new BestiaryEntry("golden_ticket_forger", "黃金票證偽造者", 5, "菁英", 150,
+                "發金色票證給 2 隻隊友，讓牠們受傷減半、跑得更快。",
+                "沿著金線找到牠先打倒，票證立刻失效；蓄力時打中可以打斷。"),
             new BestiaryEntry("root_genesis", "Root Genesis Behemoth", 5, "Boss", 2700,
                 "剩 75%、50%、25% 血量時召喚一批怪物。",
                 "擊敗 Boss 就通關，不用清完召喚的怪物。")

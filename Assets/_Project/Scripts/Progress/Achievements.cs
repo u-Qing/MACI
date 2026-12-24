@@ -45,7 +45,7 @@ namespace CyberInvasion
             new Achievement("skill_all", "全副武裝", "解鎖全部 12 個技能", 12),
             new Achievement("kill_100", "清理行程", "累計擊敗 100 隻怪物", 100),
             new Achievement("kill_500", "大掃除", "累計擊敗 500 隻怪物", 500),
-            new Achievement("bestiary", "威脅情資", "收錄全部 24 種怪物", 24),
+            new Achievement("bestiary", "威脅情資", "收錄全部 25 種怪物", 25),
             new Achievement("clear_5", "漏洞已修補", "擊敗 Root Genesis Behemoth", 1)
         };
 

@@ -76,6 +76,26 @@ namespace CyberInvasion
             }
         }
 
+        public System.Collections.Generic.IReadOnlyList<Decoy> Decoys
+        {
+            get { return _decoys; }
+        }
+
+        /// <summary>補滿分身並重新計時（Boss 技能使用）；自動召喚的時間往後延，技能期間位置才不會跳動。</summary>
+        public void Refill(float seconds)
+        {
+            float start = UnityEngine.Random.Range(0f, 360f);
+            for (int i = 0; i < _decoys.Length; i++)
+            {
+                if (_decoys[i] != null)
+                {
+                    _decoys[i].Appear(start + 360f * i / _decoys.Length, orbitRadius, decoyHp, seconds);
+                }
+            }
+
+            _timer = Mathf.Max(cooldown, seconds + 2f);
+        }
+
         /// <summary>任一個存在中的分身；沒有時回傳 null。</summary>
         public Decoy AnyActive()
         {

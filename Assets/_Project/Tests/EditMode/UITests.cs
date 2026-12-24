@@ -97,7 +97,7 @@ namespace CyberInvasion.Tests
         public void Portraits_ExistForAllMonsters()
         {
             string[] files = Directory.GetFiles("Assets/_Project/Resources/Portraits", "*.png");
-            Assert.AreEqual(24, files.Length);
+            Assert.AreEqual(25, files.Length);
         }
     }
 }

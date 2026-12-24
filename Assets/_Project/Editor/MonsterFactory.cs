@@ -59,6 +59,7 @@ namespace CyberInvasion.EditorTools
             public EditorKit.Sprites Sprites;
             public Projectile HashBullet;
             public Projectile NoiseBullet;
+            public Projectile TicketBullet;
             public HazardZone Trap;
             public HazardZone MemoryShard;
             public HazardZone TrackingField;
@@ -244,6 +245,16 @@ namespace CyberInvasion.EditorTools
                     root.AddComponent<ChaseBehaviour>();
                     AddZone(root, kit.MemoryShard, ZoneLayerBehaviour.Placement.Trail, 3.5f);
                 }
+            },
+            new Spec
+            {
+                Prefab = "Enemy_TicketForger", File = "golden_ticket_forger", Id = "golden_ticket_forger", Name = "黃金票證偽造者", Size = 1.2f,
+                Data = d => { Elite(d, 1.8f, 10); Keep(d, 6f, 9f); Ability(d, 10, 6f, 0.8f, 5f, 12f); Shots(d, 10, 7.5f, 3f, 13f); },
+                Parts = (root, kit) =>
+                {
+                    root.AddComponent<KeepDistanceBehaviour>(); // 要在 TicketForger 前面，蓄力時才停得下來
+                    EditorKit.SetRef(root.AddComponent<TicketForger>(), "bulletPrefab", kit.TicketBullet);
+                }
             }
         };
 
@@ -296,6 +307,7 @@ namespace CyberInvasion.EditorTools
             var kit = new Kit { Sprites = sprites, Assets = Level1Builder.CreateAssets(sprites, font, report) };
             kit.HashBullet = EnsureBullet("HashBullet", "bullet_hash", sprites, false, report);
             kit.NoiseBullet = EnsureBullet("NoiseBullet", "bullet_noise", sprites, true, report);
+            kit.TicketBullet = EnsureBullet("TicketBullet", "bullet_ticket", sprites, false, report, 160f);
             kit.Trap = EnsureZone("Zone_PhishingTrap", "trap_login", 128f, HazardZone.ZoneKind.Trap, 0.85f, Color.white, report);
             kit.MemoryShard = EnsureZone("Zone_MemoryShard", "zone_glitch", 122f, HazardZone.ZoneKind.Field, 0.95f,
                 new Color(1f, 0.6f, 0.2f, 0.9f), report);
@@ -479,14 +491,15 @@ namespace CyberInvasion.EditorTools
             }, report);
         }
 
-        private static Projectile EnsureBullet(string name, string art, EditorKit.Sprites sprites, bool jam, StringBuilder report)
+        private static Projectile EnsureBullet(string name, string art, EditorKit.Sprites sprites, bool jam, StringBuilder report,
+            float pixelsPerUnit = 68f)
         {
             TestSceneBuilder.EnsureBulletPrefab(name, GameLayers.EnemyBullet, Color.white, sprites.Circle, report);
             string path = Paths.Prefabs + "/" + name + ".prefab";
             GameObject root = PrefabUtility.LoadPrefabContents(path);
             try
             {
-                root.GetComponent<SpriteRenderer>().sprite = ArtInstaller.Import(Art + "/Combat/" + art + ".png", 68f);
+                root.GetComponent<SpriteRenderer>().sprite = ArtInstaller.Import(Art + "/Combat/" + art + ".png", pixelsPerUnit);
                 if (jam && root.GetComponent<SkillJamEffect>() == null)
                 {
                     root.AddComponent<SkillJamEffect>();

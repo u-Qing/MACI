@@ -310,6 +310,16 @@ namespace CyberInvasion
                 }
             }
 
+            // 節點、金鑰與 fork 炸彈打掉才能破解，看得到就優先打
+            foreach (SkillTarget prop in SkillTarget.Active)
+            {
+                if (prop.IsAlive && EnemyAim.HasLineOfSight(position, prop.Position))
+                {
+                    target = Lead(position, prop.Position, prop.Velocity);
+                    return true;
+                }
+            }
+
             target = Lead(position, aim, Rb2DCompat.GetVelocity(boss.GetComponent<Rigidbody2D>()));
             return true;
         }
@@ -415,6 +425,7 @@ namespace CyberInvasion
                 }
             }
 
+            cost += FloorCost(position, next, ref hitTime);
             foreach (HazardZone zone in _zones)
             {
                 if (zone == null)
@@ -489,6 +500,40 @@ namespace CyberInvasion
             }
 
             return cost - Vector2.Dot(direction, _lastMove) * 0.12f;
+        }
+
+        /// <summary>Boss 技能的地面範圍與 fork 炸彈：越深越要離開；現在站的地方快要生效時改用閃避。</summary>
+        private static float FloorCost(Vector2 position, Vector2 next, ref float hitTime)
+        {
+            float cost = 0f;
+            foreach (FloorMark mark in FloorMark.Active)
+            {
+                if (!mark.Dangerous)
+                {
+                    continue;
+                }
+
+                float depth = mark.Area.Depth(next) + 0.4f;
+                if (depth > 0f)
+                {
+                    cost += 4f + Mathf.Min(depth, 6f) * 5f;
+                }
+            }
+
+            foreach (SkillTarget target in SkillTarget.Active)
+            {
+                if (target.CountsAsBullet)
+                {
+                    float gap = Vector2.Distance(next, target.Position) - target.Radius;
+                    cost += gap < 1.4f ? (1.4f - gap) * 9f : 0f;
+                    if (Vector2.Distance(position, target.Position) < target.Radius + 0.6f)
+                    {
+                        hitTime = Mathf.Min(hitTime, 0.1f);
+                    }
+                }
+            }
+
+            return cost;
         }
 
         private float NearestEnemy(Vector2 position)

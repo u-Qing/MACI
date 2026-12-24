@@ -179,6 +179,13 @@ namespace CyberInvasion
                 return 0;
             }
 
+            amount = EnemyModifiers.FilterDamage(this, amount); // 詞綴護盾與金色票證
+            if (amount <= 0)
+            {
+                _flashLeft = 0.06f;
+                return 0;
+            }
+
             int dealt = Mathf.Min(amount, Hp);
             Hp -= dealt;
             _flashLeft = 0.06f;
@@ -203,7 +210,7 @@ namespace CyberInvasion
         /// <summary>行為元件設定移動速度（每幀覆寫）。威脅等級只加快走路，不改衝刺與撲擊。</summary>
         public void SetDesiredVelocity(Vector2 velocity)
         {
-            _desiredVelocity = ThreatLevel.ScaleWalk(velocity, data.moveSpeed);
+            _desiredVelocity = ThreatLevel.ScaleWalk(EnemyModifiers.ScaleWalk(this, velocity, data.moveSpeed), data.moveSpeed);
         }
 
         /// <summary>立刻死亡（測試或關卡重置用）。</summary>
@@ -211,6 +218,7 @@ namespace CyberInvasion
         {
             if (IsAlive)
             {
+                EnemyModifiers.Clear(this); // 護盾與減傷不能擋下強制死亡
                 TakeDamage(Hp);
             }
         }
