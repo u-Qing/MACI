@@ -15,6 +15,7 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | 自動遊玩五關 | TC-LVL-01、06–09、TC-ENM-01、TC-BRK-05、TC-AUD-02 | `[Auto]`、`[Rec]` |
 | P1 回歸量測 | TC-MOV-01–03、TC-AIM-01、02、TC-DOD-01–03、TC-FSM-01–03、TC-HIT-01–03、TC-RES-01–03、06、TC-LVL-02、04、05、TC-SKL-01、02、TC-RNK-06、07、TC-PAU-01、02、TC-UI-02、04、TC-LIC-01、TC-STB-02；另檢查載入中按 ESC（BUG-017） | `[P1]` |
 | 瞄準量測（Sandbox） | TC-AIM-01（實際滑鼠位置） | `[AimProbe]` |
+| 瞄準量測：固定準星（Sandbox） | TC-AIM-01（程式指定準星位置，測試時可以使用電腦；約 70 秒） | `[AimProbe]` |
 | 技能量測（Level1） | TC-SKL-USE | `[SkillProbe]` |
 | 生成量測（Level1） | TC-LVL-03 | `[SpawnProbe]` |
 | Boss 部位量測、Boss 只打身體（Level1、Level2） | TC-BRK-01–04、06、07 | `[BossProbe]` |
@@ -26,7 +27,7 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | 重玩玩法量測 | TC-RUN-01–07 | `[Run]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（170 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（171 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 
