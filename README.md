@@ -87,11 +87,11 @@ art_source/、audio_source/   圖片與聲音的產生程式
 
 ## AI 協助
 
-擴充內容（FR-10 重玩玩法、Boss 智能、第 3–5 關 Boss 血量，以及另外保存的擴充版）從設計、程式、美術、音效、測試到文件，全程由 AI（Claude）協助完成；方向與收錄範圍由組員決定。
+擴充內容（FR-10 重玩玩法、Boss 智能、第 3–5 關 Boss 血量，以及另外保存的擴充版）從設計、程式、美術、音效、測試到文件，過程中由 AI（Claude）協助製作；方向與收錄範圍由組員決定。
 
 ## 素材與授權
 
-圖片與音樂為第 14 組自製（以 Claude（AI）協助繪製與編寫程式合成），程式與測試工具也有 AI 協助；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見 [docs/ASSETS.md](docs/ASSETS.md) 與遊戲中的「製作群」。
+圖片與音樂為第 14 組自製，程式、測試工具、圖片與音樂過程中由 AI 協助製作（Claude）；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見 [docs/ASSETS.md](docs/ASSETS.md) 與遊戲中的「製作群」。
 
 ## 常見問題
 

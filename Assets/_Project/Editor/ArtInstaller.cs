@@ -620,8 +620,8 @@ namespace CyberInvasion.EditorTools
 
             string[] additions =
             {
-                "角色、怪物、場景、劇情、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜art_source｜自製",
-                "背景音樂 4 首、音效 " + (SfxFiles.Length + RunSounds) + " 個、環境音 5 段｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source｜自製"
+                "角色、怪物、場景、劇情、介面與技能圖示｜第 14 組，過程中由 AI 協助製作（Claude）｜art_source｜自製",
+                "背景音樂 4 首、音效 " + (SfxFiles.Length + RunSounds) + " 個、環境音 5 段｜第 14 組，過程中由 AI 協助製作（Claude 編寫合成程式）｜audio_source｜自製"
             };
             foreach (CreditsSection section in credits.sections)
             {
