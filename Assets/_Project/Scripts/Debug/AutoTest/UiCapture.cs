@@ -124,6 +124,17 @@ namespace CyberInvasion
             Destroy(gameObject);
         }
 
+        /// <summary>世界地圖：點一關放大，等動畫播完。</summary>
+        private static IEnumerator OpenOnMap(string plate)
+        {
+            Transform site = WorldMapUI.Instance != null ? WorldMapUI.Instance.transform.Find("WorldMap/" + plate) : null;
+            if (site != null)
+            {
+                site.GetComponent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+        }
+
         /// <summary>重玩玩法（FR-10）：第一關已經通關，可以選威脅等級 1；三選一直接打開，不必真的清完一區。</summary>
         private IEnumerator Replay()
         {
@@ -138,7 +149,10 @@ namespace CyberInvasion
                 }
             }
 
+            yield return OpenOnMap("Level1");
             yield return Shot("13_威脅等級");
+            yield return OpenOnMap("Level3");
+            yield return Shot("13_地圖_鎖住的關卡");
             yield return Go("Level1");
             yield return Shot("14_進場_威脅", 0.8f);
             MethodInfo open = typeof(PerkPicker).GetMethod("Open", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -424,11 +438,11 @@ namespace CyberInvasion
             }
         }
 
-        /// <summary>成就提示隨時可能跳出，不可以蓋住按鈕或文字。暫停時不顯示，所以不檢查。</summary>
+        /// <summary>成就提示隨時可能跳出，不可以蓋住按鈕或文字。暫停與角色技能樹不顯示，所以不檢查。</summary>
         private void InspectToast(string label)
         {
             GameObject toast = GameObject.Find("AchievementToast");
-            if (toast == null || GameStateManager.Instance.State == GameState.Pause)
+            if (toast == null || ProgressTracker.ToastHeld)
             {
                 return;
             }

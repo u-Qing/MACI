@@ -209,11 +209,21 @@ namespace CyberInvasion
 
         // ---------------- 提示 ----------------
 
+        /// <summary>暫停畫面的下方是操作說明，角色技能樹的上方是四個角色分頁，這時先不顯示成就提示。</summary>
+        internal static bool ToastHeld
+        {
+            get
+            {
+                GameStateManager states = GameStateManager.Instance;
+                return states != null && (states.State == GameState.Pause || states.State == GameState.SkillTree && HeroKits.Active);
+            }
+        }
+
         private void Update()
         {
-            if (GameStateManager.Instance != null && GameStateManager.Instance.State == GameState.Pause)
+            if (ToastHeld)
             {
-                _group.alpha = 0f; // 暫停畫面的下方是操作說明；繼續後再接著顯示
+                _group.alpha = 0f; // 會蓋住畫面上的東西時先收起來，離開後再接著顯示
                 return;
             }
 

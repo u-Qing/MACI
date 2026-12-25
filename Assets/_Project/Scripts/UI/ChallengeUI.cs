@@ -363,7 +363,7 @@ namespace CyberInvasion
             int count = RunRules.Count(RunRules.Selected);
             bool easy = EasyMode.IsOn(Save);
             _rulesButton.interactable = _open && !easy;
-            Label(_rulesButton).text = easy ? "規則　停用" : !_open ? "規則　未開放" : count > 0 ? "規則　" + count + " 項" : "規則";
+            Label(_rulesButton).text = easy ? "規則　停用" : !_open ? "規則　鎖定" : count > 0 ? "規則　" + count + " 項" : "規則";
             if (_level == null)
             {
                 return;
