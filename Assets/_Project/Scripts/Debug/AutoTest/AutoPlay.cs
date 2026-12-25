@@ -14,7 +14,7 @@ namespace CyberInvasion
     /// 全部透過畫面上的按鈕事件切換，戰鬥交給 AutoPilot，使用獨立的測試存檔（TestSave）。
     /// 計畫以空白分隔：fresh（全新存檔）、levelN（打到通關）、levelN:body（只打 Boss 身體）、buy（到技能樹買得起的都買）、
     /// tries:N（每關最多嘗試次數）、soak:秒 或 soak:秒:level4,level5（連續遊玩，TC-STB-01、TC-PERF-01）、
-    /// probe:P1、P2、P3、Enm、Collision、Run、Hero、Polish（執行量測工具）、perf（開始／停止 F1 效能監看）、uncap（關閉垂直同步，不限幀率）、back（把測試版的視窗放到最後面）、
+    /// probe:P1、P2、P3、Enm、Collision、Run、Hero、Polish、Kit、Fx、Mix、Man（執行量測工具）、perf（開始／停止 F1 效能監看）、uncap（關閉垂直同步，不限幀率）、back（把測試版的視窗放到最後面）、
     /// extras（之後的關卡也啟用精準閃避、三選一強化與威脅等級，預設關閉）、threat:N（之後的關卡使用這個威脅等級，不受解鎖限制）、hero:agent|phantom|breaker|hunter（之後使用這名角色）、
     /// clean（隱藏左下角的除錯文字，錄影與截圖用）、film 或 film:段落,段落（錄製展示影片，只在編輯器）、quit（結束程式，測試版用）。
     /// 測試版以命令列參數 -autotest "計畫" 啟動。
@@ -209,7 +209,8 @@ namespace CyberInvasion
         /// <summary>執行量測工具並等它結束；工具結束時會換回玩家的存檔，所以要再切到測試存檔。</summary>
         private static IEnumerator Probe(string id)
         {
-            switch (id)
+            string[] parts = id.Split('-'); // probe:Man-Chips-Affix：只跑指定的段落
+            switch (parts[0])
             {
                 case "P1":
                     CoreProbe.Run();
@@ -246,6 +247,17 @@ namespace CyberInvasion
                     break;
                 case "Mix":
                     AmbienceProbe.Run();
+                    break;
+                case "Man":
+                    if (parts.Length > 1)
+                    {
+                        ManualProbe.RunOnly(parts);
+                    }
+                    else
+                    {
+                        ManualProbe.Run();
+                    }
+
                     break;
                 default:
                     Debug.LogWarning("[Auto] 沒有這個量測工具：" + id);
