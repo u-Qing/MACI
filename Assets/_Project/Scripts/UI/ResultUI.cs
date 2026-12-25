@@ -103,6 +103,7 @@ namespace CyberInvasion
             FitTip();
             SetupNext(result);
             ShowKiller(result);
+            ShowUnlocks(NewContent(result) ? result.LevelId : string.Empty);
             StartCoroutine(Celebrate(result));
             if (result.Arena != ArenaKind.None)
             {
@@ -334,7 +335,7 @@ namespace CyberInvasion
         /// <summary>失敗時，徽章中間換成擊倒玩家的怪物。</summary>
         private void ShowKiller(LevelResult result)
         {
-            BestiaryEntry entry = result.Victory || result.Arena != ArenaKind.None || !Extras.DefeatCause ? null : Bestiary.Find(result.KilledBy.Id);
+            BestiaryEntry entry = result.Victory || result.Arena != ArenaKind.None || !Extras.DefeatCause ? null : result.KilledBy.Entry;
             Sprite portrait = entry != null ? Resources.Load<Sprite>("Portraits/" + entry.Id) : null;
             if (portrait == null || rankBadge == null || rankText == null)
             {
@@ -347,17 +348,33 @@ namespace CyberInvasion
             rankText.enabled = false;
         }
 
-        /// <summary>過關音效之後，再播放完成任務或新紀錄的音效。</summary>
+        /// <summary>過關音效之後，再播放完成任務、新開放或新紀錄的音效。</summary>
         private static IEnumerator Celebrate(LevelResult result)
         {
             bool mission = result.Missions != null && result.Missions.Count > 0;
-            if (!mission && !result.ArenaRecord)
+            bool unlocked = NewContent(result) && Unlocks.After(result.LevelId).Count > 0;
+            if (!mission && !unlocked && !result.ArenaRecord)
             {
                 yield break;
             }
 
             yield return new WaitForSecondsRealtime(1.2f);
             AudioManager.PlaySfx(result.ArenaRecord ? Sfx.Record : Sfx.Mission);
+        }
+
+        /// <summary>第一次通關才會開放新內容；重玩、失敗與競技場都不會。</summary>
+        public static bool NewContent(LevelResult result)
+        {
+            return Extras.Active && result.Victory && result.FirstClear && result.Arena == ArenaKind.None;
+        }
+
+        /// <summary>在視窗上方列出通關 levelId 後開放的內容；沒有時清掉。</summary>
+        public void ShowUnlocks(string levelId)
+        {
+            if (panel != null)
+            {
+                UnlockCards.Show(panel.transform, Unlocks.After(levelId));
+            }
         }
 
         /// <summary>失敗時輪流顯示一則提示，不會連續出現同一則。</summary>

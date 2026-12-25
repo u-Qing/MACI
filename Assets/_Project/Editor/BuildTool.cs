@@ -7,26 +7,28 @@ using UnityEngine;
 namespace CyberInvasion.EditorTools
 {
     /// <summary>
-    /// 選單 CyberInvasion/5：Windows 建置（T21 v0.9、T29 v1.0）。
+    /// 選單 CyberInvasion/5、6：擴充版 v1.1 的 Windows 建置（v1.0 在 main 分支建置）。
     /// 輸出到專案根目錄的 Builds/CyberInvasion_v{版本}/CyberInvasion.exe（Builds/ 已在 .gitignore）。
-    /// v0.9 用 Development Build（除錯鍵 F2／F3／F4／F9／F10 可用、錯誤寫 error.log）；正式版 v1.0 改用選單 6。
+    /// 選單 5 是 Development Build（除錯鍵 F2／F3／F4／F9／F10 可用、錯誤寫 error.log）；正式版用選單 6。
     /// 需要在 Unity Hub 安裝「Windows Build Support (Mono)」模組。
     /// </summary>
     public static class BuildTool
     {
-        private const string ProductName = "怪物討伐：賽博入侵";
+        // 名稱和 v1.0 不同，存檔才會在另一個資料夾：v1.0 不認得 SS 評級，讀到擴充版的存檔會把它當成沒有評級
+        private const string ProductName = "怪物討伐：賽博入侵（擴充版）";
+        private const string Version = "1.1.0";
         private const string CompanyName = "FJU SE Team14";
 
-        [MenuItem("CyberInvasion/5. 建置 Windows v0.9（開發版，T21）", priority = 5)]
+        [MenuItem("CyberInvasion/5. 建置 Windows 擴充版 v1.1（開發版）", priority = 5)]
         public static void BuildDevelopment()
         {
-            Build("0.9.0", BuildOptions.Development, null);
+            Build(Version, BuildOptions.Development, null);
         }
 
-        [MenuItem("CyberInvasion/6. 建置 Windows v1.0（正式版，T29）", priority = 6)]
+        [MenuItem("CyberInvasion/6. 建置 Windows 擴充版 v1.1（正式版）", priority = 6)]
         public static void BuildRelease()
         {
-            Build("1.0.0", BuildOptions.None, null);
+            Build(Version, BuildOptions.None, null);
         }
 
         /// <summary>
@@ -36,7 +38,7 @@ namespace CyberInvasion.EditorTools
         [MenuItem("CyberInvasion/工具/建置自動測試版", priority = 60)]
         public static void BuildAutoTest()
         {
-            Build("1.0.0", BuildOptions.Development, "CYBER_AUTOTEST");
+            Build(Version, BuildOptions.Development, "CYBER_AUTOTEST");
         }
 
         private static void Build(string version, BuildOptions buildOptions, string testDefine)
@@ -62,8 +64,17 @@ namespace CyberInvasion.EditorTools
             PlayerSettings.resizableWindow = true;
             PlayerSettings.runInBackground = false;
 
-            string folder = Path.Combine("Builds", testDefine != null ? "CyberInvasion_autotest"
-                : "CyberInvasion_v" + version.Substring(0, version.LastIndexOf('.')));
+            string name = "CyberInvasion_v" + version.Substring(0, version.LastIndexOf('.'));
+            if (testDefine != null)
+            {
+                name += "_autotest";
+            }
+            else if ((buildOptions & BuildOptions.Development) != 0)
+            {
+                name += "_dev";
+            }
+
+            string folder = Path.Combine("Builds", name);
             var options = new BuildPlayerOptions
             {
                 scenes = scenes,

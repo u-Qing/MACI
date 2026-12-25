@@ -16,6 +16,8 @@ namespace CyberInvasion
     /// <summary>這次傷害是哪一種怪物、用什麼方式造成的（FR-10.18）。只記 id，怪物之後被銷毀也沒關係。</summary>
     public struct DamageSource
     {
+        private const string SmallSuffix = "_small"; // 自我複製蠕蟲分裂出來的小蠕蟲
+
         public readonly string Id;
         public readonly DamageWay Way;
 
@@ -43,10 +45,20 @@ namespace CyberInvasion
             return new DamageSource(boss != null && boss.Data != null ? boss.Data.id : null, way);
         }
 
+        /// <summary>圖鑑裡的資料；分裂出來的小怪算原本那一種。不知道是誰時為 null。</summary>
+        public BestiaryEntry Entry
+        {
+            get
+            {
+                bool small = Id != null && Id.EndsWith(SmallSuffix, System.StringComparison.Ordinal);
+                return Bestiary.Find(small ? Id.Substring(0, Id.Length - SmallSuffix.Length) : Id);
+            }
+        }
+
         /// <summary>失敗畫面的提示：被誰、用什麼方式擊倒，以及圖鑑裡的破解方式。不知道是誰時回傳 null。</summary>
         public string Tip()
         {
-            BestiaryEntry entry = Bestiary.Find(Id);
+            BestiaryEntry entry = Entry;
             return entry != null ? "提示：被「" + entry.Name + "」" + WayName(Way) + "擊倒。" + entry.Counter : null;
         }
 

@@ -105,7 +105,7 @@ namespace CyberInvasion
             _screen = root.gameObject;
             UiKit.Pic(root, "Dim", "", UiKit.MC, 0f, 0f, 4000f, 3000f, "#04070FF5").raycastTarget = true; // 擋住下面的按鈕
             UiKit.Txt(root, "Title", "選擇角色", 56f, UiKit.MC, -588f, 448f, 500f, 80f, "LB", "#EAF4FFFF");
-            UiKit.Txt(root, "Note", "技能樹、強化與評級標準所有角色共用", 27f, UiKit.MC, 0f, 384f, 1200f, 44f, "C", "#9DB0D6FF");
+            UiKit.Txt(root, "Note", "其他三人的帳號被鎖住了，每搶回一關就解鎖一人。技能樹與評級標準所有角色共用", 27f, UiKit.MC, 0f, 384f, 1200f, 44f, "C", "#9DB0D6FF");
             IReadOnlyList<Hero> heroes = HeroRoster.All;
             for (int i = 0; i < heroes.Count; i++)
             {
@@ -136,18 +136,20 @@ namespace CyberInvasion
                 Hero = hero,
                 Button = button,
                 Line = card.Find("Line").GetComponent<Image>(),
-                Portrait = UiKit.Pic(card, "Portrait", "", UiKit.MC, 0f, 208f, 256f, 256f, "#FFFFFFFF")
+                Portrait = UiKit.Pic(card, "Portrait", "", UiKit.MC, 0f, 246f, 200f, 200f, "#FFFFFFFF")
             };
             result.Portrait.sprite = HeroSkin.Load(hero, "portrait");
             result.Portrait.enabled = result.Portrait.sprite != null;
-            UiKit.Txt(card, "Name", hero.Name, 44f, UiKit.MC, 0f, 50f, 360f, 58f, "CB", "#EAF4FFFF");
-            UiKit.Txt(card, "Role", hero.Role, 26f, UiKit.MC, 0f, 8f, 360f, 38f, "C", color);
-            Bar(card, "Hp", "生命", hero.MaxHp.ToString(), hero.MaxHp / 140f, -44f, color);
-            Bar(card, "Speed", "速度", hero.MoveSpeed.ToString("0.0"), hero.MoveSpeed / 5.8f, -86f, color);
-            Bar(card, "Power", "火力", Mathf.RoundToInt(hero.FullDamagePerSecond).ToString(), hero.FullDamagePerSecond / 64f, -128f, color);
-            Bar(card, "Range", "射程", hero.Range.ToString("0"), hero.Range / 17f, -170f, color);
-            Bar(card, "Dodge", "閃避", hero.DodgeCooldown.ToString("0.0#") + " 秒", 0.75f / hero.DodgeCooldown, -212f, color);
-            UiKit.Txt(card, "Trait", hero.Trait, 24f, UiKit.MC, 0f, -270f, 352f, 68f, "C", "#C6D4F0FF");
+            UiKit.Txt(card, "Name", hero.Name, 42f, UiKit.MC, 0f, 118f, 360f, 54f, "CB", "#EAF4FFFF");
+            UiKit.Txt(card, "Role", hero.Role, 24f, UiKit.MC, 0f, 80f, 360f, 34f, "C", color);
+            UiKit.Txt(card, "Bio", hero.Bio, 21f, UiKit.MC, 0f, 31f, 348f, 60f, "C", "#C6D4F0FF");
+            UiKit.Txt(card, "Quote", "「" + hero.Quote + "」", 23f, UiKit.MC, 0f, -21f, 360f, 36f, "CB", color);
+            Bar(card, "Hp", "生命", hero.MaxHp.ToString(), hero.MaxHp / 140f, -66f, color);
+            Bar(card, "Speed", "速度", hero.MoveSpeed.ToString("0.0"), hero.MoveSpeed / 5.8f, -102f, color);
+            Bar(card, "Power", "火力", Mathf.RoundToInt(hero.FullDamagePerSecond).ToString(), hero.FullDamagePerSecond / 64f, -138f, color);
+            Bar(card, "Range", "射程", hero.Range.ToString("0"), hero.Range / 17f, -174f, color);
+            Bar(card, "Dodge", "閃避", hero.DodgeCooldown.ToString("0.0#") + " 秒", 0.75f / hero.DodgeCooldown, -210f, color);
+            UiKit.Txt(card, "Trait", hero.Trait, 22f, UiKit.MC, 0f, -264f, 352f, 62f, "C", "#C6D4F0FF");
             result.State = UiKit.Txt(card, "State", string.Empty, 28f, UiKit.MC, 0f, -330f, 360f, 44f, "CB", "#EAF4FFFF");
             return result;
         }
@@ -223,7 +225,7 @@ namespace CyberInvasion
                 card.Portrait.sprite = HeroSkin.Load(card.Hero, suit, "portrait");
                 card.Portrait.color = unlocked ? Color.white : new Color(0.2f, 0.28f, 0.45f, 1f);
                 card.Line.color = chosen ? Color.white : UiKit.Hex(card.Hero.Color + "FF");
-                card.State.text = chosen ? "使用中" : unlocked ? "點選使用" : "通關第 " + card.Hero.UnlockLevel + " 關後開放";
+                card.State.text = chosen ? "使用中" : unlocked ? "點選使用" : "帳號鎖定：通關第 " + card.Hero.UnlockLevel + " 關";
                 card.State.color = chosen ? UiKit.Hex("#FFD24AFF") : UiKit.Hex(unlocked ? "#EAF4FFFF" : "#9DB0D6FF");
             }
 

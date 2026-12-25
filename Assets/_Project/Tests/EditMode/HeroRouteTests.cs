@@ -75,6 +75,9 @@ namespace CyberInvasion.Tests
             var ids = new HashSet<string>();
             foreach (Hero hero in HeroRoster.All)
             {
+                Assert.IsNotEmpty(hero.Bio);
+                Assert.LessOrEqual(hero.Bio.Length, 32, "人設最多兩行");
+                Assert.IsNotEmpty(hero.Quote);
                 Assert.IsTrue(ids.Add(hero.Id), hero.Id);
                 Assert.IsNotEmpty(hero.Name);
                 Assert.IsNotEmpty(hero.Trait);

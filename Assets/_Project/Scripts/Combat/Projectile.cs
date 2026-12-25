@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -33,7 +34,7 @@ namespace CyberInvasion
         private Vector3 _baseScale = Vector3.one;
         private float _size = 1f;
         private int _pierceLeft;
-        private Transform _pierced;
+        private readonly List<Transform> _pierced = new List<Transform>(); // 打穿過的，不會再打一次
         private RunShot _shot;
         private DamageSource _source;
         private SpriteRenderer _renderer;
@@ -84,7 +85,7 @@ namespace CyberInvasion
             _filter.SetLayerMask(Physics2D.GetLayerCollisionMask(gameObject.layer));
             _filter.useTriggers = true;
             _flying = true;
-            _pierced = null;
+            _pierced.Clear();
             // 發射時就記下來：子彈打中時，發射的怪物可能已經被擊敗
             _source = gameObject.layer == GameLayers.EnemyBullet ? DamageSource.From(owner, DamageWay.Bullet) : default(DamageSource);
             _shot = null;
@@ -166,7 +167,7 @@ namespace CyberInvasion
             for (int i = 0; i < count; i++)
             {
                 Collider2D other = Hits[i].collider;
-                if (other == null || IsOwner(other) || (_pierced != null && other.transform.IsChildOf(_pierced)))
+                if (other == null || IsOwner(other) || WasPierced(other))
                 {
                     continue;
                 }
@@ -198,6 +199,19 @@ namespace CyberInvasion
             return _owner != null && other.transform.IsChildOf(_owner);
         }
 
+        private bool WasPierced(Collider2D other)
+        {
+            foreach (Transform target in _pierced)
+            {
+                if (target != null && other.transform.IsChildOf(target))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void Hit(Collider2D other, Vector2 point)
         {
             transform.position = new Vector3(point.x, point.y, 0f);
@@ -215,7 +229,7 @@ namespace CyberInvasion
                 if (_pierceLeft > 0 && dealt > 0 && enemy != null)
                 {
                     _pierceLeft--;
-                    _pierced = enemy.transform;
+                    _pierced.Add(enemy.transform);
                     return; // 打穿後從命中的位置繼續飛
                 }
             }

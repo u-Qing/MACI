@@ -17,6 +17,12 @@ namespace CyberInvasion
         /// <summary>特性說明，顯示在選擇畫面。</summary>
         public string Trait;
 
+        /// <summary>人設：身分與個性，選擇畫面最多兩行。</summary>
+        public string Bio;
+
+        /// <summary>代表台詞，不含引號。</summary>
+        public string Quote;
+
         /// <summary>#RRGGBB，選擇畫面的外框與槍的染色。</summary>
         public string Color;
 

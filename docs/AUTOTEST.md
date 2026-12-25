@@ -26,11 +26,11 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | 重玩玩法量測 | TC-RUN-01–07 | `[Run]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（170 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（226 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 
-選單「工具 → 建置自動測試版」輸出 `Builds/CyberInvasion_autotest/`：內容與開發版相同，另含 Sandbox 場景與量測工具，產品名稱多了「（測試）」，存檔與正式版分開。以命令列指定計畫：
+選單「工具 → 建置自動測試版」輸出 `Builds/CyberInvasion_v1.1_autotest/`：內容與開發版相同，另含 Sandbox 場景與量測工具，產品名稱多了「（測試）」，存檔與正式版分開。以命令列指定計畫：
 
 ```
 CyberInvasion.exe -autotest "fresh back probe:P1 probe:P2 probe:P3 probe:Enm probe:Collision quit" -logFile regression.log

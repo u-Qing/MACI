@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace CyberInvasion.Tests
 {
-    /// <summary>輕鬆模式、失敗提示、停電區、隨機掩體與外觀的單元測試（FR-10.17–10.21）。</summary>
+    /// <summary>輕鬆模式、失敗提示、停電區、隨機掩體、外觀與新開放通知的單元測試（FR-10.17–10.22）。</summary>
     public class PolishTests
     {
         [TearDown]
@@ -54,6 +54,7 @@ namespace CyberInvasion.Tests
             StringAssert.Contains("子彈", bullet);
             StringAssert.Contains(Bestiary.Find("mitm_sniper").Counter, bullet);
             StringAssert.Contains("神經元核心", new DamageSource("neuron_core" + Bestiary.GuardianSuffix, DamageWay.Touch).Tip(), "守關者算原本的 Boss");
+            StringAssert.Contains("自我複製蠕蟲", new DamageSource("replicating_worm_small", DamageWay.Touch).Tip(), "分裂出來的小蠕蟲");
             Assert.IsNull(default(DamageSource).Tip(), "不知道是誰時改用一般提示");
             Assert.IsNull(new DamageSource("test_dummy", DamageWay.Touch).Tip());
 
@@ -97,6 +98,30 @@ namespace CyberInvasion.Tests
                     previous = picked;
                 }
             }
+        }
+
+        [Test]
+        public void Unlocks_ListEverythingOnce()
+        {
+            var ids = new List<string>();
+            for (int level = 1; level <= 5; level++)
+            {
+                List<Unlock> list = Unlocks.After("level" + level);
+                Assert.LessOrEqual(list.Count, 2, "最多兩張卡片");
+                foreach (Unlock unlock in list)
+                {
+                    ids.Add(level + ":" + unlock.Id);
+                    Assert.IsNotNull(unlock.Icon, unlock.Id + " 的圖示");
+                }
+            }
+
+            CollectionAssert.AreEqual(new[] { "1:phantom", "1:daily", "2:breaker", "3:hunter", "5:arena" }, ids);
+            Assert.IsEmpty(Unlocks.After(string.Empty));
+
+            var result = new LevelResult { Victory = true, FirstClear = true, LevelId = "level1" };
+            Assert.IsTrue(ResultUI.NewContent(result));
+            result.FirstClear = false;
+            Assert.IsFalse(ResultUI.NewContent(result), "重玩不再出現");
         }
 
         [Test]

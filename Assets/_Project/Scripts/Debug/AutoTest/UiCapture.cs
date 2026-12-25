@@ -153,6 +153,12 @@ namespace CyberInvasion
             yield return EnterBoss();
             yield return KillBoss();
             yield return Shot("17_通關結算_威脅", 1.5f);
+            foreach (string levelId in new[] { "level3", "level5" }) // 第 1 關的在 10_通關結算
+            {
+                FindAnyObjectByType<ResultUI>().ShowUnlocks(levelId);
+                yield return Shot("17_新開放_" + levelId, 0.3f);
+            }
+
             ThreatLevel.Select(0);
         }
 
