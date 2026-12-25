@@ -5,13 +5,14 @@ using UnityEngine.UI;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 資料庫（FR-9.7、9.8）：主選單的「資料庫」，分成怪物圖鑑、成就、劇情三頁。
+    /// 資料庫（FR-9.7、9.8）：分成怪物圖鑑、成就、劇情三頁，主選單各有一個按鈕直接開啟。
     /// 圖鑑：擊敗過才顯示名稱與內容，沒遇過的只有剪影。劇情：可以重看開場，通關第五關後可以重看結局。
     /// </summary>
     public class DatabaseUI : MonoBehaviour
     {
         [SerializeField] private GameObject panel;
-        [SerializeField] private Button openButton;
+        [Tooltip("主選單的按鈕，順序同 tabs。")]
+        [SerializeField] private Button[] openButtons = new Button[0];
         [SerializeField] private Button backButton;
         [SerializeField] private StoryUI story;
         [Tooltip("順序：怪物圖鑑、成就、劇情。")]
@@ -46,6 +47,7 @@ namespace CyberInvasion
         private static readonly Color Dim = new Color(0.36f, 0.41f, 0.55f, 1f);
 
         private int _page;
+        private int _opened;
         private int _selected;
 
         public bool IsOpen
@@ -60,7 +62,12 @@ namespace CyberInvasion
 
         private void Awake()
         {
-            Listen(openButton, Open);
+            for (int i = 0; i < openButtons.Length; i++)
+            {
+                int page = i;
+                Listen(openButtons[i], () => Open(page));
+            }
+
             Listen(backButton, Close);
             Listen(openingButton, PlayOpening);
             Listen(endingButton, PlayEnding);
@@ -102,6 +109,11 @@ namespace CyberInvasion
 
         public void Open()
         {
+            Open(0);
+        }
+
+        public void Open(int page)
+        {
             if (panel == null)
             {
                 return;
@@ -109,7 +121,8 @@ namespace CyberInvasion
 
             panel.SetActive(true);
             Refresh();
-            ShowPage(0);
+            _opened = page;
+            ShowPage(page);
             Select(FirstKnown(Data));
         }
 
@@ -121,9 +134,9 @@ namespace CyberInvasion
             }
 
             panel.SetActive(false);
-            if (openButton != null)
+            if (_opened < openButtons.Length && openButtons[_opened] != null)
             {
-                openButton.Select();
+                openButtons[_opened].Select();
             }
         }
 

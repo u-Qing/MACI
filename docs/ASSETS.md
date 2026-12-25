@@ -11,7 +11,7 @@
 
 ## 自製素材
 
-作者都是第 14 組。圖片以 Claude（AI）協助繪製，原稿與產生程式在 `art_source/`；音樂與音效以 Claude（AI）編寫程式合成，沒有取樣素材，程式在 `audio_source/synth.py`。
+作者都是第 14 組。圖片過程中由 AI 協助製作（Claude），原稿與產生程式在 `art_source/`；音樂與音效過程中由 AI 協助製作（Claude 編寫合成程式），沒有取樣素材，程式在 `audio_source/synth.py`。
 
 | 檔案（張／個） | 用途 | 加入日期 |
 |---|---|---|
@@ -40,5 +40,7 @@
 | Resources/BossFx（97） | Boss 專屬普攻與技能特效；程式 `art_source/gen_bossfx.py` | 2026-12-25 |
 | Resources/EnemyFx（150） | 小怪、菁英與詞綴特效，金色票證的標記與子彈；程式 `art_source/gen_enemyfx.py` | 2026-12-25 |
 | Resources/Sfx（11）、Ambience（5） | 陷阱、分身、護盾、干擾、車輛、閘門等場景音效，五關環境音 | 2026-12-25 |
+| Art/Game/UI 的 bg_menu_heroes、full_*（5） | 擴充版主選單背景、「角色」頁全身圖；過程中由 AI 協助製作（PixAI、Gemini 生成後修改） | 2026-12-26 |
+| Art/Game/UI/title_logo_en（1） | 擴充版英文標題，字形自製 | 2026-12-26 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

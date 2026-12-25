@@ -10,4 +10,4 @@
 - `Resources/Portraits/golden_ticket_forger.png` 頭像。
 - 建議 `Size = 1.2f`，和其他菁英相同。受擊與倒下沿用現有的閃白與死亡收縮，不需要圖。
 - 重新產圖：在 `art_source` 執行 `python3 gen11.py`（要有 `gen.py`、`gen3.py`、`gen4.py`）。
-- 來源：第 14 組，以 Claude（AI）協助繪製。
+- 來源：第 14 組，過程中由 AI 協助製作（Claude）。

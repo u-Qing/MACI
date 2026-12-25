@@ -27,6 +27,7 @@ namespace CyberInvasion.EditorTools
         private static readonly Vector2 MR = new Vector2(1f, 0.5f);
         private static readonly Vector2 BL = new Vector2(0f, 0f);
         private static readonly Vector2 BC = new Vector2(0.5f, 0f);
+        private static readonly Vector2 BR = new Vector2(1f, 0f);
 
         private const string White = "#FFFFFFFF";
         private const string Ink = "#0A1228F0";
@@ -94,15 +95,17 @@ namespace CyberInvasion.EditorTools
             BeastLayout(Need(database, "Beasts"));
             AchievementLayout(Need(database, "Achievements"));
             StoryListLayout(Need(database, "StoryList"));
+            MenuProgress progress = Ensure<MenuProgress>(Need(ui, "MainMenu/Progress"));
+            EditorKit.SetRef(progress, "avatar", Need(ui, "MainMenu/Card/Avatar").GetComponent<Image>());
+            EditorKit.SetRef(progress, "heroName", Need(ui, "MainMenu/Card/Hero").GetComponent<TMP_Text>());
+            Transform characters = Overlay(ui, "Characters");
+            CharactersLayout(characters);
             Transform story = Overlay(ui, "Story"); // 最後建立，疊在資料庫上面
             StoryLayout(story);
             WireStory(ui, story);
             WireDatabase(ui, database);
 
-            Float(ui, "Cast/Boss", 14f, 0.9f, 0f);
-            Float(ui, "Cast/Player", 6f, 1.5f, 1f);
-            Float(ui, "Cast/Blocker", 12f, 1.3f, 2f);
-            Ensure<MenuProgress>(Need(ui, "MainMenu/Progress"));
+            WireCharacters(ui, characters);
             return true;
         }
 
@@ -168,34 +171,123 @@ namespace CyberInvasion.EditorTools
         {
             Hide(ui, "Title");
             Hide(ui, "Subtitle");
-
-            Transform cast = Node(ui, "Cast", MR, 0f, 0f, 1240f, 1080f);
-            Pic(cast, "Boss", "cast_root_genesis", MC, 130f, 118f, 820f, 820f, White);
-            Pic(cast, "Blocker", "cast_packet_blocker", MC, -340f, 30f, 220f, 220f, White);
-            Pic(cast, "Zombie", "cast_zombie_process", MC, 440f, -240f, 260f, 260f, White);
-            Pic(cast, "Trojan", "cast_trojan_horse", MC, -230f, -258f, 260f, 260f, White);
-            Pic(cast, "Player", "cast_player", MC, 112f, -212f, 490f, 490f, White);
-
-            Pic(ui, "Shade", "ui_fade", ML, 0f, 0f, 1180f, 1300f, "#05061AE6"); // 比 1080 高，16:10 上下也蓋得到
-            Pic(ui, "Logo", "title_logo", TL, 70f, -56f, 900f, 341f, White);
+            Drop(ui, "Cast"); // 舊版右側的怪物與特務，改用整張四人背景
+            Drop(ui, "Shade");
+            Pic(ui, "Logo", "title_logo_en", TL, 18f, -8f, 520f, 236f, White);
 
             Transform menu = Full(ui, "MainMenu");
-            Btn(menu, "Start", "開始遊戲", "ic_play", ML, 112f, 62f, 470f, 88f, "ui_button_main", 40f);
-            Btn(menu, "Database", "資料庫", "ic_book", ML, 112f, -34f, 470f, 74f, "ui_button", 33f);
-            Btn(menu, "Settings", "設定", "ic_gear", ML, 112f, -118f, 470f, 74f, "ui_button", 33f);
-            Btn(menu, "Credits", "製作群", "ic_people", ML, 112f, -202f, 470f, 74f, "ui_button", 33f);
-            Btn(menu, "Quit", "離開遊戲", "ic_exit", ML, 112f, -286f, 470f, 74f, "ui_button", 33f);
-            Txt(menu, "Progress", "已通關 2 / 5　核心 45　晶片 6", 26f, ML, 116f, -358f, 800f, 40f, "L", Gold);
+            Transform card = Panel(menu, "Card", TL, 30f, -270f, 346f, 144f, "#081428E1", CyanSoft);
+            Pic(card, "Avatar", "", ML, 18f, 0f, 104f, 104f, White);
+            Txt(card, "Hero", "特務", 32f, TL, 138f, -14f, 196f, 44f, "LB", Bright);
+            Txt(menu, "Progress", "已通關 2 / 5\n核心 45　晶片 6", 22f, TL, 168f, -330f, 200f, 72f, "L", Gold);
 
-            Pic(menu, "Footer", "", BC, 0f, 0f, 4000f, 92f, "#05081AD9");
-            Pic(menu, "FooterLine", "", BC, 0f, 92f, 4000f, 2f, CyanSoft);
-            Transform keys = Node(menu, "Keys", BC, 0f, 0f, 1500f, 92f);
+            Btn(menu, "Story", "劇情", "ic_play", TR, -28f, -205f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Characters", "角色", "ic_people", TR, -28f, -312f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Database", "怪物圖鑑", "ic_skull", TR, -28f, -419f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Achievements", "成就", "ic_trophy", TR, -28f, -526f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Settings", "設定", "ic_gear", TR, -28f, -633f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Credits", "製作群", "ic_book", TR, -28f, -740f, 238f, 78f, "ui_button", 30f);
+            Btn(menu, "Quit", "離開遊戲", "", TR, -28f, -28f, 190f, 54f, "ui_button", 24f);
+
+            Drop(menu, "Quit/Icon");
+            Pic(menu, "Footer", "", BC, 0f, 0f, 4000f, 76f, "#05081AD9");
+            Pic(menu, "FooterLine", "", BC, 0f, 76f, 4000f, 2f, CyanSoft);
+            Transform keys = Node(menu, "Keys", BL, 30f, 0f, 1500f, 76f);
             KeyRow(keys);
             Hide(menu, "Hint");
-            Txt(menu, "Version", "v1.0.0", 22f, TR, -30f, -24f, 600f, 34f, "R", Muted);
+            Txt(menu, "Version", "v1.1.0", 22f, BR, -30f, 0f, 340f, 76f, "R", Muted);
+
+            Transform start = Btn(menu, "Start", "開始遊戲", "", BR, -28f, 100f, 392f, 118f, "ui_button_main", 46f).transform;
+            ((RectTransform)Need(start, "Text")).offsetMin = new Vector2(12f, 30f);
+            Txt(start, "Sub", "選擇關卡", 22f, BC, 0f, 14f, 300f, 32f, "C", Bright);
 
             Full(ui, "Settings");
             Full(ui, "Credits");
+        }
+
+        /// <summary>角色頁：上方四個分頁，左邊全身圖，右邊人物設定。</summary>
+        private static void CharactersLayout(Transform panel)
+        {
+            Pic(panel, "Art", "bg_select", MC, 0f, 0f, 2560f, 1080f, "#80808CFF");
+            Panel(panel, "Window", MC, 0f, 10f, 1800f, 980f, Ink, CyanSoft);
+            Pic(panel, "Header", "ui_header", MC, -596f, 424f, 600f, 92f, "#1A63A6FF");
+            Pic(panel, "HeaderIcon", "ic_people", MC, -846f, 424f, 56f, 56f, White);
+            Txt(panel, "Title", "角色", 52f, MC, -580f, 424f, 440f, 80f, "LB", Bright);
+            Txt(panel, "State", "使用中", 30f, MC, 660f, 424f, 400f, 60f, "R", Gold);
+            for (int i = 0; i < HeroRoster.All.Count; i++)
+            {
+                Transform tab = Btn(panel, "Tab" + i, HeroRoster.All[i].Name, "", MC, -716f + i * 294f, 336f, 280f, 64f, "ui_button", 27f).transform;
+                Pic(tab, "Avatar", "", ML, 18f, 0f, 50f, 50f, White);
+            }
+
+            Transform page = Node(panel, "Page", MC, 0f, -32f, 1712f, 640f);
+            Transform stand = Panel(page, "Stand", TL, 0f, 0f, 480f, 640f, Deep, CyanSoft);
+            Pic(stand, "Full", "full_agent", BC, 0f, 16f, 452f, 606f, White).preserveAspect = true;
+            Txt(page, "Name", "特務　陸澄", 46f, TL, 508f, 0f, 560f, 60f, "LB", Bright);
+            Txt(page, "Role", "標準型・控場", 26f, TL, 508f, -60f, 560f, 40f, "L", Cyan);
+            Txt(page, "Quote", "「權限，我一關一關拿回來。」", 30f, TR, 0f, -6f, 620f, 90f, "RB", Cyan);
+
+            Transform facts = Panel(page, "Facts", TL, 504f, -110f, 590f, 530f, Deep, CyanSoft);
+            string[] labels = { "身分", "年齡", "身材", "喜歡", "討厭", "習慣", "害怕", "目標" };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                Txt(facts, "Label" + i, labels[i], 23f, TL, 24f, -10f - i * 64f, 70f, 62f, "L", Cyan);
+                Txt(facts, CharactersUI.Fields[i], "核心值班工程師，最後一個還能登入的人", 23f, TL, 100f, -10f - i * 64f, 470f, 62f, "L", Bright);
+            }
+
+            ProfileBox(page, "Story", "背景", -110f, 172f, "#3DEBFF66");
+            ProfileBox(page, "Bonds", "關係", -288f, 200f, "#C9A8FF66");
+            ProfileBox(page, "Style", "打法", -494f, 146f, "#FFD24A66");
+            Btn(panel, "Back", "返回", "ic_back", MC, 0f, -416f, 420f, 76f, "ui_button", 34f);
+            Btn(panel, "Use", "使用這名角色", "", MC, 696f, -416f, 320f, 64f, "ui_button", 27f);
+        }
+
+        private static void ProfileBox(Transform page, string name, string label, float y, float height, string line)
+        {
+            Transform box = Panel(page, name + "Box", TL, 1118f, y, 594f, height, Deep, line);
+            Txt(box, "Label", label, 21f, TL, 40f, -9f, 200f, 28f, "L", Cyan);
+            Txt(box, name, "內容", 21f, TL, 22f, -38f, 552f, height - 46f, "P", Bright);
+            Fit(box, name, 16f);
+        }
+
+        private static void WireCharacters(Transform ui, Transform panel)
+        {
+            CharactersUI target = Ensure<CharactersUI>(panel.parent);
+            Transform page = Need(panel, "Page");
+            int count = HeroRoster.All.Count;
+            var tabs = new Object[count];
+            var avatars = new Object[count];
+            var arts = new Object[count];
+            for (int i = 0; i < count; i++)
+            {
+                tabs[i] = Need(panel, "Tab" + i).GetComponent<Button>();
+                avatars[i] = Need(panel, "Tab" + i + "/Avatar").GetComponent<Image>();
+                arts[i] = Art("full_" + HeroRoster.All[i].Id);
+            }
+
+            var fields = new Object[CharactersUI.Fields.Length];
+            for (int i = 0; i < fields.Length; i++)
+            {
+                string name = CharactersUI.Fields[i];
+                fields[i] = Need(page, (i < 8 ? "Facts/" : name + "Box/") + name).GetComponent<TMP_Text>();
+            }
+
+            EditorKit.SetRef(target, "panel", panel.gameObject);
+            EditorKit.SetRef(target, "openButton", Need(ui, "MainMenu/Characters").GetComponent<Button>());
+            EditorKit.SetRef(target, "backButton", Need(panel, "Back").GetComponent<Button>());
+            EditorKit.SetRef(target, "useButton", Need(panel, "Use").GetComponent<Button>());
+            EditorKit.SetRef(target, "progress", Need(ui, "MainMenu/Progress").GetComponent<MenuProgress>());
+            EditorKit.SetRefs(target, "tabs", tabs);
+            EditorKit.SetRefs(target, "avatars", avatars);
+            EditorKit.SetRefs(target, "arts", arts);
+            EditorKit.SetRefs(target, "fields", fields);
+            EditorKit.SetRef(target, "art", Need(page, "Stand/Full").GetComponent<Image>());
+            EditorKit.SetRef(target, "artLine", Need(page, "Stand/Line").GetComponent<Image>());
+            EditorKit.SetRef(target, "nameText", Need(page, "Name").GetComponent<TMP_Text>());
+            EditorKit.SetRef(target, "roleText", Need(page, "Role").GetComponent<TMP_Text>());
+            EditorKit.SetRef(target, "quoteText", Need(page, "Quote").GetComponent<TMP_Text>());
+            EditorKit.SetRef(target, "stateText", Need(panel, "State").GetComponent<TMP_Text>());
+            panel.gameObject.SetActive(false);
         }
 
         /// <summary>一排操作說明，主選單與暫停畫面共用；row 的寬度是 1500。</summary>
@@ -669,7 +761,12 @@ namespace CyberInvasion.EditorTools
             Transform achievements = Need(panel, "Achievements");
             Transform stories = Need(panel, "StoryList");
             EditorKit.SetRef(database, "panel", panel.gameObject);
-            EditorKit.SetRef(database, "openButton", Need(ui, "MainMenu/Database").GetComponent<Button>());
+            EditorKit.SetRefs(database, "openButtons", new Object[]
+            {
+                Need(ui, "MainMenu/Database").GetComponent<Button>(),
+                Need(ui, "MainMenu/Achievements").GetComponent<Button>(),
+                Need(ui, "MainMenu/Story").GetComponent<Button>()
+            });
             EditorKit.SetRef(database, "backButton", Need(panel, "Back").GetComponent<Button>());
             EditorKit.SetRef(database, "story", Need(ui, "Story").GetComponent<StoryUI>());
             EditorKit.SetRef(database, "countText", Need(panel, "Count").GetComponent<TMP_Text>());

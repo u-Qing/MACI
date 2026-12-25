@@ -57,12 +57,13 @@ namespace CyberInvasion
                 yield return Go(GameStateManager.MainMenuScene);
             }
 
-            foreach (string label in new[] { "設定", "資料庫", "製作群" })
+            foreach (string label in new[] { "設定", "怪物圖鑑", "角色", "製作群" })
             {
                 if (AutoPlay.Press(label))
                 {
                     yield return Shot("02_" + label);
-                    foreach (string tab in label == "資料庫" ? new[] { "成就", "劇情" } : new string[0])
+                    foreach (string tab in label == "怪物圖鑑" ? new[] { "成就", "劇情" }
+                        : label == "角色" ? new[] { "幻影", "破壁者", "獵手" } : new string[0])
                     {
                         if (AutoPlay.Press(tab))
                         {

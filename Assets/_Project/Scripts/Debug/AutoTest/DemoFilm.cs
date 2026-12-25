@@ -233,7 +233,7 @@ namespace CyberInvasion
             HideDevelopmentLabel();
             Roll("09_menus");
             yield return Hold(1.5f);
-            yield return Click(Find("資料庫"));
+            yield return Click(Find("怪物圖鑑"));
             yield return Hold(2f);
             var database = FindAnyObjectByType<DatabaseUI>();
             Button[] cells = Get<Button[]>(database, "cells");
@@ -246,7 +246,7 @@ namespace CyberInvasion
                 }
             }
 
-            yield return Click(Find("成就"));
+            yield return Click(Get<Button[]>(database, "tabs")[1]);
             yield return Hold(3f);
             yield return Click(Find("返回"));
             yield return Hold(0.6f);

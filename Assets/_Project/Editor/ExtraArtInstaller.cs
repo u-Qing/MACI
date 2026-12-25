@@ -18,13 +18,19 @@ namespace CyberInvasion.EditorTools
         private const float OriginalBulletPpu = 68f;
         private const string OriginalBullet = Paths.Art + "/Game/Combat/bullet_player.png";
 
-        /// <summary>Resources/Sfx 裡的音效數量，製作群用。</summary>
+        /// <summary>Resources 裡各資料夾的音效數量（含環境音），製作群用。</summary>
         internal static int SoundCount
         {
             get
             {
-                string folder = Paths.Resources + "/Sfx";
-                return Directory.Exists(folder) ? Directory.GetFiles(folder, "*.wav").Length : 0;
+                int count = 0;
+                foreach (string name in new[] { "Sfx", "HeroSfx", "EnemySfx", "BossSfx", "Ambience" })
+                {
+                    string folder = Paths.Resources + "/" + name;
+                    count += Directory.Exists(folder) ? Directory.GetFiles(folder, "*.wav").Length : 0;
+                }
+
+                return count;
             }
         }
 

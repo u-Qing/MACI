@@ -52,6 +52,29 @@ namespace CyberInvasion.Tests
         }
 
         [Test]
+        public void MenuProgress_SplitsIntoTwoLines()
+        {
+            Assert.AreEqual("已通關 2 / 5\n核心 45　晶片 6", MenuProgress.TwoLines("已通關 2 / 5　核心 45　晶片 6"));
+        }
+
+        [Test]
+        public void HeroProfiles_CoverEveryHero()
+        {
+            foreach (Hero hero in HeroRoster.All)
+            {
+                HeroProfile profile = HeroProfiles.Find(hero.Id);
+                Assert.IsNotNull(profile, hero.Id);
+                StringAssert.StartsWith(profile.RealName, hero.Bio);
+                string[] values = CharactersUI.Values(profile);
+                Assert.AreEqual(CharactersUI.Fields.Length, values.Length);
+                foreach (string value in values)
+                {
+                    Assert.IsNotEmpty(value);
+                }
+            }
+        }
+
+        [Test]
         public void MenuProgress_CountsClearedLevels()
         {
             var first = ScriptableObject.CreateInstance<LevelData>();

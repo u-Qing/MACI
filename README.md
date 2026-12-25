@@ -1,6 +1,8 @@
 # 怪物討伐：賽博入侵（Cyber Invasion: Monster Hunt）
 
-軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.8、SDD v2.11、STD v2.0
+軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.9、SDD v2.12、STD v2.1
+
+> **本分支是擴充版 v1.1**，新功能與測試結果見 [docs/RELEASE_NOTES_v1.1.md](docs/RELEASE_NOTES_v1.1.md)。正式驗收的 v1.0 在 `main` 分支，下文除操作與建置外以 v1.0 的內容為主。
 
 2D 頂視角的賽博朋克動作 RPG。五個關卡、24 種由真實資安攻擊化身的怪物：清光封鎖戰、破壞 Boss 的部位、取得高能核心與賽博晶片強化技能，把被佔領的城市一關一關搶回來。
 
@@ -12,18 +14,20 @@
 
 ## 下載與執行
 
-1. 到本頁右側的 **Releases** 下載 `CyberInvasion_v1.0.zip`，解壓縮到任一資料夾。
+1. 到本頁右側的 **Releases** 下載 `CyberInvasion_v1.1.zip`，解壓縮到任一資料夾。
 2. 執行 `CyberInvasion.exe`（Windows 10／11 64 位元，不需安裝，也不需要網路）。
 
-存檔在 `%USERPROFILE%\AppData\LocalLow\FJU SE Team14\怪物討伐：賽博入侵\save.json`，刪除遊戲資料夾不會影響進度。在 Unity 編輯器中執行時，存檔在 `Group14\Cyber Invasion`，兩邊互不影響。
+存檔在 `%USERPROFILE%\AppData\LocalLow\FJU SE Team14\怪物討伐：賽博入侵（擴充版）\save.json`，刪除遊戲資料夾不會影響進度。在 Unity 編輯器中執行時，存檔在 `Group14\Cyber Invasion`，兩邊互不影響。
 
 ## 操作
 
 | 按鍵 | 功能 |
 |---|---|
 | WASD | 八向移動 |
-| 滑鼠／左鍵按住 | 瞄準／連射（每秒 4 發，可以邊走邊射） |
-| Space | 閃避（無敵 0.3 秒、冷卻 1 秒） |
+| 滑鼠／左鍵按住 | 瞄準／連射（射速依角色） |
+| 右鍵按住 | 近戰 |
+| Space | 閃避（無敵 0.3 秒、冷卻依角色） |
+| F | 專屬技能，不用解鎖 |
 | Q／E／R | 衝擊波／電磁護盾／過載（在技能樹解鎖） |
 | ESC | 暫停；選單中為返回 |
 
@@ -43,13 +47,13 @@
 
 1. `git clone https://github.com/u-Qing/MACI.git`，用 Unity Hub 開啟該資料夾。場景、prefab 與資料都已提交，不用再執行選單。
 2. 開啟 `Assets/_Project/Scenes/MainMenu.unity`，按 Play。
-3. 建置：選單 **CyberInvasion → 6. 建置 Windows v1.0**，輸出到 `Builds/CyberInvasion_v1.0/`。
+3. 建置：選單 **CyberInvasion → 6. 建置 Windows 擴充版 v1.1**，輸出到 `Builds/CyberInvasion_v1.1/`。
 
 選單 1–4 與 7 用來重新產生內容（只補缺少的東西，不覆蓋改過的數值），改了 `Data/Maps/*.txt` 或 `Editor/UIBuilder.cs` 的版面後要重跑選單 7。
 
 ## 測試
 
-- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 137 個。
+- **單元測試**：Window → General → Test Runner → EditMode → Run All，共 274 個。
 - **自動測試工具**：選單 CyberInvasion → 工具，可以自動玩完五關、量測瞄準誤差、碰撞、存檔、怪物機制與每個畫面的版面，對照表見 [docs/AUTOTEST.md](docs/AUTOTEST.md)。
 - **手動步驟**：`docs/TESTS_*.md`，編號與 STD 相同；結果記在 STR。
 - **開發版按鍵**（v1.0 不作用）：F1 效能監看、F2 幀率、F3 核心 +50、F4 技能全開、F5 晶片 +10、F9 測試例外、F10 受到 999 傷害；Sandbox 場景按 Tab 開怪物測試場。
@@ -82,7 +86,7 @@ art_source/、audio_source/   圖片與聲音的產生程式
 
 ## 素材與授權
 
-圖片與音樂為第 14 組自製（以 Claude（AI）協助繪製與編寫程式合成），程式與測試工具也有 AI 協助；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見 [docs/ASSETS.md](docs/ASSETS.md) 與遊戲中的「製作群」。
+程式、圖片與音樂為第 14 組自製，過程中由 AI 協助製作（Claude；主選單背景與角色全身圖使用 PixAI、Gemini）；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見 [docs/ASSETS.md](docs/ASSETS.md) 與遊戲中的「製作群」。
 
 ## 常見問題
 

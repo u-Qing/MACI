@@ -23,7 +23,7 @@
 ## 素材清單（併入 docs/ASSETS.md）
 | 檔案（Assets/_Project 底下） | 用途 | 來源 | 授權 |
 |---|---|---|---|
-| Art/Game/Player（12） | 玩家：待機、走路 6 格、護目鏡、閃避、倒地、閃白；槍 | 第 14 組，以 Claude（AI）協助繪製；原稿 `art_source/` | 自製 |
+| Art/Game/Player（12） | 玩家：待機、走路 6 格、護目鏡、閃避、倒地、閃白；槍 | 第 14 組，過程中由 AI 協助製作（Claude）；原稿 `art_source/` | 自製 |
 | Art/Game/Enemies（190） | 19 種小怪，各 10 張（待機、移動 6 格、臉、蓄力臉、閃白） | 同上 | 自製 |
 | Art/Game/Boss（70） | 5 隻 Boss 各 11 張（另含裂痕）；5 種部位各 3 張（完整、破壞、閃白） | 同上 | 自製 |
 | Art/Game/Combat（16） | 守關者封印、子彈 ×6、高能核心、準星、影子、槍口閃光、能量盾 ×2、陷阱、危害區、束縛鎖鏈 | 同上 | 自製 |
@@ -33,7 +33,7 @@
 | Resources/UI（12）、Resources/Portraits（24） | 切角面板與外框、教學圖示 ×7、獎盃、警告條紋、修復包；24 種怪物的頭像 | 同上 | 自製 |
 | Resources/Story（7） | 劇情圖片：開場 4 張、結局 3 張 | 同上 | 自製 |
 | Resources/SkillIcons（12） | 技能圖示（基礎 6、進階 6） | 同上 | 自製 |
-| Audio/Music（4） | 選單、戰鬥、Boss、Boss 第二階段 | 第 14 組，以 Claude（AI）編寫程式合成，沒有取樣素材；`audio_source/synth.py` | 自製 |
+| Audio/Music（4） | 選單、戰鬥、Boss、Boss 第二階段 | 第 14 組，過程中由 AI 協助製作（Claude 編寫合成程式），沒有取樣素材；`audio_source/synth.py` | 自製 |
 | Audio/SFX（21） | 音效 | 同上 | 自製 |
 
 ## 程式

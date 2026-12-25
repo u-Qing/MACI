@@ -43,4 +43,4 @@ WASD 移動、滑鼠瞄準、左鍵按住連射、Space 閃避、Q／E／R 技�
 
 ## 素材
 
-圖片與音樂為第 14 組自製，以 Claude（AI）協助繪製與編寫程式合成；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見遊戲中的「製作群」與 `docs/ASSETS.md`。
+程式、圖片與音樂為第 14 組自製，過程中由 AI 協助製作（Claude）；字型為 Noto Sans TC 與 Liberation Sans（SIL OFL 1.1）。完整清單見遊戲中的「製作群」與 `docs/ASSETS.md`。

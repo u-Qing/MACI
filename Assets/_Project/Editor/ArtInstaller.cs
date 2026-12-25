@@ -171,6 +171,33 @@ namespace CyberInvasion.EditorTools
             }
         }
 
+        /// <summary>只重做主選單場景與製作群，不動關卡、怪物與角色。</summary>
+        [MenuItem("CyberInvasion/工具/只更新主選單與製作群", priority = 61)]
+        public static void ApplyMainMenu()
+        {
+            if (EditorApplication.isPlaying || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            {
+                return;
+            }
+
+            var report = new StringBuilder();
+            try
+            {
+                AssetDatabase.Refresh();
+                EditScene("MainMenu", report, DressMainMenu);
+                EditScene("MainMenu", report, UIBuilder.MainMenu);
+                AddCredits(report);
+                AssetDatabase.SaveAssets();
+                Debug.Log("[CyberInvasion] 主選單更新結果\n" + report);
+                EditorKit.Dialog("更新主選單", "完成。\n" + report, "確定");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorKit.Dialog("更新主選單失敗", exception.Message + "\n\n已完成：\n" + report, "確定");
+            }
+        }
+
         private static void DressEnemy(MonsterFactory.Spec spec, DeathGhost ghost, StringBuilder report)
         {
             EditPrefab(spec.Prefab, report, root => CharacterInstaller.SetupEnemy(root, spec.File, 170f, Tint,
@@ -396,7 +423,7 @@ namespace CyberInvasion.EditorTools
         }
 
         /// <summary>背景圖寬 21:9；16:9 時等比例放大並裁掉左右，不會變形。</summary>
-        private static void SetBackdrop(Image image, string file, Color color)
+        private static void SetBackdrop(Image image, string file, Color color, float aspect = 2560f / 1080f)
         {
             image.sprite = Import(Game + "/UI/" + file + ".png", 100f);
             image.type = Image.Type.Simple;
@@ -407,7 +434,7 @@ namespace CyberInvasion.EditorTools
                 fitter = image.gameObject.AddComponent<AspectRatioFitter>();
             }
 
-            fitter.aspectRatio = 2560f / 1080f;
+            fitter.aspectRatio = aspect;
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
         }
 
@@ -439,7 +466,7 @@ namespace CyberInvasion.EditorTools
             Transform background = ui.transform.Find("Background");
             if (background != null)
             {
-                SetBackdrop(background.GetComponent<Image>(), "bg_menu", Color.white);
+                SetBackdrop(background.GetComponent<Image>(), "bg_menu_heroes", Color.white, 16f / 9f);
             }
 
             Transform stripe = ui.transform.Find("Stripe");
@@ -575,9 +602,9 @@ namespace CyberInvasion.EditorTools
 
             string[] additions =
             {
-                "角色、怪物、場景、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜Art/Game、Resources/SkillIcons｜自製",
-                "四名角色的造型設計稿｜第 14 組，以 PixAI、Gemini（AI）生成後修改｜遊戲中的角色圖依設計稿重新繪製｜未直接放入遊戲",
-                "背景音樂 4 首、音效 " + (SfxFiles.Length + ExtraArtInstaller.SoundCount) + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source/synth.py｜自製"
+                "角色、怪物、場景、介面與技能圖示｜第 14 組，過程中由 AI 協助製作（Claude）｜Art/Game、Resources/SkillIcons｜自製",
+                "主選單背景與「角色」頁的四張全身圖｜第 14 組，過程中由 AI 協助製作（PixAI、Gemini）｜Art/Game/UI｜關卡中的角色圖依設計稿重新繪製",
+                "背景音樂 4 首、音效與環境音 " + (SfxFiles.Length + ExtraArtInstaller.SoundCount) + " 個｜第 14 組，過程中由 AI 協助製作（Claude 編寫合成程式）｜audio_source｜自製"
             };
             foreach (CreditsSection section in credits.sections)
             {
@@ -588,6 +615,9 @@ namespace CyberInvasion.EditorTools
 
                 var lines = new List<string>(section.lines ?? new string[0]);
                 lines.RemoveAll(text => text != null && text.StartsWith("角色、怪物、技能圖示等遊戲圖片")); // 第一批的舊寫法
+                lines.RemoveAll(text => text != null && text.StartsWith("角色、怪物、場景、介面與技能圖示")); // 作者欄的寫法會變
+                lines.RemoveAll(text => text != null && text.StartsWith("主選單背景與「角色」頁"));
+                lines.RemoveAll(text => text != null && text.StartsWith("四名角色的造型設計稿")); // 設計稿已用在主選單與角色頁
                 lines.RemoveAll(text => text != null && text.StartsWith("背景音樂 4 首")); // 音效數量會變
                 foreach (string addition in additions)
                 {
