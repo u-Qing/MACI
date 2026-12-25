@@ -125,8 +125,7 @@ namespace CyberInvasion
             int before = enemy.Hp;
             Script.Aim = enemy.Position;
             Script.Exclusive = true;
-            yield return null;
-            yield return null;
+            yield return null; // 只按一幀；按住兩幀會變成連按兩次，幻影會和分身換回原位
             Script.Exclusive = false;
             yield return new WaitForSeconds(0.45f);
             float moved = Player.transform.position.magnitude;
@@ -241,7 +240,7 @@ namespace CyberInvasion
             yield return null;
         }
 
-        /// <summary>舊存檔：衝擊波 Lv2（10 核心、2 晶片）與裝甲強化（10 核心）全部退還。</summary>
+        /// <summary>舊存檔：衝擊波 Lv2（20 核心、2 晶片）與裝甲強化（20 核心）全部退還。</summary>
         private IEnumerator CheckRefund()
         {
             TestSave.Reset();
@@ -252,7 +251,7 @@ namespace CyberInvasion
             yield return Go(GameStateManager.LevelSelectScene);
             save = SaveSystem.Instance.Data;
             Check("TC-KIT-08", "舊技能退還：核心 " + save.playerData.energyCores + "、晶片 " + save.playerData.cyberChips,
-                save.playerData.energyCores == 20 && save.playerData.cyberChips == 2 && save.playerData.unlockedSkills.Count == 0);
+                save.playerData.energyCores == 40 && save.playerData.cyberChips == 2 && save.playerData.unlockedSkills.Count == 0);
         }
     }
 }

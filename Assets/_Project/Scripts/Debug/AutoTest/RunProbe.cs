@@ -589,6 +589,17 @@ namespace CyberInvasion
             return null;
         }
 
+        /// <summary>世界地圖看全圖時不能調整威脅等級，要先點關卡放大（和玩家的操作相同）。</summary>
+        private static IEnumerator OpenOnMap(string plate)
+        {
+            Transform site = WorldMapUI.Instance != null ? WorldMapUI.Instance.transform.Find("WorldMap/" + plate) : null;
+            if (site != null)
+            {
+                site.GetComponent<Button>().onClick.Invoke();
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+        }
+
         private IEnumerator ThreatScreen()
         {
             TestSave.Reset();
@@ -607,6 +618,7 @@ namespace CyberInvasion
             picker = FindAnyObjectByType<ThreatPicker>();
             bool second = !Get<Button>(picker, "_more").gameObject.activeSelf; // 預設選還沒通關的關卡 2
             LevelPreviewUI.Instance.Show(Card("level1"));
+            yield return OpenOnMap("Level1");
             var more = Get<Button>(picker, "_more");
             var less = Get<Button>(picker, "_less");
             bool range = more.gameObject.activeSelf && more.interactable && !less.interactable;
