@@ -83,8 +83,20 @@ A={1:st(lambda p:.9*wind(p)+.16*loopnoise(40,160))+.5*events(7,passing),
    3:st(lambda p:.8*loopnoise(80,900)*(.65+.35*np.sin(2*np.pi*3*tt+p))+.3*(tone(55,p)+.5*tone(110)))+.35*events(9,clank),
    4:st(lambda p:.45*loopnoise(60,320)+.4*(tone(65.4,p)*lfo(2,p)+.6*tone(98,p)*lfo(3,p)+.3*tone(196.5,p)*lfo(5,p)))+.32*events(12,glass),
    5:st(lambda p:.8*loopnoise(35,260)*(.5+.5*lfo(3,p))+.3*tone(41.2,p))+.9*events(7,boom)+1.1*events(150,crackle,.1)}
+from scipy.signal import lfilter
+def cut(x,f,q,db):  # 峰值等化器：在 f Hz 壓低 db 分貝；接成三圈只取中間，首尾仍相接
+    g=10**(-db/40);w=2*np.pi*f/R;a=np.sin(w)/2/q;c=-2*np.cos(w);n=x.shape[-1]
+    return lfilter([1+a*g,c,1-a*g],[1+a/g,c,1-a/g],np.tile(x,3))[...,n:2*n]
+def lufs(p):
+    e=subprocess.run(['ffmpeg','-hide_banner','-nostats','-i',p,'-af','ebur128','-f','null','-'],capture_output=True,text=True).stderr
+    return float(e[e.rindex('Integrated loudness'):].split('I:')[1].split('LUFS')[0])
 os.makedirs(out+'/Ambience',exist_ok=True)
 for k,x in A.items():
-    x=x/np.sqrt((x**2).mean())*.09;x=np.tanh(x*1.0);write(f'/tmp/amb{k}.wav',x)
+    x=x/np.sqrt((x**2).mean())*.09;x=np.tanh(x*1.0)
+    if k==2:  # 12/25：壓低 120 Hz 電流聲（和 E 小調的戰鬥音樂差四分之一音），調到 -21.5 LUFS，直接輸出 wav
+        for f,db in((120,18),(240,15),(360,12)):x=cut(x,f,8,db)
+        p=f'{out}/Ambience/amb_level2.wav';write(p,x);x=x*10**((-21.5-lufs(p))/20);write(p,x)
+        print('amb 2',f'{len(x[0])/R:.3f}s {lufs(p):.1f} LUFS peak {abs(x).max():.2f}');continue
+    write(f'/tmp/amb{k}.wav',x)
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'/tmp/amb{k}.wav','-c:a','libvorbis','-q:a','3',f'{out}/Ambience/amb_level{k}.ogg'],check=True)
     print('amb',k,f'peak {abs(x).max():.2f} seam {abs(x[:,0]-x[:,-1]).max():.4f}',os.path.getsize(f'{out}/Ambience/amb_level{k}.ogg')//1024,'KB')

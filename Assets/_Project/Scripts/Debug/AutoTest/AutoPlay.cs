@@ -220,6 +220,9 @@ namespace CyberInvasion
                 case "Run":
                     RunProbe.Run();
                     break;
+                case "Mix":
+                    AmbienceProbe.Run();
+                    break;
                 default:
                     Debug.LogWarning("[Auto] 沒有這個量測工具：" + id);
                     break;

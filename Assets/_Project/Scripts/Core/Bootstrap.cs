@@ -45,6 +45,7 @@ namespace CyberInvasion
             EnsureComponent<SkillSystem>(instance);
             EnsureComponent<RankSystem>(instance);
             EnsureComponent<SceneLoader>(instance);
+            EnsureComponent<AmbienceMix>(instance);
 
             Object.DontDestroyOnLoad(instance);
             Systems = instance;
