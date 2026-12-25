@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a10759cd4619f454e8ebb7e1ece7be6f, type: 3}
+  m_Name: EnemyData_TicketForger
+  m_EditorClassIdentifier: CyberInvasion::CyberInvasion.EnemyData
+  id: golden_ticket_forger
+  displayName: "\u9EC3\u91D1\u7968\u8B49\u507D\u9020\u8005"
+  maxHp: 150
+  moveSpeed: 1.8
+  contactDamage: 10
+  bulletDamage: 10
+  bulletSpeed: 7.5
+  fireInterval: 3
+  attackRange: 13
+  keepDistanceMin: 6
+  keepDistanceMax: 9
+  abilityDamage: 10
+  abilityCooldown: 6
+  abilityWindup: 0.8
+  abilityDuration: 5
+  abilityRange: 12
+  coreDropMin: 5
+  coreDropMax: 5
+  hurtDuration: 0.2
+  hurtCooldown: 1

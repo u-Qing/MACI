@@ -63,7 +63,9 @@ MonoBehaviour:
       - prefab: {fileID: 5495595218876583464, guid: 0c5a9cb50b3794a4086ef6298b59c1d9, type: 3}
         count: 2
       - prefab: {fileID: 966423718869810427, guid: 1ac012d22b6055941bfbb2cff2528aa6, type: 3}
-        count: 2
+        count: 1
+      - prefab: {fileID: 4648133550335968471, guid: 72771de8a3b6d7b4cbe922554a643279, type: 3}
+        count: 1
     guardian: 1
   - displayName: Root Genesis Behemoth
     type: 2

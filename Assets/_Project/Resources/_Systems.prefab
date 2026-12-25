@@ -58,6 +58,7 @@ MonoBehaviour:
   skillQKey: 113
   skillEKey: 101
   skillRKey: 114
+  exclusiveKey: 102
   pauseKey: 27
 --- !u!114 &3563746447020339986
 MonoBehaviour:
