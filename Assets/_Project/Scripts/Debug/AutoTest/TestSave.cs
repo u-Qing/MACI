@@ -62,6 +62,7 @@ namespace CyberInvasion
                 return;
             }
 
+            HeroKits.Testing = directory == Folder; // 測試存檔預設使用共用的技能樹
             typeof(SaveSystem).GetProperty("Directory", BindingFlags.Instance | BindingFlags.Public)
                 .GetSetMethod(true).Invoke(save, new object[] { directory });
             save.Load();

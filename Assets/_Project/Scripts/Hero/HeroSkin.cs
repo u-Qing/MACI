@@ -41,11 +41,6 @@ namespace CyberInvasion
         /// <summary>血條左邊的頭像換成目前的角色。</summary>
         public static void DressHud()
         {
-            if (HeroRoster.Current == HeroRoster.Default)
-            {
-                return;
-            }
-
             GameObject avatar = GameObject.Find("HUD/Avatar");
             Image image = avatar != null ? avatar.GetComponent<Image>() : null;
             Sprite sprite = Load(HeroRoster.Current, "avatar");

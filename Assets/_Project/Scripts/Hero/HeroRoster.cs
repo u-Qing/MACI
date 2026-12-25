@@ -17,15 +17,15 @@ namespace CyberInvasion
         {
             new Hero
             {
-                Id = "agent", Name = "特務", Role = "標準型", Color = "#3DEBFF",
-                Bio = "核心的值班工程師，最後一個還能登入的人。冷靜、話不多。",
+                Id = "agent", Name = "特務", Role = "標準型・控場", Color = "#3DEBFF",
+                Bio = "陸澄，值班工程師，最後一個還能登入的人。話少、可靠。",
                 Quote = "權限，我一關一關拿回來。",
-                Trait = "沒有弱點，適合第一次進入關卡"
+                Trait = "什麼距離都能打，適合第一次進入關卡"
             },
             new Hero
             {
-                Id = "phantom", Name = "幻影", Role = "閃避型", Color = "#C79BFF", UnlockLevel = 1,
-                Bio = "滲透測試員，專找沒人注意的漏洞。調皮、愛冒險。",
+                Id = "phantom", Name = "幻影", Role = "閃避型・擾敵", Color = "#C79BFF", UnlockLevel = 1,
+                Bio = "季遙，滲透測試員，專找沒人注意的漏洞。調皮、愛冒險。",
                 Quote = "打得到我，再說。",
                 Trait = "精準閃避後傷害 +80%，持續 2.5 秒",
                 MaxHp = 75, MoveSpeed = 5.8f, BulletDamage = 9, FireRate = 4.4f, DodgeCooldown = 0.75f,
@@ -34,7 +34,7 @@ namespace CyberInvasion
             new Hero
             {
                 Id = "breaker", Name = "破壁者", Role = "近距離重裝", Color = "#FF9A3C", UnlockLevel = 2,
-                Bio = "機房搶修員，門打不開就拆。豪爽，總是站在最前面。",
+                Bio = "石磊，機房搶修員，門打不開就拆。豪爽，總是走在最前面。",
                 Quote = "防火牆？我來開門。",
                 Trait = "一次射出 5 顆散彈，越近越痛，射程較短",
                 MaxHp = 140, MoveSpeed = 4.3f, BulletDamage = 9, FireRate = 1.9f, BulletLifetime = 0.5f, DodgeCooldown = 1.3f,
@@ -42,8 +42,8 @@ namespace CyberInvasion
             },
             new Hero
             {
-                Id = "hunter", Name = "獵手", Role = "遠距離狙擊", Color = "#7DFFA0", UnlockLevel = 3,
-                Bio = "威脅獵捕分析師，從日誌追蹤入侵者。有耐心、觀察細膩。",
+                Id = "hunter", Name = "獵手", Role = "遠距離狙擊", Color = "#FF5A78", UnlockLevel = 3,
+                Bio = "殷朔，威脅獵捕分析師，從日誌追蹤入侵者。冷靜、有耐心。",
                 Quote = "找到你的紀錄了。",
                 Trait = "射程長，子彈可以打穿 1 隻小怪",
                 MaxHp = 90, MoveSpeed = 4.8f, BulletDamage = 27, FireRate = 1.5f, BulletSpeed = 24f, DodgeCooldown = 1.1f,

@@ -10,6 +10,7 @@ namespace CyberInvasion
     /// - 受擊：先由 IDamageAbsorber（護盾）吸收，剩餘扣 HP；即使全被吸收也進入 0.5 秒受擊無敵並閃爍
     ///   （規格補充 D、TC-HIT-01、03）。HP 不會低於 0（TC-FSM-02）。
     /// - 子彈從槍口射向準星位置，彈道一定通過準星（TC-AIM-01）。
+    /// - Kit：角色專屬戰鬥（FR-12）啟用時，射擊、近戰與專屬技能由 PlayerKit 處理；沒有時和原本完全相同。
     /// - Modifiers：只在這一場有效的加成（三選一強化、精準閃避，FR-10）；沒有時全部是 1 或 0，數值不變。
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
@@ -46,6 +47,8 @@ namespace CyberInvasion
         private float _hitInvincibleLeft;
         private float _blinkTimer;
         private bool _dead;
+        private Vector2 _dashVelocity;
+        private float _dashLeft;
 
         // 狀態（PlayerStates.cs）
         internal IState Idle;
@@ -73,6 +76,9 @@ namespace CyberInvasion
         {
             get { return _modifiers; }
         }
+
+        /// <summary>角色專屬戰鬥；沒有啟用時為 null。</summary>
+        internal PlayerKit Kit { get; private set; }
 
         /// <summary>身體的 SpriteRenderer（技能特效改色用）。</summary>
         public SpriteRenderer BodyRenderer
@@ -125,9 +131,12 @@ namespace CyberInvasion
         /// <summary>完全不受傷：打倒 Boss 之後由 LevelManager 開啟。</summary>
         public bool Invulnerable { get; set; }
 
+        /// <summary>幻影的「相位閃」期間：不會受傷。</summary>
+        public bool Phased { get; set; }
+
         public bool IsInvincible
         {
-            get { return IsDodgeInvincible || IsHitInvincible || Invulnerable; }
+            get { return IsDodgeInvincible || IsHitInvincible || Invulnerable || Phased; }
         }
 
         public bool DodgeReady
@@ -208,6 +217,16 @@ namespace CyberInvasion
             {
                 Debug.LogWarning("PlayerController 沒有指定子彈 Prefab，無法射擊。");
             }
+
+            if (HeroKits.Active)
+            {
+                if (_bulletSprite == null)
+                {
+                    _bulletSprite = HeroSkin.Load(HeroRoster.Current, "bullet"); // 沒有買子彈外觀時，每名角色一種
+                }
+
+                Kit = gameObject.AddComponent<PlayerKit>();
+            }
         }
 
         private void Start()
@@ -239,6 +258,13 @@ namespace CyberInvasion
 
         private void FixedUpdate()
         {
+            if (_dashLeft > 0f && !_dead)
+            {
+                _dashLeft -= Time.fixedDeltaTime;
+                Rb2DCompat.SetVelocity(_body, _dashVelocity);
+                return;
+            }
+
             Rb2DCompat.SetVelocity(_body, _dead ? Vector2.zero : _desiredVelocity);
         }
 
@@ -258,6 +284,11 @@ namespace CyberInvasion
                 return 0;
             }
 
+            if (Kit != null)
+            {
+                amount = Kit.ScaleTaken(amount);
+            }
+
             int remaining = amount;
             for (int i = 0; i < _absorbers.Length && remaining > 0; i++)
             {
@@ -273,6 +304,11 @@ namespace CyberInvasion
 
             // 規格補充 D：即使全被護盾吸收，也進入受擊無敵
             StartHitInvincibility();
+            if (Kit != null && remaining > 0)
+            {
+                remaining = Kit.LimitFatal(remaining, Hp);
+            }
+
             if (remaining <= 0)
             {
                 LogCombat("護盾吸收 " + amount + " 傷害，進入受擊無敵");
@@ -337,6 +373,7 @@ namespace CyberInvasion
         {
             transform.position = new Vector3(position.x, position.y, transform.position.z);
             _body.position = position;
+            _dashLeft = 0f;
             _desiredVelocity = Vector2.zero;
             Rb2DCompat.SetVelocity(_body, Vector2.zero);
         }
@@ -350,6 +387,59 @@ namespace CyberInvasion
 
             Hp = Mathf.Min(MaxHp, Hp + amount);
             RaiseHpChanged();
+        }
+
+        // ---------------- 給角色專屬戰鬥用 ----------------
+
+        /// <summary>被技能帶著衝刺（開門、迴旋刀），期間不受移動輸入影響；閃避可以中斷。</summary>
+        internal bool Dashing
+        {
+            get { return _dashLeft > 0f; }
+        }
+
+        internal Vector2 DashDirection
+        {
+            get { return _dashVelocity.sqrMagnitude > 0.0001f ? _dashVelocity.normalized : _aimDirection; }
+        }
+
+        internal void Dash(Vector2 velocity, float seconds)
+        {
+            _dashVelocity = velocity;
+            _dashLeft = seconds;
+        }
+
+        /// <summary>閃避立刻可以再用（連續破解）。</summary>
+        internal void ResetDodge()
+        {
+            _dodgeCooldownLeft = 0f;
+        }
+
+        /// <summary>接下來 seconds 秒不會受傷，身體閃爍（應急電源）。</summary>
+        internal void GrantInvincibility(float seconds)
+        {
+            _hitInvincibleLeft = Mathf.Max(_hitInvincibleLeft, seconds);
+        }
+
+        /// <summary>體重倍率：越重越不會被怪物推動（重量級）。</summary>
+        internal void SetWeight(float mass)
+        {
+            _body.mass = mass;
+        }
+
+        /// <summary>發射一顆角色的子彈；大小與穿透會再加上這一場的強化。</summary>
+        /// <param name="sprite">null 表示一般的子彈圖。</param>
+        /// <param name="speed">速度倍率。</param>
+        /// <param name="life">飛行時間倍率。</param>
+        internal Projectile Spawn(Vector2 origin, Vector2 direction, float power, KitShot shot, Sprite sprite = null, float size = 1f,
+            int pierce = 0, float speed = 1f, float life = 1f)
+        {
+            Projectile bullet = _bulletPool.Get();
+            bullet.Launch(origin, direction, stats.bulletSpeed * speed, Mathf.Max(1, Mathf.RoundToInt(power)), stats.bulletLifetime * life,
+                transform, _releaseBullet);
+            bullet.Enhance(_modifiers.BulletSize * size, _modifiers.Pierce + pierce);
+            bullet.Dress(sprite != null ? sprite : _bulletSprite);
+            bullet.Assign(Kit, shot);
+            return bullet;
         }
 
         // ---------------- 給狀態類別用 ----------------
@@ -394,7 +484,7 @@ namespace CyberInvasion
 
         internal IState LocomotionState()
         {
-            if (FireHeld)
+            if (FireHeld && (Kit == null || !Kit.BlocksFire))
             {
                 return Attacking;
             }
@@ -417,7 +507,8 @@ namespace CyberInvasion
                 ChangeState(next);
             }
 
-            _desiredVelocity = MoveInput * (stats.moveSpeed * MoveSpeedMultiplier * DebuffMoveMultiplier * _modifiers.MoveSpeed);
+            _desiredVelocity = MoveInput * (stats.moveSpeed * MoveSpeedMultiplier * DebuffMoveMultiplier * _modifiers.MoveSpeed *
+                                              (Kit != null ? Kit.MoveSpeed : 1f));
             if (next == Attacking)
             {
                 FireTick();
@@ -433,6 +524,7 @@ namespace CyberInvasion
         {
             IsDodgeInvincible = true;
             _dodgeCooldownLeft = DodgeCooldown;
+            _dashLeft = 0f;
             LogCombat("閃避開始（無敵 " + stats.dodgeDuration + " 秒，冷卻 " + DodgeCooldown + " 秒）");
             if (DodgeStarted != null)
             {
@@ -543,7 +635,8 @@ namespace CyberInvasion
                 return;
             }
 
-            float interval = 1f / Mathf.Max(0.01f, stats.fireRate * FireRateMultiplier * _modifiers.FireRate);
+            float interval = 1f / Mathf.Max(0.01f, stats.fireRate * FireRateMultiplier * _modifiers.FireRate *
+                                               (Kit != null ? Kit.FireRate : 1f));
             int guard = 0;
             while (_fireCooldown <= 0f && guard < 4)
             {
@@ -568,6 +661,12 @@ namespace CyberInvasion
                 {
                     direction = toAim.normalized;
                 }
+            }
+
+            if (Kit != null)
+            {
+                Kit.Fire(origin, direction);
+                return;
             }
 
             float power = stats.bulletDamage * DamageMultiplier * _modifiers.BulletDamage * _modifiers.TotalDamage;

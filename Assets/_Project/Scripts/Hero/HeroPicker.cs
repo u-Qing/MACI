@@ -105,7 +105,9 @@ namespace CyberInvasion
             _screen = root.gameObject;
             UiKit.Pic(root, "Dim", "", UiKit.MC, 0f, 0f, 4000f, 3000f, "#04070FF5").raycastTarget = true; // 擋住下面的按鈕
             UiKit.Txt(root, "Title", "選擇角色", 56f, UiKit.MC, -588f, 448f, 500f, 80f, "LB", "#EAF4FFFF");
-            UiKit.Txt(root, "Note", "其他三人的帳號被鎖住了，每搶回一關就解鎖一人。技能樹與評級標準所有角色共用", 27f, UiKit.MC, 0f, 384f, 1200f, 44f, "C", "#9DB0D6FF");
+            UiKit.Txt(root, "Note", HeroKits.Active
+                ? "其他三人的帳號被鎖住了，每搶回一關就解鎖一人。每個人有自己的攻擊、專屬技能與技能樹"
+                : "其他三人的帳號被鎖住了，每搶回一關就解鎖一人。技能樹與評級標準所有角色共用", 27f, UiKit.MC, 0f, 384f, 1200f, 44f, "C", "#9DB0D6FF");
             IReadOnlyList<Hero> heroes = HeroRoster.All;
             for (int i = 0; i < heroes.Count; i++)
             {
@@ -146,12 +148,33 @@ namespace CyberInvasion
             UiKit.Txt(card, "Quote", "「" + hero.Quote + "」", 23f, UiKit.MC, 0f, -21f, 360f, 36f, "CB", color);
             Bar(card, "Hp", "生命", hero.MaxHp.ToString(), hero.MaxHp / 140f, -66f, color);
             Bar(card, "Speed", "速度", hero.MoveSpeed.ToString("0.0"), hero.MoveSpeed / 5.8f, -102f, color);
-            Bar(card, "Power", "火力", Mathf.RoundToInt(hero.FullDamagePerSecond).ToString(), hero.FullDamagePerSecond / 64f, -138f, color);
+            KitInfo kit = HeroKits.Active ? HeroKits.InfoOf(hero) : null;
+            float power = kit != null ? kit.GunPower : hero.FullDamagePerSecond;
+            Bar(card, "Power", "火力", Mathf.RoundToInt(power).ToString(), power / 64f, -138f, color);
             Bar(card, "Range", "射程", hero.Range.ToString("0"), hero.Range / 17f, -174f, color);
             Bar(card, "Dodge", "閃避", hero.DodgeCooldown.ToString("0.0#") + " 秒", 0.75f / hero.DodgeCooldown, -210f, color);
-            UiKit.Txt(card, "Trait", hero.Trait, 22f, UiKit.MC, 0f, -264f, 352f, 62f, "C", "#C6D4F0FF");
+            if (kit != null)
+            {
+                Move(card, "Gun", hero.Id + "_gun", kit.GunName, -122f);
+                Move(card, "Melee", hero.Id + "_melee", kit.MeleeName, 0f);
+                Move(card, "Skill", kit.SkillId, kit.SkillName, 122f);
+            }
+            else
+            {
+                UiKit.Txt(card, "Trait", hero.Trait, 22f, UiKit.MC, 0f, -264f, 352f, 62f, "C", "#C6D4F0FF");
+            }
+
             result.State = UiKit.Txt(card, "State", string.Empty, 28f, UiKit.MC, 0f, -330f, 360f, 44f, "CB", "#EAF4FFFF");
             return result;
+        }
+
+        /// <summary>遠攻、近戰、專屬技能的圖示與名稱；詳細說明在技能樹。</summary>
+        private static void Move(Transform card, string name, string icon, string label, float x)
+        {
+            Image image = UiKit.Pic(card, name + "Icon", "", UiKit.MC, x, -254f, 54f, 54f, "#FFFFFFFF");
+            image.sprite = HeroKits.Icon(icon);
+            image.enabled = image.sprite != null;
+            UiKit.Txt(card, name + "Name", label, 19f, UiKit.MC, x, -293f, 118f, 26f, "C", "#C6D4F0FF");
         }
 
         private static void Bar(Transform card, string name, string label, string value, float ratio, float y, string color)
@@ -210,6 +233,11 @@ namespace CyberInvasion
 
             SaveSystem.Instance.Save();
             AudioManager.PlaySfx(Sfx.Equip);
+            if (SkillSystem.Instance != null)
+            {
+                SkillSystem.Instance.Refresh(); // 「技能樹」按鈕的可強化數量改成這名角色的
+            }
+
             Refresh();
         }
 

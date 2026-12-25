@@ -244,6 +244,12 @@ namespace CyberInvasion
                 }
             }
 
+            var kit = player.GetComponent<PlayerKit>();
+            if (kit != null && kit.isActiveAndEnabled && kit.Ready > 0)
+            {
+                usable.Add(3); // F 專屬技能
+            }
+
             List<int> locked = SkillLock.Choose(usable, count, max => Random.Range(0, max));
             if (locked.Count == 0)
             {

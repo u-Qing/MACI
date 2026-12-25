@@ -37,6 +37,7 @@ namespace CyberInvasion
         private static readonly RaycastHit2D[] CastHits = new RaycastHit2D[16];
 
         private readonly StateMachine _fsm = new StateMachine();
+        private EnemyStatus _status;
         private readonly BossAttackRunner _runner = new BossAttackRunner();
         private readonly HashSet<string> _blocked = new HashSet<string>();
         private readonly List<BossAttackData> _candidates = new List<BossAttackData>();
@@ -288,9 +289,20 @@ namespace CyberInvasion
             return staggered && amount > 0 ? Mathf.RoundToInt(amount * StaggerMultiplier) : amount;
         }
 
+        /// <summary>角色技能造成的減速與受傷增加；Boss 不會被暈眩或推開。第一次使用時建立。</summary>
+        public EnemyStatus Affect()
+        {
+            if (_status == null)
+            {
+                _status = gameObject.AddComponent<EnemyStatus>();
+            }
+
+            return _status;
+        }
+
         internal int ScaleIncoming(int amount)
         {
-            return StaggerDamage(amount, _fsm.Current == _stagger && StaggerBonusEnabled);
+            return StaggerDamage(EnemyStatus.Scale(_status, amount), _fsm.Current == _stagger && StaggerBonusEnabled);
         }
 
         /// <summary>打到身體：只扣總 HP，不硬直（FR-4.7）。</summary>
@@ -410,7 +422,7 @@ namespace CyberInvasion
             get
             {
                 BossPhaseData phase = CurrentPhase;
-                return (phase != null ? phase.moveSpeed : data.moveSpeed) * ThreatLevel.MoveSpeed;
+                return (phase != null ? phase.moveSpeed : data.moveSpeed) * ThreatLevel.MoveSpeed * (_status != null ? _status.Speed : 1f);
             }
         }
 

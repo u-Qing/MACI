@@ -41,12 +41,15 @@ namespace CyberInvasion
             new Achievement(Untouched, "零接觸", "完全沒有受傷地通關任一關", 1),
             new Achievement("rank_s", "最高權限", "取得一個 S 評級", 1),
             new Achievement("rank_all_s", "系統管理員", "五關都取得 S 評級", 5),
-            new Achievement("skill_basic", "基本配備", "解鎖 6 個技能", 6),
-            new Achievement("skill_all", "全副武裝", "解鎖全部 12 個技能", 12),
+            new Achievement("skill_basic", "基本配備", "同一名角色解鎖 6 個技能", 6),
+            new Achievement("skill_all", "全副武裝", "一名角色解鎖全部 14 個技能", 14),
             new Achievement("kill_100", "清理行程", "累計擊敗 100 隻怪物", 100),
             new Achievement("kill_500", "大掃除", "累計擊敗 500 隻怪物", 500),
             new Achievement("bestiary", "威脅情資", "收錄全部 25 種怪物", 25),
-            new Achievement("clear_5", "漏洞已修補", "擊敗 Root Genesis Behemoth", 1)
+            new Achievement("clear_5", "漏洞已修補", "擊敗 Root Genesis Behemoth", 1),
+            new Achievement("all_heroes", "全員到齊", "開放全部四名角色", 4),
+            new Achievement("melee_100", "近身處理", "用近戰擊敗 100 隻怪物", 100),
+            new Achievement("four_keys", "四把鑰匙", "四名角色各通關一次", 4)
         };
 
         public static bool IsUnlocked(SaveData save, string id)
@@ -104,7 +107,16 @@ namespace CyberInvasion
                     break;
                 case "skill_basic":
                 case "skill_all":
-                    value = save.playerData.unlockedSkills != null ? save.playerData.unlockedSkills.Count : 0;
+                    value = HeroSkills.BestCount(save);
+                    break;
+                case "all_heroes":
+                    value = KitRecords.HeroesUnlocked(save);
+                    break;
+                case "melee_100":
+                    value = KitRecords.MeleeKills(save);
+                    break;
+                case "four_keys":
+                    value = KitRecords.HeroesCleared(save);
                     break;
                 default:
                     value = 0; // 單場條件，見 Evaluate

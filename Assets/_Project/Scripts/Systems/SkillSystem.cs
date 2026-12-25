@@ -10,6 +10,7 @@ namespace CyberInvasion
     /// 技能清單來自 Resources/SkillDatabase；解鎖狀態存在 SaveData.playerData.unlockedSkills（id → 等級），
     /// 重開遊戲後由存檔還原（TC-SKL-02）。
     /// 解鎖流程：檢查前置與核心 → ResourceSystem.Spend → 標記解鎖 → 存檔 → SkillsChanged（TC-SKL-01）。
+    /// 啟用角色專屬戰鬥（HeroKits）時，技能清單改成目前角色的技能樹（HeroSkills），並退還舊技能花掉的核心與晶片。
     /// 進入關卡時確保玩家身上有 PlayerSkillController（施放 Q/E/R 與套用被動）。
     /// </summary>
     public class SkillSystem : MonoBehaviour
@@ -25,7 +26,19 @@ namespace CyberInvasion
         /// <summary>解鎖狀態改變時觸發（技能樹、玩家被動加成會重新整理）。</summary>
         public event Action SkillsChanged;
 
+        /// <summary>目前可以用的技能：角色專屬戰鬥啟用時是目前角色的技能樹，否則是共用的技能。</summary>
         public IList<SkillNodeData> Nodes
+        {
+            get { return HeroKits.Active ? HeroSkills.NodesOf(HeroKits.Hero) : Shared; }
+        }
+
+        /// <summary>所有技能，包含其他角色的。</summary>
+        private IList<SkillNodeData> Everything
+        {
+            get { return HeroKits.Active ? HeroSkills.AllNodes : Shared; }
+        }
+
+        private IList<SkillNodeData> Shared
         {
             get
             {
@@ -69,7 +82,28 @@ namespace CyberInvasion
 
         public SkillNodeData GetNode(string id)
         {
+            if (HeroKits.Active)
+            {
+                return HeroSkills.Node(id);
+            }
+
             return _database != null ? _database.Find(id) : null;
+        }
+
+        /// <summary>解鎖的技能總數，四名角色合計。</summary>
+        public int UnlockedCount
+        {
+            get
+            {
+                EnsureStates();
+                int count = 0;
+                foreach (RuntimeSkillState state in _states.Values)
+                {
+                    count += state.Unlocked ? 1 : 0;
+                }
+
+                return count;
+            }
         }
 
         public RuntimeSkillState GetState(string id)
@@ -186,17 +220,66 @@ namespace CyberInvasion
             Notify();
         }
 
+        /// <summary>換角色後呼叫：畫面上的技能與可強化數量跟著更新。</summary>
+        public void Refresh()
+        {
+            Notify();
+        }
+
+        /// <summary>重置一名角色的技能樹，全額退還核心與晶片（FR-12.3）。沒有可以重置的技能時回傳 false。</summary>
+        public bool ResetHero(Hero hero, out int cores, out int chips)
+        {
+            return GiveBack(id =>
+            {
+                HeroSkill skill = HeroSkills.Find(id);
+                return skill != null && hero != null && skill.HeroId == hero.Id;
+            }, HeroSkills.Node, out cores, out chips);
+        }
+
+        /// <summary>舊的共用技能不再使用：第一次載入時把花掉的核心與晶片全部退還。</summary>
+        private void RefundOld()
+        {
+            int cores;
+            int chips;
+            if (HeroKits.Active && _database != null && GiveBack(HeroSkills.IsOld, _database.Find, out cores, out chips))
+            {
+                Debug.Log("[Skill] 退還舊技能：核心 " + cores + "、晶片 " + chips);
+            }
+        }
+
+        private bool GiveBack(Func<string, bool> match, Func<string, SkillNodeData> find, out int cores, out int chips)
+        {
+            cores = 0;
+            chips = 0;
+            SaveSystem save = SaveSystem.Instance;
+            ResourceSystem resources = ResourceSystem.Instance;
+            if (save == null || save.Data == null || resources == null || !HeroSkills.Refund(save.Data, match, find, out cores, out chips))
+            {
+                return false;
+            }
+
+            if (cores > 0)
+            {
+                resources.GrantCores(cores);
+            }
+
+            resources.GrantChips(chips);
+            save.Save();
+            Reload();
+            return true;
+        }
+
         private void EnsureStates()
         {
             SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
-            if (_builtFrom == data && _states.Count == Nodes.Count)
+            if (_builtFrom == data && _states.Count == Everything.Count)
             {
                 return;
             }
 
             _builtFrom = data;
             _states.Clear();
-            foreach (SkillNodeData node in Nodes)
+            foreach (SkillNodeData node in Everything)
             {
                 if (node == null)
                 {
@@ -223,6 +306,11 @@ namespace CyberInvasion
 
         private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (Instance != null)
+            {
+                Instance.RefundOld();
+            }
+
             PlayerController player = PlayerController.Instance;
             if (player != null && player.GetComponent<PlayerSkillController>() == null)
             {

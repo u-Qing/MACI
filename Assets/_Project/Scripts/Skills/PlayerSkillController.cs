@@ -8,6 +8,7 @@ namespace CyberInvasion
     /// - 主動：Q 衝擊波、E 電磁護盾、R 過載。未解鎖按了沒反應（Console 提示）；冷卻中忽略。
     /// - 被動：關卡開始與解鎖時套用（裝甲強化 HP+20、能量加速 攻擊 +20%、磁吸模組 拾取 ×2）。
     /// - HUD：技能列顯示「Q 衝擊波」或「Q 未解鎖」，冷卻遮罩由 1 遞減到 0（TC-SKL-USE）。
+    /// - 角色專屬戰鬥（HeroKits）啟用時，技能的效果與被動由 PlayerKit 執行，這裡只負責按鍵、解鎖、冷卻與 HUD。
     /// 技能清單來自 SkillSystem；沒有 SkillSystem（直接開 Sandbox）時技能全部視為未解鎖。
     /// </summary>
     [RequireComponent(typeof(PlayerController))]
@@ -53,7 +54,17 @@ namespace CyberInvasion
             {
                 debugUnlockAll = value;
                 RefreshLabels();
+                if (_player != null && _player.Kit != null)
+                {
+                    ApplyPassives(); // 角色技能的進階節點大多是被動
+                }
             }
+        }
+
+        /// <summary>電磁護盾。</summary>
+        internal ShieldAbsorber Shield
+        {
+            get { return _shield; }
         }
 
         public float CooldownRemaining(int slot)
@@ -253,6 +264,13 @@ namespace CyberInvasion
                     _player.FireRateMultiplier = _baseFireRate * _overloadMultiplier;
                     Debug.Log("[Skill] 過載：攻速 ×" + _overloadMultiplier + "，" + _overloadLeft + " 秒");
                     break;
+                case SkillEffect.Kit:
+                    if (_player.Kit == null || !_player.Kit.Cast(skill))
+                    {
+                        return false;
+                    }
+
+                    break;
                 default:
                     return false;
             }
@@ -392,6 +410,12 @@ namespace CyberInvasion
         /// <summary>重新套用被動技能（關卡開始、解鎖後）。</summary>
         public void ApplyPassives()
         {
+            if (_player.Kit != null)
+            {
+                _player.Kit.ApplyPassives();
+                return;
+            }
+
             int hpBonus = 0;
             float damage = 1f;
             float pickup = 1f;
@@ -470,7 +494,7 @@ namespace CyberInvasion
             }
         }
 
-        private bool IsUsable(SkillNodeData skill)
+        internal bool IsUsable(SkillNodeData skill)
         {
             if (debugUnlockAll)
             {
@@ -481,7 +505,7 @@ namespace CyberInvasion
             return skills != null && skills.IsUnlocked(skill.id);
         }
 
-        private int LevelOf(SkillNodeData skill)
+        internal int LevelOf(SkillNodeData skill)
         {
             SkillSystem skills = SkillSystem.Instance;
             return Mathf.Max(1, skills != null ? skills.GetLevel(skill.id) : 1);

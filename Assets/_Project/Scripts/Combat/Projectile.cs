@@ -19,6 +19,7 @@ namespace CyberInvasion
     public class Projectile : MonoBehaviour
     {
         private static readonly RaycastHit2D[] Hits = new RaycastHit2D[8];
+        private static readonly List<Projectile> HostileBullets = new List<Projectile>();
 
         [SerializeField, Min(0.01f)] private float radius = 0.12f;
 
@@ -38,6 +39,15 @@ namespace CyberInvasion
         private RunShot _shot;
         private DamageSource _source;
         private SpriteRenderer _renderer;
+        private IShotRules _rules;
+        private KitShot _kitShot;
+        private bool _listed;
+
+        /// <summary>場上的敵方子彈（BulletQuery 用）；走訪時不要收回子彈，先複製一份。</summary>
+        internal static IReadOnlyList<Projectile> Hostile
+        {
+            get { return HostileBullets; }
+        }
 
         public int Damage
         {
@@ -89,7 +99,31 @@ namespace CyberInvasion
             // 發射時就記下來：子彈打中時，發射的怪物可能已經被擊敗
             _source = gameObject.layer == GameLayers.EnemyBullet ? DamageSource.From(owner, DamageWay.Bullet) : default(DamageSource);
             _shot = null;
+            _rules = null;
+            _kitShot = null;
             Enhance(1f, 0);
+            if (!_listed && gameObject.layer == GameLayers.EnemyBullet)
+            {
+                _listed = true;
+                HostileBullets.Add(this);
+            }
+        }
+
+        /// <summary>發射後呼叫：由角色決定這一發的傷害加成、轉向與穿透（FR-12）。</summary>
+        internal void Assign(IShotRules rules, KitShot shot)
+        {
+            _rules = rules;
+            _kitShot = shot;
+        }
+
+        /// <summary>飛行途中改變方向（追蹤用）。</summary>
+        internal void Turn(Vector2 direction)
+        {
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                _direction = direction.normalized;
+                transform.rotation = Quaternion.Euler(0f, 0f, VectorUtil.Angle(_direction));
+            }
         }
 
         /// <summary>發射後呼叫：這一發的結果要記進命中率（FR-10.6）。穿透時只算第一次命中。</summary>
@@ -158,6 +192,11 @@ namespace CyberInvasion
                 return;
             }
 
+            if (_rules != null)
+            {
+                _rules.Fly(this, _kitShot, dt);
+            }
+
             Vector2 origin = transform.position;
             float distance = _speed * dt;
             int count = Physics2D.CircleCast(origin, radius * _size, _direction, _filter, Hits, distance);
@@ -218,11 +257,22 @@ namespace CyberInvasion
             IDamageable target = other.GetComponentInParent<IDamageable>();
             if (target != null)
             {
-                int dealt = CombatSystem.ApplyDamage(target, _damage, _source);
+                int amount = _rules != null ? _rules.Damage(target, _damage, _kitShot) : _damage;
+                int dealt = CombatSystem.ApplyDamage(target, amount, _source);
                 Resolve(dealt > 0);
                 if (_hitEffect != null)
                 {
                     _hitEffect.OnHit(target, dealt);
+                }
+
+                if (_rules != null)
+                {
+                    _rules.AfterHit(target, dealt, _kitShot);
+                    if (_rules.PassThrough(target, _kitShot))
+                    {
+                        _pierced.Add(((Component)target).transform);
+                        return; // 從命中的位置繼續飛
+                    }
                 }
 
                 var enemy = target as EnemyBase;
@@ -259,6 +309,11 @@ namespace CyberInvasion
         private void OnDisable()
         {
             _flying = false;
+            if (_listed)
+            {
+                _listed = false;
+                HostileBullets.Remove(this);
+            }
         }
     }
 }

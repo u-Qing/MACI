@@ -20,6 +20,14 @@ namespace CyberInvasion
         bool PausePressed { get; }
     }
 
+    /// <summary>能操作近戰與專屬技能的測試輸入（FR-12）；沒有實作的輸入來源視為沒有按。</summary>
+    public interface IKitInputSource
+    {
+        bool MeleeHeld { get; }
+
+        bool ExclusivePressed { get; }
+    }
+
     /// <summary>
     /// 統一輸入（SDD §2.2、§3.2）。使用舊版 Input Manager，Player Settings 的
     /// Active Input Handling 必須是 Both。
@@ -33,6 +41,8 @@ namespace CyberInvasion
         [SerializeField] private KeyCode skillQKey = KeyCode.Q;
         [SerializeField] private KeyCode skillEKey = KeyCode.E;
         [SerializeField] private KeyCode skillRKey = KeyCode.R;
+        [Tooltip("專屬技能（FR-12）。")]
+        [SerializeField] private KeyCode exclusiveKey = KeyCode.F;
         [SerializeField] private KeyCode pauseKey = KeyCode.Escape;
 
 #if !ENABLE_LEGACY_INPUT_MANAGER
@@ -91,6 +101,26 @@ namespace CyberInvasion
         public bool FireHeld
         {
             get { return InputEnabled && (Source != null ? Source.FireHeld : ReadMouseButton(0)); }
+        }
+
+        /// <summary>按住右鍵：近戰（FR-12）。</summary>
+        public bool MeleeHeld
+        {
+            get
+            {
+                var kit = Source as IKitInputSource;
+                return InputEnabled && (Source != null ? kit != null && kit.MeleeHeld : ReadMouseButton(1));
+            }
+        }
+
+        /// <summary>F：專屬技能（FR-12）。</summary>
+        public bool ExclusivePressed
+        {
+            get
+            {
+                var kit = Source as IKitInputSource;
+                return InputEnabled && (Source != null ? kit != null && kit.ExclusivePressed : ReadKeyDown(exclusiveKey));
+            }
         }
 
         public bool DodgePressed

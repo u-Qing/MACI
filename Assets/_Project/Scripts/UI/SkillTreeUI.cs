@@ -7,6 +7,7 @@ namespace CyberInvasion
 {
     /// <summary>
     /// 技能樹畫面（FR-3.1、3.4、SDD §3.13），在關卡選擇場景中開啟。開啟期間 GameState = SkillTree。
+    /// 角色專屬戰鬥（HeroKits）啟用時改用 HeroSkillTree 的四分頁畫面，這裡只負責開關與狀態。
     /// 解鎖：SkillSystem.TryUnlock → 扣核心、存檔、刷新畫面（TC-SKL-01）；核心不足時顯示原因、不扣核心（TC-SKL-01）。
     /// </summary>
     public class SkillTreeUI : MonoBehaviour
@@ -21,10 +22,22 @@ namespace CyberInvasion
 
         private readonly List<SkillNodeView> _views = new List<SkillNodeView>();
         private SkillSystem _subscribed;
+        private HeroSkillTree _heroes;
 
         public bool IsOpen
         {
-            get { return panel != null && panel.activeSelf; }
+            get { return panel != null && panel.activeSelf || HeroesOpen; }
+        }
+
+        private bool HeroesOpen
+        {
+            get { return _heroes != null && _heroes.gameObject.activeSelf; }
+        }
+
+        /// <summary>角色技能樹；沒有開過或沒有啟用時為 null。</summary>
+        internal HeroSkillTree Heroes
+        {
+            get { return _heroes; }
         }
 
         private void Awake()
@@ -57,6 +70,23 @@ namespace CyberInvasion
                 return;
             }
 
+            if (HeroKits.Active)
+            {
+                if (_heroes == null)
+                {
+                    _heroes = HeroSkillTree.Create(this, panel.transform.parent);
+                }
+
+                _heroes.Open();
+                Subscribe();
+                if (GameStateManager.Instance != null)
+                {
+                    GameStateManager.Instance.SetState(GameState.SkillTree);
+                }
+
+                return;
+            }
+
             panel.SetActive(true);
             Subscribe();
             Build();
@@ -69,9 +99,14 @@ namespace CyberInvasion
 
         public void Close()
         {
-            if (panel == null || !panel.activeSelf)
+            if (!IsOpen)
             {
                 return;
+            }
+
+            if (_heroes != null)
+            {
+                _heroes.Hide();
             }
 
             panel.SetActive(false);
@@ -167,6 +202,12 @@ namespace CyberInvasion
 
         private void RefreshAll()
         {
+            if (HeroesOpen)
+            {
+                _heroes.Refresh();
+                return;
+            }
+
             SkillSystem skills = SkillSystem.Instance;
             foreach (SkillNodeView view in _views)
             {

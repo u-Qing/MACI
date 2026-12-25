@@ -29,7 +29,7 @@ namespace CyberInvasion
 
         public abstract void TickBehaviour(float deltaTime);
 
-        /// <summary>到玩家的向量；沒有玩家時回傳 false。</summary>
+        /// <summary>到玩家的向量；沒有玩家時回傳 false。幻影的分身在場上時，改成到分身的向量。</summary>
         protected bool TryGetToTarget(out Vector2 toTarget)
         {
             PlayerController target = Owner.Target;
@@ -39,7 +39,7 @@ namespace CyberInvasion
                 return false;
             }
 
-            toTarget = (Vector2)target.transform.position - Owner.Position;
+            toTarget = (Lure.Active ? Lure.Position : (Vector2)target.transform.position) - Owner.Position;
             return true;
         }
     }

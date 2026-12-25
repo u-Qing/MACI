@@ -3,15 +3,15 @@ using UnityEngine;
 
 namespace CyberInvasion
 {
-    /// <summary>找出飛行中的敵方子彈。子彈沒有碰撞體，不能用 Physics2D 查；只在閃避與施放技能的瞬間呼叫，不每幀執行。</summary>
+    /// <summary>找出飛行中的敵方子彈。子彈沒有碰撞體，不能用 Physics2D 查，所以由 Projectile 自己登記；可以每幀呼叫。</summary>
     public static class BulletQuery
     {
         public static void Collect(List<Projectile> result)
         {
             result.Clear();
-            foreach (Projectile bullet in Object.FindObjectsByType<Projectile>(FindObjectsSortMode.None))
+            foreach (Projectile bullet in Projectile.Hostile)
             {
-                if (bullet.IsFlying && bullet.gameObject.layer == GameLayers.EnemyBullet)
+                if (bullet != null && bullet.IsFlying)
                 {
                     result.Add(bullet);
                 }

@@ -205,19 +205,23 @@ namespace CyberInvasion.EditorTools
             Key(row, "KeyA", "A", ML, 48f, 0f, 44f);
             Key(row, "KeyS", "S", ML, 96f, 0f, 44f);
             Key(row, "KeyD", "D", ML, 144f, 0f, 44f);
-            Txt(row, "LabelMove", "移動", 26f, ML, 200f, 0f, 90f, 40f, "L", Bright);
-            Pic(row, "MouseAim", "key_mouse", ML, 300f, 0f, 52f, 52f, White);
-            Txt(row, "LabelAim", "瞄準", 26f, ML, 362f, 0f, 90f, 40f, "L", Bright);
-            Pic(row, "MouseFire", "key_mouse_left", ML, 462f, 0f, 52f, 52f, White);
-            Txt(row, "LabelFire", "射擊", 26f, ML, 524f, 0f, 90f, 40f, "L", Bright);
-            Key(row, "KeySpace", "Space", ML, 626f, 0f, 120f);
-            Txt(row, "LabelDodge", "閃避", 26f, ML, 758f, 0f, 90f, 40f, "L", Bright);
-            Key(row, "KeyQ", "Q", ML, 862f, 0f, 44f);
-            Key(row, "KeyE", "E", ML, 910f, 0f, 44f);
-            Key(row, "KeyR", "R", ML, 958f, 0f, 44f);
-            Txt(row, "LabelSkill", "技能", 26f, ML, 1014f, 0f, 90f, 40f, "L", Bright);
-            Key(row, "KeyEsc", "Esc", ML, 1118f, 0f, 84f);
-            Txt(row, "LabelPause", "暫停／返回", 26f, ML, 1214f, 0f, 200f, 40f, "L", Bright);
+            Txt(row, "LabelMove", "移動", 26f, ML, 198f, 0f, 64f, 40f, "L", Bright);
+            Pic(row, "MouseAim", "key_mouse", ML, 274f, 0f, 52f, 52f, White);
+            Txt(row, "LabelAim", "瞄準", 26f, ML, 332f, 0f, 64f, 40f, "L", Bright);
+            Pic(row, "MouseFire", "key_mouse_left", ML, 408f, 0f, 52f, 52f, White);
+            Txt(row, "LabelFire", "射擊", 26f, ML, 466f, 0f, 64f, 40f, "L", Bright);
+            Key(row, "KeyMelee", "右鍵", ML, 542f, 0f, 78f);
+            Txt(row, "LabelMelee", "近戰", 26f, ML, 630f, 0f, 64f, 40f, "L", Bright);
+            Key(row, "KeySpace", "Space", ML, 706f, 0f, 110f);
+            Txt(row, "LabelDodge", "閃避", 26f, ML, 826f, 0f, 64f, 40f, "L", Bright);
+            Key(row, "KeyF", "F", ML, 902f, 0f, 44f);
+            Txt(row, "LabelExclusive", "專屬技能", 26f, ML, 956f, 0f, 112f, 40f, "L", Bright);
+            Key(row, "KeyQ", "Q", ML, 1080f, 0f, 44f);
+            Key(row, "KeyE", "E", ML, 1128f, 0f, 44f);
+            Key(row, "KeyR", "R", ML, 1176f, 0f, 44f);
+            Txt(row, "LabelSkill", "技能", 26f, ML, 1230f, 0f, 64f, 40f, "L", Bright);
+            Key(row, "KeyEsc", "Esc", ML, 1306f, 0f, 78f);
+            Txt(row, "LabelPause", "暫停", 26f, ML, 1394f, 0f, 100f, 40f, "L", Bright);
         }
 
         private static void SettingsLayout(Transform panel)
@@ -255,21 +259,25 @@ namespace CyberInvasion.EditorTools
             Pic(panel, "Divider", "", MC, 0f, 34f, 1120f, 2f, CyanSoft);
             Pic(panel, "ControlsIcon", "ic_keyboard", MC, -530f, -14f, 52f, 52f, Cyan);
             Txt(panel, "ControlsTitle", "操作方式（固定鍵位）", 34f, MC, -260f, -14f, 460f, 60f, "L", Bright);
-            Transform keys = Node(panel, "Controls", MC, 0f, -178f, 1080f, 210f);
-            Key(keys, "KeyWasd", "W A S D", TL, 0f, -6f, 170f);
-            Txt(keys, "LabelMove", "移動，共八個方向", 28f, TL, 196f, -6f, 340f, 52f, "L", Bright);
-            Pic(keys, "MouseAim", "key_mouse", TL, 48f, -74f, 60f, 60f, White);
-            Txt(keys, "LabelAim", "瞄準", 28f, TL, 196f, -76f, 340f, 52f, "L", Bright);
-            Pic(keys, "MouseFire", "key_mouse_left", TL, 48f, -144f, 60f, 60f, White);
-            Txt(keys, "LabelFire", "按住左鍵連射", 28f, TL, 196f, -146f, 340f, 52f, "L", Bright);
-            Key(keys, "KeySpace", "Space", TL, 560f, -6f, 170f);
-            Txt(keys, "LabelDodge", "閃避，衝刺時無敵", 28f, TL, 756f, -6f, 340f, 52f, "L", Bright);
-            Key(keys, "KeyQ", "Q", TL, 560f, -76f, 52f);
-            Key(keys, "KeyE", "E", TL, 619f, -76f, 52f);
-            Key(keys, "KeyR", "R", TL, 678f, -76f, 52f);
-            Txt(keys, "LabelSkill", "主動技能", 28f, TL, 756f, -76f, 340f, 52f, "L", Bright);
-            Key(keys, "KeyEsc", "Esc", TL, 560f, -146f, 170f);
-            Txt(keys, "LabelPause", "暫停、返回上一頁", 28f, TL, 756f, -146f, 340f, 52f, "L", Bright);
+            Transform keys = Node(panel, "Controls", MC, 0f, -196f, 1080f, 256f);
+            Key(keys, "KeyWasd", "W A S D", TL, 0f, -4f, 170f);
+            Txt(keys, "LabelMove", "移動，共八個方向", 28f, TL, 196f, -4f, 340f, 52f, "L", Bright);
+            Pic(keys, "MouseAim", "key_mouse", TL, 56f, -66f, 56f, 56f, White);
+            Txt(keys, "LabelAim", "瞄準", 28f, TL, 196f, -68f, 340f, 52f, "L", Bright);
+            Pic(keys, "MouseFire", "key_mouse_left", TL, 56f, -130f, 56f, 56f, White);
+            Txt(keys, "LabelFire", "按住左鍵連射", 28f, TL, 196f, -132f, 340f, 52f, "L", Bright);
+            Key(keys, "KeyMelee", "右鍵", TL, 0f, -196f, 170f);
+            Txt(keys, "LabelMelee", "按住右鍵近戰", 28f, TL, 196f, -196f, 340f, 52f, "L", Bright);
+            Key(keys, "KeySpace", "Space", TL, 560f, -4f, 170f);
+            Txt(keys, "LabelDodge", "閃避，衝刺時無敵", 28f, TL, 756f, -4f, 340f, 52f, "L", Bright);
+            Key(keys, "KeyF", "F", TL, 560f, -68f, 170f);
+            Txt(keys, "LabelExclusive", "專屬技能，不用解鎖", 28f, TL, 756f, -68f, 340f, 52f, "L", Bright);
+            Key(keys, "KeyQ", "Q", TL, 560f, -132f, 52f);
+            Key(keys, "KeyE", "E", TL, 619f, -132f, 52f);
+            Key(keys, "KeyR", "R", TL, 678f, -132f, 52f);
+            Txt(keys, "LabelSkill", "技能樹的主動技能", 28f, TL, 756f, -132f, 340f, 52f, "L", Bright);
+            Key(keys, "KeyEsc", "Esc", TL, 560f, -196f, 170f);
+            Txt(keys, "LabelPause", "暫停、返回上一頁", 28f, TL, 756f, -196f, 340f, 52f, "L", Bright);
 
             Btn(panel, "Back", "返回", "ic_back", MC, 0f, -396f, 420f, 78f, "ui_button", 34f);
             Btn(panel, "Reset", "清除進度", "ic_trash", MC, 412f, -404f, 320f, 58f, "ui_button", 23f);
@@ -344,16 +352,16 @@ namespace CyberInvasion.EditorTools
 
         private static void AchievementLayout(Transform page)
         {
-            for (int c = 0; c < 2; c++)
+            int count = Achievements.All.Length;
+            int rows = (count + 1) / 2;
+            float step = Mathf.Min(108f, 648f / rows); // 頁面高 640，成就變多時每列縮小
+            for (int i = 0; i < count; i++)
             {
-                for (int r = 0; r < 6; r++)
-                {
-                    Transform item = Panel(page, "Item" + (c * 6 + r), TL, c * 866f, r * -108f, 846f, 98f, Deep, "#3DEBFF40");
-                    Pic(item, "Icon", "ic_trophy", ML, 24f, 0f, 58f, 58f, Gold);
-                    Txt(item, "Name", "第一個錯誤", 29f, ML, 106f, 18f, 480f, 42f, "LB", Bright);
-                    Txt(item, "Text", "擊敗第一隻怪物", 22f, ML, 106f, -20f, 540f, 34f, "L", Muted);
-                    Txt(item, "Progress", "42 / 100", 26f, MR, -28f, 0f, 190f, 50f, "R", Gold);
-                }
+                Transform item = Panel(page, "Item" + i, TL, i / rows * 866f, i % rows * -step, 846f, step - 10f, Deep, "#3DEBFF40");
+                Pic(item, "Icon", "ic_trophy", ML, 24f, 0f, step * 0.54f, step * 0.54f, Gold);
+                Txt(item, "Name", "第一個錯誤", step * 0.27f, ML, 106f, step * 0.17f, 480f, step * 0.39f, "LB", Bright);
+                Txt(item, "Text", "擊敗第一隻怪物", step * 0.21f, ML, 106f, step * -0.19f, 540f, step * 0.32f, "L", Muted);
+                Txt(item, "Progress", "42 / 100", 26f, MR, -28f, 0f, 190f, step * 0.46f, "R", Gold);
             }
         }
 

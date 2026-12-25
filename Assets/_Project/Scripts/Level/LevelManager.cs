@@ -459,6 +459,7 @@ namespace CyberInvasion
             if (save != null)
             {
                 newBest = save.Data.RecordClear(levelId, result, Mathf.CeilToInt(seconds));
+                KitRecords.RecordClear(save.Data, HeroRoster.Current);
                 if (!DailyChallenge.Active)
                 {
                     ThreatLevel.RecordClear(save.Data, levelId, firstClear); // 每日挑戰的等級不受解鎖限制，不能拿來開放下一級

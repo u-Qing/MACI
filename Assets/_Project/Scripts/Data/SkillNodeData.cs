@@ -46,7 +46,10 @@ namespace CyberInvasion
         FireRate,
 
         /// <summary>輕量化（value = 移動速度加成比例）。</summary>
-        MoveSpeed
+        MoveSpeed,
+
+        /// <summary>角色自己的技能（FR-12）：由 HeroKit 依 id 執行，內容在 HeroSkills。</summary>
+        Kit
     }
 
     /// <summary>

@@ -28,7 +28,7 @@ namespace CyberInvasion
             new StoryPage("story_open_1", "同一張網路", "整座城市接在同一個核心上。\n電梯、路燈、醫院，都聽它的指令。"),
             new StoryPage("story_open_2", "沒有人建立的帳號", "某天深夜，核心裡多了一個帳號：root_genesis。\n從那之後，程式錯誤開始長出身體。"),
             new StoryPage("story_open_3", "賽博入侵", "怪物從高架橋一路佔領到伺服器塔。\n牠們每一隻，都是一種真實的資安攻擊。"),
-            new StoryPage("story_open_4", "賽博獵手", "你是最後一個還能登入的人。\n帶上光束槍，把權限一關一關搶回來。")
+            new StoryPage("story_open_4", "最後一個連線", "其他三個人的帳號都被鎖住了，只剩你還能登入。\n把權限一關一關搶回來，再把他們接回來。")
         };
 
         public static readonly StoryPage[] Ending =

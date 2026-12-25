@@ -34,7 +34,11 @@ namespace CyberInvasion
             }
 
             _pending = false;
-            AudioManager.PlaySfx(sound);
+            if (sound != Sfx.Shoot || PlayerController.Instance == null || PlayerController.Instance.Kit == null)
+            {
+                AudioManager.PlaySfx(sound); // 角色專屬戰鬥的射擊聲由 PlayerKit 播放，一次射擊只有一聲
+            }
+
             if (Spawned != null)
             {
                 Spawned(sound);

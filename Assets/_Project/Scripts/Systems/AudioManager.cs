@@ -40,6 +40,8 @@ namespace CyberInvasion
         private readonly AudioSource[] _music = new AudioSource[2];
         private readonly float[] _weight = new float[2];
         private readonly AudioSource[] _voices = new AudioSource[Voices];
+        private readonly System.Collections.Generic.Dictionary<string, AudioClip> _heroClips = new System.Collections.Generic.Dictionary<string, AudioClip>();
+        private readonly System.Collections.Generic.Dictionary<string, float> _heroPlayed = new System.Collections.Generic.Dictionary<string, float>();
         private float[] _lastPlayed = new float[0];
         private int _nextVoice;
         private int _activeMusic;
@@ -285,29 +287,67 @@ namespace CyberInvasion
             }
 
             float now = Time.unscaledTime;
-            if (now - _lastPlayed[index] < minInterval)
-            {
-                return;
-            }
-
-            float volume = sfxVolume * Gain(SfxVolume) * Gain(MasterVolume);
-            if (volume <= 0f)
+            if (now - _lastPlayed[index] < minInterval || !PlayClip(clip, VariesPitch(sound)))
             {
                 return;
             }
 
             _lastPlayed[index] = now;
+            if (SfxPlayed != null)
+            {
+                SfxPlayed(sound);
+            }
+        }
+
+        /// <summary>播放角色音效 Resources/HeroSfx/{file}（FR-12）；沒有音檔時用 fallback 代替。</summary>
+        public static void PlayHero(string file, Sfx fallback)
+        {
+            if (Instance != null)
+            {
+                Instance.PlayNamed(file, fallback);
+            }
+        }
+
+        private void PlayNamed(string file, Sfx fallback)
+        {
+            AudioClip clip;
+            if (!_heroClips.TryGetValue(file, out clip))
+            {
+                clip = Resources.Load<AudioClip>("HeroSfx/" + file);
+                _heroClips[file] = clip;
+            }
+
+            if (clip == null)
+            {
+                Play(fallback);
+                return;
+            }
+
+            float last;
+            float now = Time.unscaledTime;
+            if ((!_heroPlayed.TryGetValue(file, out last) || now - last >= minInterval) && PlayClip(clip, true))
+            {
+                _heroPlayed[file] = now;
+            }
+        }
+
+        /// <summary>用下一個聲道播放；音量是 0 時不播，回傳 false。</summary>
+        private bool PlayClip(AudioClip clip, bool varyPitch)
+        {
+            float volume = sfxVolume * Gain(SfxVolume) * Gain(MasterVolume);
+            if (volume <= 0f)
+            {
+                return false;
+            }
+
             AudioSource voice = _voices[_nextVoice];
             _nextVoice = (_nextVoice + 1) % _voices.Length;
             voice.Stop();
             voice.clip = clip;
             voice.volume = volume;
-            voice.pitch = VariesPitch(sound) ? UnityEngine.Random.Range(0.94f, 1.06f) : 1f;
+            voice.pitch = varyPitch ? UnityEngine.Random.Range(0.94f, 1.06f) : 1f;
             voice.Play();
-            if (SfxPlayed != null)
-            {
-                SfxPlayed(sound);
-            }
+            return true;
         }
 
         private AudioClip ClipOf(Sfx sound)
@@ -342,6 +382,11 @@ namespace CyberInvasion
 
         private void HandleCast(int slot)
         {
+            if (PlayerController.Instance != null && PlayerController.Instance.Kit != null)
+            {
+                return; // 角色自己的 Q、E、R 由 PlayerKit 播放
+            }
+
             Play(slot == 0 ? Sfx.Shockwave : (slot == 1 ? Sfx.Shield : Sfx.Overload));
         }
 
@@ -381,21 +426,7 @@ namespace CyberInvasion
         private static int CountUnlocked()
         {
             SkillSystem system = SkillSystem.Instance;
-            if (system == null || system.Nodes == null)
-            {
-                return 0;
-            }
-
-            int count = 0;
-            foreach (SkillNodeData node in system.Nodes)
-            {
-                if (node != null && system.IsUnlocked(node.id))
-                {
-                    count++;
-                }
-            }
-
-            return count;
+            return system != null ? system.UnlockedCount : 0;
         }
 
         /// <summary>閃避沒有事件，所以觀察狀態的變化。</summary>

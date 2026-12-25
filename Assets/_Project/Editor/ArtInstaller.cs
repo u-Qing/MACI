@@ -576,6 +576,7 @@ namespace CyberInvasion.EditorTools
             string[] additions =
             {
                 "角色、怪物、場景、介面與技能圖示｜第 14 組，以 Claude（AI）協助繪製｜Art/Game、Resources/SkillIcons｜自製",
+                "四名角色的造型設計稿｜第 14 組，以 PixAI、Gemini（AI）生成後修改｜遊戲中的角色圖依設計稿重新繪製｜未直接放入遊戲",
                 "背景音樂 4 首、音效 " + (SfxFiles.Length + ExtraArtInstaller.SoundCount) + " 個｜第 14 組，以 Claude（AI）編寫程式合成｜audio_source/synth.py｜自製"
             };
             foreach (CreditsSection section in credits.sections)

@@ -209,7 +209,7 @@ namespace CyberInvasion
         private void Open(PlayerController player)
         {
             _offer.Clear();
-            _offer.AddRange(PerkRules.Draw(PerkRules.All, _taken, ContextOf(player), PerkRules.Choices, _random));
+            _offer.AddRange(PerkRules.Draw(HeroKits.Active ? KitPerks.For(HeroRoster.Current) : (IList<Perk>)PerkRules.All, _taken, ContextOf(player), PerkRules.Choices, _random));
             if (_offer.Count == 0)
             {
                 return;
@@ -274,7 +274,7 @@ namespace CyberInvasion
                 if (skill != null && skill.type == SkillType.Active && skills.IsUnlocked(skill.id))
                 {
                     context.HasActiveSkill = true;
-                    context.HasShockwave |= skill.effect == SkillEffect.Shockwave;
+                    context.HasShockwave |= skill.effect == SkillEffect.Shockwave || skill.effect == SkillEffect.Kit && skill.slot == 0;
                 }
             }
 

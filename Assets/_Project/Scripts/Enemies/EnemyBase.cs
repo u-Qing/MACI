@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -20,7 +21,10 @@ namespace CyberInvasion
         [Tooltip("開發版在 Console 記錄進入 Hurt 的時間（TC-HIT-02 驗收用）。")]
         [SerializeField] private bool logHurt;
 
+        private static readonly List<EnemyBase> Present = new List<EnemyBase>();
+
         private readonly StateMachine _fsm = new StateMachine();
+        private EnemyStatus _status;
         private Rigidbody2D _body;
         private Hitbox _hitbox;
         private Collider2D[] _colliders = new Collider2D[0];
@@ -84,13 +88,19 @@ namespace CyberInvasion
             get { return _body != null ? _body.position : (Vector2)transform.position; }
         }
 
-        /// <summary>目前要追擊的玩家；玩家死亡或不存在時為 null。</summary>
+        /// <summary>場上所有啟用中的怪物，包含正在出現與剛被擊敗的。</summary>
+        public static IReadOnlyList<EnemyBase> All
+        {
+            get { return Present; }
+        }
+
+        /// <summary>目前要追擊的玩家；玩家死亡、不存在或暫時找不到（Lure）時為 null。</summary>
         public PlayerController Target
         {
             get
             {
                 PlayerController player = PlayerController.Instance;
-                return player != null && player.IsAlive ? player : null;
+                return player != null && player.IsAlive && !Lure.Hidden ? player : null;
             }
         }
 
@@ -137,9 +147,30 @@ namespace CyberInvasion
             _die = new DieState(this);
         }
 
+        private void OnEnable()
+        {
+            Present.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            Present.Remove(this);
+        }
+
         private void Start()
         {
             _fsm.ChangeState(_spawning);
+        }
+
+        /// <summary>角色技能造成的暈眩、減速與推開；第一次使用時建立。</summary>
+        public EnemyStatus Affect()
+        {
+            if (_status == null)
+            {
+                _status = gameObject.AddComponent<EnemyStatus>();
+            }
+
+            return _status;
         }
 
         private void Update()
@@ -169,7 +200,8 @@ namespace CyberInvasion
 
         private void FixedUpdate()
         {
-            Rb2DCompat.SetVelocity(_body, _dead ? Vector2.zero : _desiredVelocity);
+            Vector2 push = _status != null ? _status.Push : Vector2.zero;
+            Rb2DCompat.SetVelocity(_body, _dead ? Vector2.zero : _desiredVelocity + push);
         }
 
         public int TakeDamage(int amount)
@@ -178,6 +210,8 @@ namespace CyberInvasion
             {
                 return 0;
             }
+
+            amount = EnemyStatus.Scale(_status, amount);
 
             amount = EnemyModifiers.FilterDamage(this, amount); // 詞綴護盾與金色票證
             if (amount <= 0)
@@ -210,7 +244,8 @@ namespace CyberInvasion
         /// <summary>行為元件設定移動速度（每幀覆寫）。威脅等級只加快走路，不改衝刺與撲擊。</summary>
         public void SetDesiredVelocity(Vector2 velocity)
         {
-            _desiredVelocity = ThreatLevel.ScaleWalk(EnemyModifiers.ScaleWalk(this, velocity, data.moveSpeed), data.moveSpeed);
+            _desiredVelocity = ThreatLevel.ScaleWalk(EnemyModifiers.ScaleWalk(this, velocity, data.moveSpeed), data.moveSpeed) *
+                               (_status != null ? _status.Speed : 1f);
         }
 
         /// <summary>立刻死亡（測試或關卡重置用）。</summary>
@@ -340,6 +375,11 @@ namespace CyberInvasion
             public override void Tick(float deltaTime)
             {
                 Owner._desiredVelocity = Vector2.zero;
+                if (Owner._status != null && Owner._status.Stunned)
+                {
+                    return;
+                }
+
                 foreach (EnemyBehaviour behaviour in Owner._behaviours)
                 {
                     if (behaviour != null && behaviour.enabled)

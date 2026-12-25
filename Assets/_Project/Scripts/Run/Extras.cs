@@ -3,7 +3,7 @@ using UnityEngine;
 namespace CyberInvasion
 {
     /// <summary>
-    /// 重玩玩法（FR-10）的總開關：精準閃避、三選一強化、威脅等級、隨機波次、第 3、4 關守關者、連殺加成、硬直加傷、成就晶片、挑戰規則、每日挑戰、SS 評級、無盡模式與 Boss 連戰、每關任務、輕鬆模式、失敗原因、停電區、隨機掩體、外觀。
+    /// 重玩玩法（FR-10）的總開關：精準閃避、三選一強化、威脅等級、隨機波次、第 3、4 關守關者、連殺加成、硬直加傷、成就晶片、挑戰規則、每日挑戰、SS 評級、無盡模式與 Boss 連戰、每關任務、輕鬆模式、失敗原因、停電區、隨機掩體、外觀、角色專屬戰鬥。
     /// 某一項有問題時，把對應的欄位改成 false 就會整項關閉，其他程式不用改。
     /// 自動測試工具操作玩家時預設全部關閉，驗收數值才會和 SRS §3 相同；
     /// 要連同這些玩法一起測，測試計畫加上 extras（可再加 threat:等級）。
@@ -60,6 +60,9 @@ namespace CyberInvasion
 
         /// <summary>用晶片購買外觀；關閉後恢復原本的外觀，買過的紀錄保留。</summary>
         public static bool Cosmetics = true;
+
+        /// <summary>每名角色自己的遠攻、近戰、專屬技能與技能樹（FR-12）；關閉後回到共用的射擊與技能樹。自動測試另外由 HeroKits 控制。</summary>
+        public static bool Kits = true;
 
         /// <summary>自動測試期間也啟用。</summary>
         public static bool AllowInTests { get; set; }

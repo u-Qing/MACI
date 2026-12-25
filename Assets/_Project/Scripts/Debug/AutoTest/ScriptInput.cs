@@ -4,12 +4,16 @@ using UnityEngine;
 namespace CyberInvasion
 {
     /// <summary>腳本輸入：量測工具指定移動、瞄準與按鍵；沒有指定時站著不動、瞄準正上方，不受實際滑鼠影響。</summary>
-    internal sealed class ScriptInput : IInputSource
+    internal sealed class ScriptInput : IInputSource, IKitInputSource
     {
         public Vector2 Direction;
         public bool Fire;
         public bool Dodge;
         public bool Pause;
+
+        /// <summary>按住右鍵（近戰）與按下 F（專屬技能）；F 用完要自己放開。</summary>
+        public bool Melee;
+        public bool Exclusive;
 
         /// <summary>0 = Q、1 = E、2 = R；-1 表示沒有按。</summary>
         public int Skill = -1;
@@ -60,6 +64,16 @@ namespace CyberInvasion
             return slot == Skill;
         }
 
+        public bool MeleeHeld
+        {
+            get { return Melee; }
+        }
+
+        public bool ExclusivePressed
+        {
+            get { return Exclusive; }
+        }
+
         public bool PausePressed
         {
             get { return Pause; }
@@ -72,6 +86,8 @@ namespace CyberInvasion
             Fire = false;
             Dodge = false;
             Pause = false;
+            Melee = false;
+            Exclusive = false;
             Skill = -1;
         }
     }

@@ -10,6 +10,11 @@ namespace CyberInvasion
     {
         public static float Value(SkillNodeData skill, int level)
         {
+            if (skill != null && skill.effect == SkillEffect.Kit)
+            {
+                return HeroSkills.Value(skill, level);
+            }
+
             int extra = Mathf.Max(0, level - 1);
             if (skill == null || extra == 0)
             {
@@ -37,6 +42,11 @@ namespace CyberInvasion
                 return 0f;
             }
 
+            if (skill.effect == SkillEffect.Kit)
+            {
+                return HeroSkills.Cooldown(skill, level);
+            }
+
             int extra = Mathf.Max(0, level - 1);
             return skill.effect == SkillEffect.Shockwave ? skill.cooldown : skill.cooldown * (1f - 0.1f * extra);
         }
@@ -47,6 +57,11 @@ namespace CyberInvasion
             if (skill == null)
             {
                 return string.Empty;
+            }
+
+            if (skill.effect == SkillEffect.Kit)
+            {
+                return HeroSkills.Describe(skill, level);
             }
 
             float value = Value(skill, level);

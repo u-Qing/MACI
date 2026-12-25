@@ -72,7 +72,8 @@ namespace CyberInvasion
         {
             _shots++;
             Vector2 center = Owner.Position;
-            Vector2 direction = EnemyAim.Lead(center, Owner.Target, BulletSpeed, _shots % 2 == 0 ? lead : 0f).normalized;
+            Vector2 direction = (Lure.Active ? Lure.Position - center
+                : EnemyAim.Lead(center, Owner.Target, BulletSpeed, _shots % 2 == 0 ? lead : 0f)).normalized;
             if (_canFan)
             {
                 int side = _shots % 3 == 0 ? 1 : 0;

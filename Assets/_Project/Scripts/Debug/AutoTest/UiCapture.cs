@@ -118,6 +118,7 @@ namespace CyberInvasion
             yield return Shot("12_失敗結算", 1.5f);
             yield return Replay();
             yield return Extra();
+            yield return Kits();
             Debug.Log("[UI] 完成 " + Screen.width + "x" + Screen.height + "：" + _shots + " 張，問題 " + _problems + " 項");
             TestSave.Restore();
             Destroy(gameObject);
@@ -160,6 +161,47 @@ namespace CyberInvasion
             }
 
             ThreatLevel.Select(0);
+        }
+
+        /// <summary>角色專屬戰鬥（FR-12）：選擇角色、四棵技能樹、每名角色在關卡中的技能列、揮擊與專屬技能。</summary>
+        private IEnumerator Kits()
+        {
+            HeroKits.AllowInTests = true;
+            SkillSystem.Instance.Reload();
+            ResourceSystem.Instance.GrantCores(200);
+            ResourceSystem.Instance.GrantChips(10);
+            yield return Go(GameStateManager.LevelSelectScene);
+            HeroPicker.Instance.Open();
+            yield return Shot("40_選擇角色_專屬", 0.3f);
+            HeroPicker.Instance.Close();
+            FindAnyObjectByType<LevelSelectUI>().OpenSkillTree();
+            HeroSkillTree tree = FindAnyObjectByType<SkillTreeUI>().Heroes;
+            SkillSystem.Instance.TryUnlock("agent_pulse");
+            SkillSystem.Instance.TryUnlock("agent_backup");
+            SkillSystem.Instance.TryUnlock("agent_armor");
+            foreach (Hero hero in HeroRoster.All)
+            {
+                tree.Show(hero);
+                yield return Shot("41_技能樹_" + hero.Name, 0.3f);
+            }
+
+            FindAnyObjectByType<SkillTreeUI>().Close();
+            foreach (Hero hero in HeroRoster.All)
+            {
+                HeroRoster.Select(SaveSystem.Instance.Data, hero);
+                yield return Go("Level1");
+                PlayerKit kit = PlayerController.Instance.Kit;
+                yield return Shot("42_進場_" + hero.Name, 1.5f);
+                kit.Melee.Tick(0f, true, false); // 揮一下，之後由 PlayerKit 接著播完
+                yield return Shot("43_近戰_" + hero.Name, kit.MeleeSeconds * 0.4f);
+                yield return new WaitForSecondsRealtime(kit.MeleeSeconds);
+                kit.TryExclusive();
+                yield return Shot("44_專屬技能_" + hero.Name, 0.15f);
+            }
+
+            HeroRoster.Select(SaveSystem.Instance.Data, HeroRoster.Default);
+            HeroKits.AllowInTests = false;
+            SkillSystem.Instance.Reload();
         }
 
         /// <summary>n2–n7 新增的畫面：挑戰視窗、角色、外觀、輕鬆模式、岔路、停電區、失敗原因與競技場。</summary>

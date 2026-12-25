@@ -2,6 +2,31 @@ using UnityEngine;
 
 namespace CyberInvasion
 {
+    /// <summary>只改變某一名角色攻擊方式的強化（FR-12.5）。</summary>
+    [System.Flags]
+    public enum KitPerk
+    {
+        None = 0,
+
+        /// <summary>權限接管可以存 2 次。</summary>
+        DoubleOverride = 1,
+
+        /// <summary>每 4 發就有同步彈。</summary>
+        HighSync = 2,
+
+        /// <summary>分身的爆炸傷害加倍，半徑 +1。</summary>
+        GhostPacket = 4,
+
+        /// <summary>「開門」多衝 3 單位，途中可以轉彎一次。</summary>
+        DoubleDoor = 8,
+
+        /// <summary>同時鎖定 2 個目標。</summary>
+        DoubleLock = 16,
+
+        /// <summary>瞄準彈擊敗怪物後，下一發也是瞄準彈。</summary>
+        ColdShot = 32
+    }
+
     /// <summary>
     /// 只在這一場有效的玩家加成（FR-10.1、10.2），由三選一強化與精準閃避修改。
     /// 和技能樹的倍率分開相乘，離開關卡就消失；沒有強化時全部是 1 或 0，數值和原本完全相同。
@@ -46,6 +71,17 @@ namespace CyberInvasion
 
         /// <summary>衝擊波同時清掉範圍內的敵方子彈。</summary>
         public bool PurgeBullets { get; set; }
+
+        /// <summary>近戰的傷害與速度（FR-12）。</summary>
+        public float MeleeDamage { get; set; } = 1f;
+
+        public float MeleeSpeed { get; set; } = 1f;
+
+        /// <summary>專屬技能（F）的冷卻。</summary>
+        public float ExclusiveCooldown { get; set; } = 1f;
+
+        /// <summary>拿到的角色專屬強化。</summary>
+        public KitPerk KitPerks { get; set; }
 
         /// <summary>通關時多得的晶片。</summary>
         public int BonusChips { get; set; }

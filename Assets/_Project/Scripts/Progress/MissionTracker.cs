@@ -79,6 +79,7 @@ namespace CyberInvasion
 
         public MissionStats Stats()
         {
+            PlayerKit kit = PlayerController.Instance != null ? PlayerController.Instance.Kit : null;
             RunTally tally = RunStats.Instance != null ? RunStats.Instance.Tally : null;
             return new MissionStats
             {
@@ -88,7 +89,9 @@ namespace CyberInvasion
                 Accuracy = tally != null ? Mathf.FloorToInt(tally.Accuracy * 100f) : 0,
                 BestStreak = tally != null ? tally.BestStreak : 0,
                 PerfectDodges = PerfectDodge.Instance != null ? PerfectDodge.Instance.Count : 0,
-                SkillsUsed = _skills
+                SkillsUsed = _skills,
+                MeleeKills = kit != null ? kit.MeleeKills : 0,
+                ExclusiveUses = kit != null ? kit.ExclusiveUses : 0
             };
         }
 

@@ -169,6 +169,21 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>換成另一個表情，並跟著這一格的頭移動；要在 Animate 之後呼叫。</summary>
+        /// <param name="head">頭的位移（x、y）與轉動角度（z）。</param>
+        /// <param name="lookGain">看向準星的幅度，lookRange 的倍數。</param>
+        protected void ShowFace(Sprite expression, Vector3 head, Vector2 lookGain)
+        {
+            if (face == null || expression == null)
+            {
+                return;
+            }
+
+            face.sprite = expression;
+            face.transform.localPosition = new Vector3(head.x + _look.x * lookGain.x, head.y + _look.y * lookGain.y, 0f);
+            face.transform.localRotation = Quaternion.Euler(0f, 0f, head.z);
+        }
+
         /// <summary>每幀最後呼叫：臉與閃白跟著 Body 的顯示、顏色與左右翻轉。</summary>
         protected void SyncLayers(bool showFace, Color faceTint)
         {

@@ -30,5 +30,9 @@
 | Resources/Cosmetics（138） | 三種角色配色 132 張、子彈 6 張；程式 `art_source/extras.py` | 2026-12-23 |
 | Resources/UI/ex_*（13）、PerkIcons（12）、Fx（1） | 按鈕與規則圖示、強化圖示、掩體痕跡；程式 `art_source/extras.py` | 2026-12-23 |
 | Resources/Sfx（13） | 停電、復電、購買、換裝、精準閃避、強化、守關者、岔路、傳送、連殺、任務、新紀錄；程式 `audio_source/extras.py` | 2026-12-23 |
+| Resources/Characters（52，取代 38）、Cosmetics 角色配色（144，取代 132） | 四名角色改為新造型，加上近戰姿勢、槍、近戰武器與子彈；程式 `art_source/human_heroes.py`、`gear.py` | 2026-12-24 |
+| Resources/Characters（8）、Cosmetics（24）的 `acts_front`、`acts_side` | 四名角色的動作總圖（A 正面、B 側身，各 88 格），原色與三種配色；程式 `art_source/frames.py`、`acts.py`、`styles.py` | 2026-12-24 |
+| Resources/SkillIcons（68）、Fx（14） | 四名角色的技能圖示、揮擊與技能特效；程式 `art_source/gear.py` | 2026-12-24 |
+| Resources/Story（2，重畫）、遊戲圖示（重畫） | 開場第 4 頁、結局第 3 頁、app_icon | 2026-12-24 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

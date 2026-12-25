@@ -31,6 +31,9 @@ namespace CyberInvasion
 
         public static PerfectDodge Instance { get; private set; }
 
+        /// <summary>精準閃避成功時觸發（幻影的「連續破解」）。</summary>
+        public static event System.Action Rewarded;
+
         /// <summary>這一場成功的次數。</summary>
         public int Count { get; private set; }
 
@@ -122,11 +125,12 @@ namespace CyberInvasion
         private bool Threatened()
         {
             Vector2 position = _player.transform.position;
+            float window = PerfectDodgeRules.Window + (_player.Kit != null ? _player.Kit.DodgeWindow : 0f);
             BulletQuery.Collect(_bullets);
             foreach (Projectile bullet in _bullets)
             {
                 if (PerfectDodgeRules.WillHit((Vector2)bullet.transform.position - position, bullet.Direction * bullet.Speed,
-                        PerfectDodgeRules.BulletReach, PerfectDodgeRules.Window))
+                        PerfectDodgeRules.BulletReach, window))
                 {
                     return true;
                 }
@@ -146,7 +150,7 @@ namespace CyberInvasion
                 }
 
                 Vector2 velocity = Rb2DCompat.GetVelocity(enemy.GetComponent<Rigidbody2D>());
-                if (PerfectDodgeRules.WillHit(enemy.Position - position, velocity, PerfectDodgeRules.BodyReach, PerfectDodgeRules.Window))
+                if (PerfectDodgeRules.WillHit(enemy.Position - position, velocity, PerfectDodgeRules.BodyReach, window))
                 {
                     return true;
                 }
@@ -167,8 +171,7 @@ namespace CyberInvasion
             }
 
             RunModifiers modifiers = _player.Modifiers;
-            modifiers.Countering = true;
-            _counterLeft = modifiers.CounterSeconds;
+            BeginCounter();
             if (Time.unscaledTime >= _slowReadyAt)
             {
                 _slowReadyAt = Time.unscaledTime + SlowInterval;
@@ -182,6 +185,22 @@ namespace CyberInvasion
             _label.transform.position = new Vector3(position.x, position.y + 0.9f, 0f);
             _label.gameObject.SetActive(true);
             ExplainOnce(modifiers);
+            if (Rewarded != null)
+            {
+                Rewarded();
+            }
+        }
+
+        /// <summary>進入反擊狀態（傷害加成與腳下的光環）；幻影的「相位反擊」也會呼叫。</summary>
+        public void BeginCounter()
+        {
+            if (_player == null || !Enabled)
+            {
+                return;
+            }
+
+            _player.Modifiers.Countering = true;
+            _counterLeft = _player.Modifiers.CounterSeconds;
         }
 
         /// <summary>第一次成功時說明效果。教學正在用提示列時先不顯示，留到下一次。</summary>

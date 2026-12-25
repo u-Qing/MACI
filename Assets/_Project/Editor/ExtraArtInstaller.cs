@@ -13,6 +13,8 @@ namespace CyberInvasion.EditorTools
     {
         private const float GamePpu = 150f; // 和角色圖相同
         private const float UiPpu = 100f;
+        private const float FxPpu = 128f;
+        private const float BladePpu = 420f; // 殘影飛刃當作子彈，約 1.2 單位長
         private const float OriginalBulletPpu = 68f;
         private const string OriginalBullet = Paths.Art + "/Game/Combat/bullet_player.png";
 
@@ -42,8 +44,16 @@ namespace CyberInvasion.EditorTools
                 {
                     foreach (string path in Pngs(look + "/" + suit.Id + "/" + hero.Id, "*.png"))
                     {
-                        ArtInstaller.Import(path, Path.GetFileName(path).StartsWith("player") ? GamePpu : UiPpu);
-                        Compress(path); // 配色的圖很多，壓縮後約四分之一大小
+                        if (HeroInstaller.IsSheet(Path.GetFileName(path)))
+                        {
+                            HeroInstaller.ImportSheet(path);
+                        }
+                        else
+                        {
+                            ArtInstaller.Import(path, Path.GetFileName(path).StartsWith("player") ? GamePpu : UiPpu);
+                            Compress(path); // 配色的圖很多，壓縮後約四分之一大小
+                        }
+
                         count++;
                     }
                 }
@@ -63,7 +73,8 @@ namespace CyberInvasion.EditorTools
 
             foreach (string path in Pngs(Paths.Resources + "/Fx", "*.png"))
             {
-                ArtInstaller.Import(path, 128f);
+                ArtInstaller.Import(path, path.EndsWith("/phantom_blade.png") ? BladePpu : FxPpu);
+                Compress(path);
                 count++;
             }
 
@@ -87,14 +98,14 @@ namespace CyberInvasion.EditorTools
         }
 
         /// <summary>換色的子彈在遊戲中要和原本的一樣長。</summary>
-        private static float BulletPpu(string path)
+        internal static float BulletPpu(string path)
         {
             var original = AssetDatabase.LoadAssetAtPath<Texture2D>(OriginalBullet);
             var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
             return original != null && texture != null ? OriginalBulletPpu * texture.width / original.width : OriginalBulletPpu;
         }
 
-        private static void Compress(string path)
+        internal static void Compress(string path)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             if (importer.textureCompression != TextureImporterCompression.CompressedHQ)

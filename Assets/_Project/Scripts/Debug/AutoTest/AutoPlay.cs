@@ -97,6 +97,7 @@ namespace CyberInvasion
         private void OnDestroy()
         {
             Extras.AllowInTests = false;
+            HeroKits.AllowInTests = false;
             ThreatLevel.TestLevel = -1;
             HeroRoster.TestHero = null;
             if (Current == this)
@@ -155,6 +156,11 @@ namespace CyberInvasion
                 else if (parts[0] == "extras")
                 {
                     Extras.AllowInTests = true;
+                }
+                else if (parts[0] == "kits")
+                {
+                    HeroKits.AllowInTests = true; // 角色專屬戰鬥（FR-12）
+                    SkillSystem.Instance.Reload();
                 }
                 else if (parts[0] == "threat")
                 {
@@ -231,6 +237,9 @@ namespace CyberInvasion
                     break;
                 case "Polish":
                     PolishProbe.Run();
+                    break;
+                case "Kit":
+                    KitProbe.Run();
                     break;
                 default:
                     Debug.LogWarning("[Auto] 沒有這個量測工具：" + id);
@@ -478,6 +487,12 @@ namespace CyberInvasion
         /// <summary>技能樹：按鈕可以按的都按，直到買不起。</summary>
         private static IEnumerator Buy()
         {
+            if (HeroKits.Active)
+            {
+                BuyHeroSkills();
+                yield break;
+            }
+
             if (SceneManager.GetActiveScene().name != GameStateManager.LevelSelectScene)
             {
                 yield return Go(GameStateManager.LevelSelectScene);
@@ -510,6 +525,33 @@ namespace CyberInvasion
             FindAnyObjectByType<SkillTreeUI>().Close();
             Debug.Log("[Auto] 技能樹：剩餘核心 " + ResourceSystem.Instance.EnergyCores);
             yield return null;
+        }
+
+        /// <summary>角色技能樹：目前角色的技能由便宜到貴，買到買不起為止。</summary>
+        private static void BuyHeroSkills()
+        {
+            SkillSystem skills = SkillSystem.Instance;
+            bool bought = true;
+            while (bought)
+            {
+                bought = false;
+                SkillNodeData best = null;
+                foreach (SkillNodeData node in skills.Nodes)
+                {
+                    if (skills.CheckUnlock(node.id) == UnlockCheck.Ok && (best == null || node.cost < best.cost))
+                    {
+                        best = node;
+                    }
+                }
+
+                if (best != null)
+                {
+                    bought = skills.TryUnlock(best.id);
+                }
+            }
+
+            Debug.Log("[Auto] 角色技能樹：" + HeroKits.Hero.Name + " " + HeroSkills.CountUnlocked(SaveSystem.Instance.Data, HeroKits.Hero) +
+                      " 個技能，剩餘核心 " + ResourceSystem.Instance.EnergyCores);
         }
 
         private IEnumerator Soak(float seconds, string[] only)

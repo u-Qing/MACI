@@ -11,7 +11,7 @@ namespace CyberInvasion
     /// 走位：對 16 個方向評估子彈、怪物、地面危害、光束與衝刺路線、牆與目標距離，選風險最低的；躲不掉或被束縛時閃避。
     /// </summary>
     [DefaultExecutionOrder(-180)]
-    public class AutoPilot : MonoBehaviour, IInputSource
+    public class AutoPilot : MonoBehaviour, IInputSource, IKitInputSource
     {
         private const int DirectionCount = 16;
         private const float HitDistance = 0.62f;
@@ -77,6 +77,12 @@ namespace CyberInvasion
 
         public bool DodgePressed { get; private set; }
 
+        /// <summary>角色專屬戰鬥（FR-12）啟用時：怪物貼近就用近戰。</summary>
+        public bool MeleeHeld { get; private set; }
+
+        /// <summary>角色專屬戰鬥（FR-12）啟用時：圍上來或打 Boss 時用專屬技能。</summary>
+        public bool ExclusivePressed { get; private set; }
+
         /// <summary>自動遊玩不按 ESC。</summary>
         public bool PausePressed
         {
@@ -123,6 +129,8 @@ namespace CyberInvasion
             {
                 Move = Vector2.zero;
                 FireHeld = false;
+                MeleeHeld = false;
+                ExclusivePressed = false;
                 return;
             }
 
@@ -162,6 +170,7 @@ namespace CyberInvasion
             }
 
             UseSkills(player, position, isBoss);
+            UseKit(player, position, target, visible, isBoss);
         }
 
         // ---------------- 感知 ----------------
@@ -587,6 +596,28 @@ namespace CyberInvasion
             }
 
             return best;
+        }
+
+        /// <summary>貼近時按右鍵；專屬技能在兩隻以上靠近、子彈很多或打 Boss 時用。破壁者的蓄力斬只會點按，所以每 0.2 秒放開一次。</summary>
+        private void UseKit(PlayerController player, Vector2 position, Vector2 target, bool hasTarget, bool isBoss)
+        {
+            MeleeHeld = false;
+            ExclusivePressed = false;
+            PlayerKit kit = player.Kit;
+            if (kit == null || !hasTarget || !AutoSkills)
+            {
+                return;
+            }
+
+            float distance = Vector2.Distance(position, target) - (isBoss ? 1f : 0.4f);
+            MeleeHeld = distance < kit.Kit.Reach * 0.9f && Mathf.Repeat(Time.time, 0.4f) < 0.2f + (kit.Kit.Charges ? 0f : 0.2f);
+            int near = 0;
+            foreach (EnemyBase enemy in _enemies)
+            {
+                near += enemy != null && Vector2.Distance(position, enemy.Position) < 5f ? 1 : 0;
+            }
+
+            ExclusivePressed = kit.Ready > 0 && (isBoss && distance < 8f || near >= 2 || _bullets.Count >= 8);
         }
 
         private void UseSkills(PlayerController player, Vector2 position, bool isBoss)

@@ -14,6 +14,9 @@ namespace CyberInvasion
 
         private readonly ShieldMeter _meter = new ShieldMeter();
 
+        /// <summary>時間到而結束時觸發，參數為剩下的吸收量；被打完時不觸發。</summary>
+        public event System.Action<int> Expired;
+
         public bool Active
         {
             get { return _meter.Active; }
@@ -57,10 +60,16 @@ namespace CyberInvasion
                 return;
             }
 
+            int left = _meter.Remaining;
             _meter.Tick(Time.deltaTime);
             if (!_meter.Active)
             {
                 RefreshVisual();
+                if (Expired != null)
+                {
+                    Expired(left);
+                }
+
                 return;
             }
 

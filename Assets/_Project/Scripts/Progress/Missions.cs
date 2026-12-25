@@ -10,7 +10,13 @@ namespace CyberInvasion
         Accuracy,
         Streak,
         PerfectDodge,
-        NoSkills
+        NoSkills,
+
+        /// <summary>用近戰擊敗幾隻（FR-12）。</summary>
+        MeleeKills,
+
+        /// <summary>用幾次專屬技能（FR-12）。</summary>
+        Exclusive
     }
 
     /// <summary>一場的數據，任務用它判斷有沒有達成。</summary>
@@ -25,6 +31,8 @@ namespace CyberInvasion
         public int BestStreak;
         public int PerfectDodges;
         public int SkillsUsed;
+        public int MeleeKills;
+        public int ExclusiveUses;
     }
 
     public sealed class MissionInfo
@@ -63,6 +71,10 @@ namespace CyberInvasion
                         return "連殺達到 " + Target;
                     case MissionKind.PerfectDodge:
                         return "精準閃避 " + Target + " 次";
+                    case MissionKind.MeleeKills:
+                        return "用近戰擊敗 " + Target + " 隻";
+                    case MissionKind.Exclusive:
+                        return "用專屬技能 " + Target + " 次";
                     default:
                         return "不使用 Q、E、R";
                 }
@@ -85,6 +97,10 @@ namespace CyberInvasion
                     return stats.BestStreak >= Target;
                 case MissionKind.PerfectDodge:
                     return stats.PerfectDodges >= Target;
+                case MissionKind.MeleeKills:
+                    return stats.MeleeKills >= Target;
+                case MissionKind.Exclusive:
+                    return stats.ExclusiveUses >= Target;
                 default:
                     return stats.SkillsUsed == 0;
             }
@@ -118,18 +134,56 @@ namespace CyberInvasion
             new MissionInfo(5, MissionKind.NoSkills, 0)
         };
 
+        /// <summary>
+        /// 角色專屬戰鬥啟用時，每關換掉一項（依關卡順序，放在換掉的位置）。已經完成的舊任務不會重發晶片，
+        /// 換上的任務是新的，可以再拿一次。
+        /// </summary>
+        public static readonly MissionInfo[] KitVersion =
+        {
+            new MissionInfo(1, MissionKind.MeleeKills, 5),
+            new MissionInfo(2, MissionKind.Exclusive, 4),
+            new MissionInfo(3, MissionKind.MeleeKills, 10),
+            new MissionInfo(4, MissionKind.Exclusive, 6),
+            new MissionInfo(5, MissionKind.MeleeKills, 12)
+        };
+
+        // 每關被換掉的那一項
+        private static readonly MissionKind[] Replaced =
+        {
+            MissionKind.Accuracy, MissionKind.LockdownDamage, MissionKind.Streak, MissionKind.Accuracy, MissionKind.Streak
+        };
+
         public static List<MissionInfo> For(string levelId)
+        {
+            return For(levelId, HeroKits.Active);
+        }
+
+        /// <param name="kits">角色專屬戰鬥啟用時的任務。</param>
+        public static List<MissionInfo> For(string levelId, bool kits)
         {
             var list = new List<MissionInfo>();
             foreach (MissionInfo mission in All)
             {
                 if (mission.LevelId == levelId)
                 {
-                    list.Add(mission);
+                    list.Add(kits ? Swap(mission) : mission);
                 }
             }
 
             return list;
+        }
+
+        private static MissionInfo Swap(MissionInfo mission)
+        {
+            for (int i = 0; i < KitVersion.Length; i++)
+            {
+                if (KitVersion[i].LevelId == mission.LevelId && Replaced[i] == mission.Kind)
+                {
+                    return KitVersion[i];
+                }
+            }
+
+            return mission;
         }
 
         public static bool Done(SaveData save, MissionInfo mission)

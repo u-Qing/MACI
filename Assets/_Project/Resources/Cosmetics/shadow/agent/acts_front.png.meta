@@ -1,0 +1,2538 @@
+fileFormatVersion: 2
+guid: 4b3b04105d1313f448a1ebb05994f6b5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6733825340719306898
+    second: acts_front_0
+  - first:
+      213: 2979933670634898500
+    second: acts_front_1
+  - first:
+      213: -5659456604908653924
+    second: acts_front_2
+  - first:
+      213: -705210927193726132
+    second: acts_front_3
+  - first:
+      213: -8242607118416474776
+    second: acts_front_4
+  - first:
+      213: -2684834633793664255
+    second: acts_front_5
+  - first:
+      213: 827534475709570427
+    second: acts_front_6
+  - first:
+      213: 677068381993013971
+    second: acts_front_7
+  - first:
+      213: 1742489036591918238
+    second: acts_front_8
+  - first:
+      213: 8086443951406655191
+    second: acts_front_9
+  - first:
+      213: 4289307201605907253
+    second: acts_front_10
+  - first:
+      213: 6139349202406059942
+    second: acts_front_11
+  - first:
+      213: -5834495747671163783
+    second: acts_front_12
+  - first:
+      213: -340305687147232535
+    second: acts_front_13
+  - first:
+      213: -1233615285473394344
+    second: acts_front_14
+  - first:
+      213: 4261019234801522199
+    second: acts_front_15
+  - first:
+      213: -5186423455400424475
+    second: acts_front_16
+  - first:
+      213: 8470703481008241958
+    second: acts_front_17
+  - first:
+      213: 3422589339103680655
+    second: acts_front_18
+  - first:
+      213: 1199610089287304281
+    second: acts_front_19
+  - first:
+      213: 2464737502156231664
+    second: acts_front_20
+  - first:
+      213: 90506687828281964
+    second: acts_front_21
+  - first:
+      213: -6480569494974785618
+    second: acts_front_22
+  - first:
+      213: -1018718729983568765
+    second: acts_front_23
+  - first:
+      213: -3632022864753979461
+    second: acts_front_24
+  - first:
+      213: -4011189113584241133
+    second: acts_front_25
+  - first:
+      213: -4129053187232370415
+    second: acts_front_26
+  - first:
+      213: 3102503907716699985
+    second: acts_front_27
+  - first:
+      213: 8638681469487964937
+    second: acts_front_28
+  - first:
+      213: -1342400994955725478
+    second: acts_front_29
+  - first:
+      213: -2697458769959457983
+    second: acts_front_30
+  - first:
+      213: -7434617354976028412
+    second: acts_front_31
+  - first:
+      213: -2397232879946842816
+    second: acts_front_32
+  - first:
+      213: 990430874515768881
+    second: acts_front_33
+  - first:
+      213: -8483751150674759212
+    second: acts_front_34
+  - first:
+      213: -9203941691244850948
+    second: acts_front_35
+  - first:
+      213: -2188790382802916272
+    second: acts_front_36
+  - first:
+      213: 7450582413643476469
+    second: acts_front_37
+  - first:
+      213: -5189992189522309793
+    second: acts_front_38
+  - first:
+      213: 3671833554908259111
+    second: acts_front_39
+  - first:
+      213: -2117066673046633223
+    second: acts_front_40
+  - first:
+      213: -1214632443483685628
+    second: acts_front_41
+  - first:
+      213: 1734576512188102867
+    second: acts_front_42
+  - first:
+      213: -8606875453604770958
+    second: acts_front_43
+  - first:
+      213: 2413323483480092893
+    second: acts_front_44
+  - first:
+      213: 7594268629103416056
+    second: acts_front_45
+  - first:
+      213: 9135063142110164218
+    second: acts_front_46
+  - first:
+      213: 9005322015742507731
+    second: acts_front_47
+  - first:
+      213: 6387852777835845712
+    second: acts_front_48
+  - first:
+      213: -8234999744633205437
+    second: acts_front_49
+  - first:
+      213: 6024813094506555850
+    second: acts_front_50
+  - first:
+      213: 7423834241429400598
+    second: acts_front_51
+  - first:
+      213: -1733981242346864036
+    second: acts_front_52
+  - first:
+      213: 2514262515459956298
+    second: acts_front_53
+  - first:
+      213: -606128128933236004
+    second: acts_front_54
+  - first:
+      213: -524398980406999845
+    second: acts_front_55
+  - first:
+      213: 5705382326596663329
+    second: acts_front_56
+  - first:
+      213: -6476064522399881134
+    second: acts_front_57
+  - first:
+      213: 2665100108284885675
+    second: acts_front_58
+  - first:
+      213: 1922537077725950868
+    second: acts_front_59
+  - first:
+      213: -3116007784708259596
+    second: acts_front_60
+  - first:
+      213: -5206000639817324244
+    second: acts_front_61
+  - first:
+      213: 6347944593214592753
+    second: acts_front_62
+  - first:
+      213: 5988426773737203099
+    second: acts_front_63
+  - first:
+      213: -3191543051773762902
+    second: acts_front_64
+  - first:
+      213: -7052015029569898057
+    second: acts_front_65
+  - first:
+      213: -4950312852436265128
+    second: acts_front_66
+  - first:
+      213: -475083191998643410
+    second: acts_front_67
+  - first:
+      213: -1606486263232162873
+    second: acts_front_68
+  - first:
+      213: -7557661815053272806
+    second: acts_front_69
+  - first:
+      213: 5908787829316295052
+    second: acts_front_70
+  - first:
+      213: 4098026662962678324
+    second: acts_front_71
+  - first:
+      213: -1699228314433993554
+    second: acts_front_72
+  - first:
+      213: -5285139629135646240
+    second: acts_front_73
+  - first:
+      213: -7947879418806881230
+    second: acts_front_74
+  - first:
+      213: 4334466256777016158
+    second: acts_front_75
+  - first:
+      213: -883226375330992390
+    second: acts_front_76
+  - first:
+      213: -3274499927011394225
+    second: acts_front_77
+  - first:
+      213: 7873897847138483074
+    second: acts_front_78
+  - first:
+      213: 9067164375268459328
+    second: acts_front_79
+  - first:
+      213: 4267523651516153958
+    second: acts_front_80
+  - first:
+      213: 3121534652580809560
+    second: acts_front_81
+  - first:
+      213: -8085722269543417435
+    second: acts_front_82
+  - first:
+      213: -6772356829638761786
+    second: acts_front_83
+  - first:
+      213: 905994677888646263
+    second: acts_front_84
+  - first:
+      213: -1223558453163537374
+    second: acts_front_85
+  - first:
+      213: -2001409689222835457
+    second: acts_front_86
+  - first:
+      213: 7283553938089973720
+    second: acts_front_87
+  - first:
+      213: 5175165456409396536
+    second: acts_front_88
+  - first:
+      213: -9103258349638810491
+    second: acts_front_89
+  - first:
+      213: 4600017269894234816
+    second: acts_front_90
+  - first:
+      213: 7820845948331907030
+    second: acts_front_91
+  - first:
+      213: 2342334084136877067
+    second: acts_front_92
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: acts_front_0
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 2091
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2981915587a537d50800000000000000
+      internalID: 6733825340719306898
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_1
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 2091
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4444b6492e9da5920800000000000000
+      internalID: 2979933670634898500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_2
+      rect:
+        serializedVersion: 2
+        x: 559
+        y: 2091
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c927ea2f3329571b0800000000000000
+      internalID: -5659456604908653924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_3
+      rect:
+        serializedVersion: 2
+        x: 815
+        y: 2091
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c43e4e8e5669636f0800000000000000
+      internalID: -705210927193726132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_4
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 2092
+        width: 162
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86d0eab3f706c9d80800000000000000
+      internalID: -8242607118416474776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_5
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 2090
+        width: 150
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10b001c102d8dbad0800000000000000
+      internalID: -2684834633793664255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_6
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 2090
+        width: 128
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7dde00a83efb7b00800000000000000
+      internalID: 827534475709570427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_7
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 2090
+        width: 127
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d2975d2b1e656900800000000000000
+      internalID: 677068381993013971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_8
+      rect:
+        serializedVersion: 2
+        x: 2095
+        y: 2091
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9ce213fb809e2810800000000000000
+      internalID: 1742489036591918238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_9
+      rect:
+        serializedVersion: 2
+        x: 2352
+        y: 2091
+        width: 147
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d623b31ee1d83070800000000000000
+      internalID: 8086443951406655191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_10
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 1835
+        width: 147
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 533be349c2ea68b30800000000000000
+      internalID: 4289307201605907253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_11
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 1835
+        width: 145
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6afad796299533550800000000000000
+      internalID: 6139349202406059942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_12
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 1835
+        width: 144
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97c788ca705b70fa0800000000000000
+      internalID: -5834495747671163783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_13
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 1835
+        width: 144
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e24b82d7cdf64bf0800000000000000
+      internalID: -340305687147232535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_14
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1834
+        width: 127
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851cddf0f6151eee0800000000000000
+      internalID: -1233615285473394344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_15
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1834
+        width: 127
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 716937f0b6e222b30800000000000000
+      internalID: 4261019234801522199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_16
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1835
+        width: 127
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eb8a1e985f1608b0800000000000000
+      internalID: -5186423455400424475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_17
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 1835
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62d392fafebfd8570800000000000000
+      internalID: 8470703481008241958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_18
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 1835
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f885059ceda7f7f20800000000000000
+      internalID: 3422589339103680655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_19
+      rect:
+        serializedVersion: 2
+        x: 2368
+        y: 1835
+        width: 127
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 954c1f8350fd5a010800000000000000
+      internalID: 1199610089287304281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_20
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 1579
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f31b9013b1843220800000000000000
+      internalID: 2464737502156231664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_21
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 1579
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6a4dc16a5b814100800000000000000
+      internalID: 90506687828281964
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_22
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 1578
+        width: 127
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea79bcd31646016a0800000000000000
+      internalID: -6480569494974785618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_23
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 1578
+        width: 127
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 384da4566b8ccd1f0800000000000000
+      internalID: -1018718729983568765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_24
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1579
+        width: 127
+        height: 181
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbf0e32a276789dc0800000000000000
+      internalID: -3632022864753979461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_25
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1579
+        width: 127
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 316b5edd0c46558c0800000000000000
+      internalID: -4011189113584241133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_26
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1579
+        width: 127
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 111f15cb008a2b6c0800000000000000
+      internalID: -4129053187232370415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_27
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 1579
+        width: 127
+        height: 181
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15717b5cdde4e0b20800000000000000
+      internalID: 3102503907716699985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_28
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 1579
+        width: 127
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 903649cd603c2e770800000000000000
+      internalID: 8638681469487964937
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_29
+      rect:
+        serializedVersion: 2
+        x: 2368
+        y: 1579
+        width: 127
+        height: 183
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55788d4865de5de0800000000000000
+      internalID: -1342400994955725478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_30
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 1323
+        width: 127
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14bed4c5a83b09ad0800000000000000
+      internalID: -2697458769959457983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_31
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 1323
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40913bbe7eee2d890800000000000000
+      internalID: -7434617354976028412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_32
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1323
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04db1e295615bbed0800000000000000
+      internalID: -2397232879946842816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_33
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 1323
+        width: 127
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 136871202a7bebd00800000000000000
+      internalID: 990430874515768881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_34
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1323
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d1383df649a34a80800000000000000
+      internalID: -8483751150674759212
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_35
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 1323
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf051ffdbc7054080800000000000000
+      internalID: -9203941691244850948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_36
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 1322
+        width: 127
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05cad395ebadf91e0800000000000000
+      internalID: -2188790382802916272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_37
+      rect:
+        serializedVersion: 2
+        x: 2368
+        y: 1322
+        width: 128
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fdedf6fa39c56760800000000000000
+      internalID: 7450582413643476469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_38
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 1066
+        width: 157
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5d8874f99179f7b0800000000000000
+      internalID: -5189992189522309793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_39
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 1046
+        width: 172
+        height: 156
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 723aaaaf929f4f230800000000000000
+      internalID: 3671833554908259111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_40
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 1032
+        width: 157
+        height: 164
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f4cc3bd31bae92e0800000000000000
+      internalID: -2117066673046633223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_41
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 1064
+        width: 140
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40d7d716a32c42fe0800000000000000
+      internalID: -1214632443483685628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_42
+      rect:
+        serializedVersion: 2
+        x: 1089
+        y: 1072
+        width: 130
+        height: 160
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d835bcc524721810800000000000000
+      internalID: 1734576512188102867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_43
+      rect:
+        serializedVersion: 2
+        x: 1359
+        y: 1065
+        width: 116
+        height: 150
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27bcbd9406c3e8880800000000000000
+      internalID: -8606875453604770958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_44
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 1066
+        width: 151
+        height: 151
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd070f00ce8dd7120800000000000000
+      internalID: 2413323483480092893
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_45
+      rect:
+        serializedVersion: 2
+        x: 1850
+        y: 1059
+        width: 161
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f21a9ef413446960800000000000000
+      internalID: 7594268629103416056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_46
+      rect:
+        serializedVersion: 2
+        x: 2086
+        y: 1066
+        width: 146
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af47d32378346ce70800000000000000
+      internalID: 9135063142110164218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_47
+      rect:
+        serializedVersion: 2
+        x: 2372
+        y: 1047
+        width: 127
+        height: 188
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3da365c39a459fc70800000000000000
+      internalID: 9005322015742507731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_48
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 782
+        width: 127
+        height: 195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 058d564d14636a850800000000000000
+      internalID: 6387852777835845712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_49
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 802
+        width: 134
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34d84b7fc5767bd80800000000000000
+      internalID: -8234999744633205437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_50
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 810
+        width: 148
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac96f20b69f6c9350800000000000000
+      internalID: 6024813094506555850
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_51
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 790
+        width: 128
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61ce7cfc8e1c60760800000000000000
+      internalID: 7423834241429400598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_52
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 783
+        width: 127
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5289b24f39afe7e0800000000000000
+      internalID: -1733981242346864036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_53
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 800
+        width: 130
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4e121acf6474e220800000000000000
+      internalID: 2514262515459956298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_54
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 814
+        width: 127
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd2ff8a9da99697f0800000000000000
+      internalID: -606128128933236004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_55
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 784
+        width: 127
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd4834cd7e5f8b8f0800000000000000
+      internalID: -524398980406999845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_56
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 785
+        width: 128
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 128f5946ff69d2f40800000000000000
+      internalID: 5705382326596663329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_57
+      rect:
+        serializedVersion: 2
+        x: 2368
+        y: 787
+        width: 127
+        height: 191
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25868d7e0a56026a0800000000000000
+      internalID: -6476064522399881134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_58
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 536
+        width: 127
+        height: 186
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: baafc2d9d665cf420800000000000000
+      internalID: 2665100108284885675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_59
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 546
+        width: 148
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4937f5149493eaa10800000000000000
+      internalID: 1922537077725950868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_60
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 546
+        width: 127
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f0cc1bdd67b1c4d0800000000000000
+      internalID: -3116007784708259596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_61
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 554
+        width: 127
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c296b3b200290c7b0800000000000000
+      internalID: -5206000639817324244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_62
+      rect:
+        serializedVersion: 2
+        x: 1081
+        y: 554
+        width: 142
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f6da6489fd681850800000000000000
+      internalID: 6347944593214592753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_63
+      rect:
+        serializedVersion: 2
+        x: 1344
+        y: 541
+        width: 137
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b956b043c6a2b1350800000000000000
+      internalID: 5988426773737203099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_64
+      rect:
+        serializedVersion: 2
+        x: 1600
+        y: 540
+        width: 137
+        height: 184
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa2a8a1018c55b3d0800000000000000
+      internalID: -3191543051773762902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_65
+      rect:
+        serializedVersion: 2
+        x: 1856
+        y: 555
+        width: 132
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b935cb91b5322e90800000000000000
+      internalID: -7052015029569898057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_66
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 554
+        width: 127
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8575c7740b4fc4bb0800000000000000
+      internalID: -4950312852436265128
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_67
+      rect:
+        serializedVersion: 2
+        x: 2357
+        y: 544
+        width: 150
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e23892e9a5a2869f0800000000000000
+      internalID: -475083191998643410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_68
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 281
+        width: 192
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c3908f414d94b9e0800000000000000
+      internalID: -1606486263232162873
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_69
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 280
+        width: 212
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1937351f9acd1790800000000000000
+      internalID: -7557661815053272806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_70
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 298
+        width: 127
+        height: 169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c899c83893b300250800000000000000
+      internalID: 5908787829316295052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_71
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 298
+        width: 127
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a48f5a98d1fd830800000000000000
+      internalID: 4098026662962678324
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_72
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 292
+        width: 152
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea440e5d9d02b68e0800000000000000
+      internalID: -1699228314433993554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_73
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 290
+        width: 156
+        height: 180
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e1b709528967a6b0800000000000000
+      internalID: -5285139629135646240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_74
+      rect:
+        serializedVersion: 2
+        x: 1594
+        y: 298
+        width: 140
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 234b06c37c573b190800000000000000
+      internalID: -7947879418806881230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_75
+      rect:
+        serializedVersion: 2
+        x: 1840
+        y: 298
+        width: 160
+        height: 165
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e537c16781e172c30800000000000000
+      internalID: 4334466256777016158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_76
+      rect:
+        serializedVersion: 2
+        x: 2076
+        y: 282
+        width: 202
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afee32a8a462eb3f0800000000000000
+      internalID: -883226375330992390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_77
+      rect:
+        serializedVersion: 2
+        x: 2341
+        y: 288
+        width: 182
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4d71795aa3ae82d0800000000000000
+      internalID: -3274499927011394225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_78
+      rect:
+        serializedVersion: 2
+        x: 63
+        y: 43
+        width: 130
+        height: 163
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28bf660df54b54d60800000000000000
+      internalID: 7873897847138483074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_79
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 58
+        width: 132
+        height: 169
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04304fb95f905dd70800000000000000
+      internalID: 9067164375268459328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_80
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 42
+        width: 132
+        height: 166
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 660c237962a493b30800000000000000
+      internalID: 4267523651516153958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_81
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 43
+        width: 136
+        height: 176
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85bc6295a3be15b20800000000000000
+      internalID: 3121534652580809560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_82
+      rect:
+        serializedVersion: 2
+        x: 1125
+        y: 125
+        width: 33
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a936639f6eb9cf80800000000000000
+      internalID: -8085722269543417435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_83
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 131
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c2e03d4851c302a0800000000000000
+      internalID: -6772356829638761786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_84
+      rect:
+        serializedVersion: 2
+        x: 1383
+        y: 124
+        width: 31
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77c72fffb5db29c00800000000000000
+      internalID: 905994677888646263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_85
+      rect:
+        serializedVersion: 2
+        x: 1413
+        y: 137
+        width: 20
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22cc24dc11c050fe0800000000000000
+      internalID: -1223558453163537374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_86
+      rect:
+        serializedVersion: 2
+        x: 1637
+        y: 133
+        width: 23
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff219d7dd709934e0800000000000000
+      internalID: -2001409689222835457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_87
+      rect:
+        serializedVersion: 2
+        x: 1668
+        y: 133
+        width: 23
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d7104e77b1641560800000000000000
+      internalID: 7283553938089973720
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_88
+      rect:
+        serializedVersion: 2
+        x: 1881
+        y: 132
+        width: 36
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 835872b3091e1d740800000000000000
+      internalID: 5175165456409396536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_89
+      rect:
+        serializedVersion: 2
+        x: 1923
+        y: 132
+        width: 36
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5848b2b13cabaa180800000000000000
+      internalID: -9103258349638810491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_90
+      rect:
+        serializedVersion: 2
+        x: 1655
+        y: 123
+        width: 18
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c245b4c55b86df30800000000000000
+      internalID: 4600017269894234816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_91
+      rect:
+        serializedVersion: 2
+        x: 1911
+        y: 123
+        width: 18
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d7506114f9398c60800000000000000
+      internalID: 7820845948331907030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: acts_front_92
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 28
+        width: 72
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0cb4467074a18020800000000000000
+      internalID: 2342334084136877067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      acts_front_0: 6733825340719306898
+      acts_front_1: 2979933670634898500
+      acts_front_10: 4289307201605907253
+      acts_front_11: 6139349202406059942
+      acts_front_12: -5834495747671163783
+      acts_front_13: -340305687147232535
+      acts_front_14: -1233615285473394344
+      acts_front_15: 4261019234801522199
+      acts_front_16: -5186423455400424475
+      acts_front_17: 8470703481008241958
+      acts_front_18: 3422589339103680655
+      acts_front_19: 1199610089287304281
+      acts_front_2: -5659456604908653924
+      acts_front_20: 2464737502156231664
+      acts_front_21: 90506687828281964
+      acts_front_22: -6480569494974785618
+      acts_front_23: -1018718729983568765
+      acts_front_24: -3632022864753979461
+      acts_front_25: -4011189113584241133
+      acts_front_26: -4129053187232370415
+      acts_front_27: 3102503907716699985
+      acts_front_28: 8638681469487964937
+      acts_front_29: -1342400994955725478
+      acts_front_3: -705210927193726132
+      acts_front_30: -2697458769959457983
+      acts_front_31: -7434617354976028412
+      acts_front_32: -2397232879946842816
+      acts_front_33: 990430874515768881
+      acts_front_34: -8483751150674759212
+      acts_front_35: -9203941691244850948
+      acts_front_36: -2188790382802916272
+      acts_front_37: 7450582413643476469
+      acts_front_38: -5189992189522309793
+      acts_front_39: 3671833554908259111
+      acts_front_4: -8242607118416474776
+      acts_front_40: -2117066673046633223
+      acts_front_41: -1214632443483685628
+      acts_front_42: 1734576512188102867
+      acts_front_43: -8606875453604770958
+      acts_front_44: 2413323483480092893
+      acts_front_45: 7594268629103416056
+      acts_front_46: 9135063142110164218
+      acts_front_47: 9005322015742507731
+      acts_front_48: 6387852777835845712
+      acts_front_49: -8234999744633205437
+      acts_front_5: -2684834633793664255
+      acts_front_50: 6024813094506555850
+      acts_front_51: 7423834241429400598
+      acts_front_52: -1733981242346864036
+      acts_front_53: 2514262515459956298
+      acts_front_54: -606128128933236004
+      acts_front_55: -524398980406999845
+      acts_front_56: 5705382326596663329
+      acts_front_57: -6476064522399881134
+      acts_front_58: 2665100108284885675
+      acts_front_59: 1922537077725950868
+      acts_front_6: 827534475709570427
+      acts_front_60: -3116007784708259596
+      acts_front_61: -5206000639817324244
+      acts_front_62: 6347944593214592753
+      acts_front_63: 5988426773737203099
+      acts_front_64: -3191543051773762902
+      acts_front_65: -7052015029569898057
+      acts_front_66: -4950312852436265128
+      acts_front_67: -475083191998643410
+      acts_front_68: -1606486263232162873
+      acts_front_69: -7557661815053272806
+      acts_front_7: 677068381993013971
+      acts_front_70: 5908787829316295052
+      acts_front_71: 4098026662962678324
+      acts_front_72: -1699228314433993554
+      acts_front_73: -5285139629135646240
+      acts_front_74: -7947879418806881230
+      acts_front_75: 4334466256777016158
+      acts_front_76: -883226375330992390
+      acts_front_77: -3274499927011394225
+      acts_front_78: 7873897847138483074
+      acts_front_79: 9067164375268459328
+      acts_front_8: 1742489036591918238
+      acts_front_80: 4267523651516153958
+      acts_front_81: 3121534652580809560
+      acts_front_82: -8085722269543417435
+      acts_front_83: -6772356829638761786
+      acts_front_84: 905994677888646263
+      acts_front_85: -1223558453163537374
+      acts_front_86: -2001409689222835457
+      acts_front_87: 7283553938089973720
+      acts_front_88: 5175165456409396536
+      acts_front_89: -9103258349638810491
+      acts_front_9: 8086443951406655191
+      acts_front_90: 4600017269894234816
+      acts_front_91: 7820845948331907030
+      acts_front_92: 2342334084136877067
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

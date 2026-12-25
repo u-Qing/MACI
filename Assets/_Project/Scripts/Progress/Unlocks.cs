@@ -45,7 +45,9 @@ namespace CyberInvasion
                 {
                     if (hero.UnlockLevel > 0 && levelId == "level" + hero.UnlockLevel)
                     {
-                        list.Add(new Unlock(hero.Id, "新角色：" + hero.Name, hero.Role + "，到關卡選擇換角色", hero.Color,
+                        KitInfo kit = Extras.Kits ? HeroKits.InfoOf(hero) : null;
+                        list.Add(new Unlock(hero.Id, "新角色：" + hero.Name, kit != null ? "專屬技能「" + kit.SkillName + "」，到關卡選擇換角色"
+                                : hero.Role + "，到關卡選擇換角色", hero.Color,
                             HeroSkin.Load(hero, "avatar"), false));
                     }
                 }
