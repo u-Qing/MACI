@@ -17,6 +17,9 @@ namespace CyberInvasion
             }
 
             skills.Jam(seconds);
+            AudioManager.PlaySfx(Sfx.Jam);
+            SkillFx.Play("noise_hit", player.transform.position, 0.36f, 0f, 1f, SkillFx.Above, null, player.transform);
+            SlotMarks.Jam(seconds);
             NoticeUI.Show("技能冷卻被擾動", 1.2f);
         }
     }

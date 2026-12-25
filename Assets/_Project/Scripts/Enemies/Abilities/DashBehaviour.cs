@@ -27,10 +27,12 @@ namespace CyberInvasion
 
         private Phase _phase = Phase.Ready;
         private BeamLine _line;
+        private bool _drawn;
         private Vector2 _direction;
         private float _timer;
         private float _left;
         private int _dashesLeft;
+        private int _cue;
 
         public bool IsCharging
         {
@@ -70,6 +72,8 @@ namespace CyberInvasion
                         HideLine();
                         _left = dashDistance;
                         _phase = Phase.Dashing;
+                        AudioManager.PlaySfx(Sfx.EnemyDash);
+                        EnemyFx.Trail(Owner, _direction, dashDistance / dashSpeed + 0.12f);
                     }
 
                     break;
@@ -101,6 +105,7 @@ namespace CyberInvasion
             _direction = snapToEight ? EnemyTools.SnapToEight(toTarget) : VectorUtil.SafeNormalize(toTarget, Vector2.down);
             _phase = Phase.Windup;
             _timer = Data.abilityWindup;
+            _cue = AudioManager.PlayEnding(Sfx.EnemyCharge, Data.abilityWindup);
             Owner.SetDesiredVelocity(Vector2.zero);
         }
 
@@ -124,10 +129,13 @@ namespace CyberInvasion
             if (_line == null)
             {
                 _line = BeamLine.Create(name + "_DashLine", 2);
+                _drawn = _line.Wear("tele_lane", false);
             }
 
             Vector2 origin = Owner.Position;
-            _line.Show(origin, origin + _direction * dashDistance, 0.35f, lineColor);
+            Color color = lineColor;
+            color.a = _drawn ? 0.85f : color.a;
+            _line.Show(origin, origin + _direction * dashDistance, _drawn ? 0.8f : 0.35f, color);
         }
 
         private void HideLine()
@@ -140,6 +148,7 @@ namespace CyberInvasion
 
         private void OnDestroy()
         {
+            AudioManager.StopCue(_cue);
             if (_line != null)
             {
                 Destroy(_line.gameObject);

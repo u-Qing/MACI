@@ -23,6 +23,12 @@ namespace CyberInvasion
         [Tooltip("前方有人時最多等幾秒，之後折返。")]
         [SerializeField, Min(0f)] private float patience = 0.8f;
 
+        private const float HearDistance = 11f; // 玩家在這個距離內才聽得到喇叭
+
+        [Tooltip("車頭朝右的圖；往左開時左右翻轉。可以不設。")]
+        [SerializeField] private SpriteRenderer visual;
+
+        private int _facing = 1;
         private Rigidbody2D _body;
         private ShuttleMotion _motion;
         private ContactFilter2D _people;
@@ -52,6 +58,25 @@ namespace CyberInvasion
         {
             float position = _motion.Tick(Time.deltaTime, SomeoneAhead(_direction * _motion.Direction));
             _body.MovePosition(_origin + _direction * position);
+            if (_motion.Direction != _facing)
+            {
+                _facing = _motion.Direction;
+                TurnAround();
+            }
+        }
+
+        private void TurnAround()
+        {
+            if (visual != null)
+            {
+                visual.flipX = _direction.x * _facing < 0f;
+            }
+
+            PlayerController player = PlayerController.Instance;
+            if (player != null && Vector2.Distance(player.transform.position, transform.position) < HearDistance)
+            {
+                AudioManager.PlaySfx(Sfx.Car);
+            }
         }
 
         private bool SomeoneAhead(Vector2 direction)

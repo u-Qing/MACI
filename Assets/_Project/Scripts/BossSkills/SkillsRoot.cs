@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 namespace CyberInvasion
@@ -32,6 +33,7 @@ namespace CyberInvasion
             {
                 FloorMark mark = Scope.Keep(FloorMark.Circle(PlayerPosition, 1.6f));
                 mark.Dangerous = false;
+                SkillFx aim = mark.Decorate("root_kill_aim");
                 SkillMedia.Play("kill_lock", Sfx.Hover);
                 for (float t = 0f; t < Follow; t += Dt)
                 {
@@ -41,7 +43,8 @@ namespace CyberInvasion
                 }
 
                 mark.Dangerous = true;
-                SkillMedia.Play("kill_hold", Sfx.Warning);
+                aim.Switch("root_kill_lock");
+                SkillMedia.Cue("kill_hold", Sfx.Warning, Hold);
                 for (float t = 0f; t < Hold; t += Dt)
                 {
                     mark.Paint(FloorMark.Danger, 0.65f);
@@ -49,6 +52,7 @@ namespace CyberInvasion
                 }
 
                 Strike(mark, 14);
+                SkillFx.Play("root_kill_hit", mark.Area.Center, 0.34f);
                 SkillMedia.Play("kill_strike", Sfx.Shockwave);
             }
 
@@ -82,7 +86,7 @@ namespace CyberInvasion
 
         protected override IEnumerator Run()
         {
-            yield return Wait(0.5f);
+            yield return Charge(0.5f);
             int first = SecondPhase ? 2 : 1;
             for (int i = 0; i < first; i++)
             {
@@ -137,6 +141,7 @@ namespace CyberInvasion
                 Vector2 aim = VectorUtil.SafeNormalize(PlayerPosition - bomb.Position, bomb.Velocity);
                 Launch(bomb.Position, VectorUtil.Rotate(aim, 32f), generation);
                 Launch(bomb.Position, VectorUtil.Rotate(aim, -32f), generation);
+                SkillFx.Play("root_kill_hit", bomb.Position, 0.3f, 0f, 0.4f);
                 _bombs.Remove(bomb);
                 bomb.Remove();
             }
@@ -147,7 +152,8 @@ namespace CyberInvasion
         private void Launch(Vector2 from, Vector2 direction, int generation)
         {
             SkillTarget bomb = Scope.Keep(SkillTarget.Create("ForkBomb", from, 0.55f - 0.08f * generation, 20,
-                SkillMedia.Picture("fork_bomb"), new Color(1f, 0.62f, 0.2f, 1f)));
+                SkillFx.Picture(generation == 0 ? "root_fork_l" : generation == 1 ? "root_fork_m" : "root_fork_s"),
+                new Color(1f, 0.62f, 0.2f, 1f), generation >= 3 ? 0.85f : 1f));
             bomb.CountsAsBullet = true;
             bomb.Velocity = direction.normalized * (Speed * ThreatLevel.BulletSpeed);
             _bombs.Add(bomb);
@@ -196,31 +202,103 @@ namespace CyberInvasion
                 FloorMark mark = floor.Keep(FloorMark.Box(cell.center, cell.size - Vector2.one * 0.15f, 0f));
                 if (cells.Contains(i))
                 {
+                    mark.Wear("root_tile_warn");
                     marks.Add(mark);
                     continue;
                 }
 
                 mark.Dangerous = false;
-                mark.Paint(Protected[shown++ % Protected.Length], 0.16f);
+                Color color = Protected[shown++ % Protected.Length];
+                if (mark.Wear("root_tile_safe"))
+                {
+                    mark.Paint(Color.white, 0.45f);
+                }
+                else
+                {
+                    mark.Paint(color, 0.16f);
+                }
             }
 
             SkillMedia.Play("rm_type", Sfx.Warning);
             BossSkillRunner runner = Runner;
             float scale = DamageScale;
             floor.Start(Delete(floor, runner, marks, scale));
-            yield return Wait(Warning);
+            yield return Type();
+        }
+
+        /// <summary>指令視窗：打字 1.1 秒，按下 Enter 後停一下。</summary>
+        private IEnumerator Type()
+        {
+            const string Command = "rm -rf /";
+            const float Typing = 1.1f;
+            const float Shown = 2f;
+            const float Lift = 3.6f; // 跟著玩家，才不會跑出畫面
+            SkillFx window = Scope.Keep(SkillFx.Hold("root_terminal", PlayerPosition + Vector2.up * Lift, 0.8f, SkillFx.Above));
+            TextMeshPro text = null;
+            if (window.Ready)
+            {
+                var go = new GameObject("Command");
+                go.transform.SetParent(window.transform, false);
+                go.transform.localPosition = new Vector3(0.5f, -0.2f, 0f);
+                text = go.AddComponent<TextMeshPro>();
+                TMP_FontAsset font = UiKit.SceneFont();
+                if (font != null)
+                {
+                    text.font = font;
+                }
+
+                text.rectTransform.sizeDelta = new Vector2(6.6f, 1.2f);
+                text.alignment = TextAlignmentOptions.Left;
+                text.fontSize = 8f;
+                text.color = new Color(1f, 0.85f, 0.35f, 1f);
+                text.sortingOrder = SkillFx.Above + 1;
+            }
+
+            for (float t = 0f; t < Warning; t += Dt)
+            {
+                if (text != null)
+                {
+                    int count = Mathf.Clamp(Mathf.CeilToInt(t / Typing * Command.Length), 0, Command.Length);
+                    text.text = Command.Substring(0, count) + (Mathf.Repeat(t, 0.5f) < 0.25f ? "_" : string.Empty);
+                }
+
+                window.MoveTo(PlayerPosition + Vector2.up * Lift);
+                float left = Shown - t;
+                window.Paint(Color.white, Mathf.Clamp01(left / 0.4f));
+                if (text != null)
+                {
+                    text.alpha = Mathf.Clamp01(left / 0.4f);
+                }
+
+                yield return null;
+            }
         }
 
         private static IEnumerator Delete(SkillScope scope, BossSkillRunner runner, List<FloorMark> marks, float scale)
         {
+            bool drawn = SkillFx.Picture("root_tile_warn") != null;
             for (float t = 0f; t < Warning; t += scope.Dt)
             {
                 foreach (FloorMark mark in marks)
                 {
-                    mark.Warn(t / Warning);
+                    if (drawn)
+                    {
+                        float blink = t > Warning - 1f ? 0.2f * Mathf.Sin(t * 30f) : 0f;
+                        mark.Paint(Color.white, Mathf.Lerp(0.55f, 0.8f, t / Warning) + blink);
+                    }
+                    else
+                    {
+                        mark.Warn(t / Warning);
+                    }
                 }
 
                 yield return null;
+            }
+
+            foreach (FloorMark mark in marks)
+            {
+                drawn = mark.Wear("root_tile_deleted");
+                SkillFx.Play("root_kill_hit", mark.Area.Center, 0.34f, 0f, 1.6f);
             }
 
             SkillMedia.Play("rm_delete", Sfx.PartBreak);
@@ -230,7 +308,7 @@ namespace CyberInvasion
                 tick -= scope.Dt;
                 foreach (FloorMark mark in marks)
                 {
-                    mark.Paint(new Color(0.25f, 0f, 0.03f, 1f), 0.8f);
+                    mark.Paint(drawn ? Color.white : new Color(0.25f, 0f, 0.03f, 1f), drawn ? 0.95f : 0.8f);
                     if (tick <= 0f && Player != null && mark.Contains(PlayerPosition))
                     {
                         tick = 1f;

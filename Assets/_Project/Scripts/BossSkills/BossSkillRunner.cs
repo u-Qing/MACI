@@ -187,6 +187,11 @@ namespace CyberInvasion
         /// <summary>中斷：硬直、Boss 或玩家死亡、換場景。留在場上的東西一起收掉。</summary>
         public void Cancel()
         {
+            if (IsRunning || _lingering.Count > 0)
+            {
+                SkillMedia.StopCues();
+            }
+
             if (IsRunning)
             {
                 Finish();
@@ -285,6 +290,17 @@ namespace CyberInvasion
             return Begin(skill, false);
         }
 
+#if UNITY_EDITOR || CYBER_AUTOTEST
+        /// <summary>立刻放指定的招式（量測工具用）。</summary>
+        internal void Force(BossSkill skill, bool big)
+        {
+            Cancel();
+            _currentKind = big ? SkillKind.Big : SkillKind.SmallA;
+            Announce(skill, big);
+            Begin(skill, true);
+        }
+#endif
+
         private bool Begin(BossSkill skill, bool isSkill)
         {
             Current = skill;
@@ -346,7 +362,15 @@ namespace CyberInvasion
             HintsShown[skill.Id] = shown + 1;
             if (big)
             {
-                NoticeUI.Show(hint ? skill.Name + "　" + skill.Hint : skill.Name, 2.2f);
+                if (!SkillTitle.Show(skill.Id, skill.Name))
+                {
+                    NoticeUI.Show(hint ? skill.Name + "　" + skill.Hint : skill.Name, 2.2f);
+                }
+                else if (hint)
+                {
+                    NoticeUI.Show(skill.Hint, 2.2f);
+                }
+
                 SkillMedia.Play("big_skill", Sfx.Warning);
             }
             else if (hint)
@@ -397,6 +421,7 @@ namespace CyberInvasion
                 float seconds = _staggerRequest;
                 _staggerRequest = 0f;
                 Boss.StaggerFor(seconds);
+                SkillMedia.Play("break_ok", Sfx.PartBreak);
             }
 
             for (int i = _lingering.Count - 1; i >= 0; i--)

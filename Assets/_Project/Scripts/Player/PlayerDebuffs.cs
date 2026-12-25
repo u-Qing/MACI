@@ -13,6 +13,8 @@ namespace CyberInvasion
 
         private PlayerController _player;
         private SpriteRenderer _bindVisual;
+        private SkillFx _reverse;
+        private bool _wasBound;
         private float _bindLeft;
         private float _invertLeft;
         private float _slowLeft;
@@ -58,6 +60,12 @@ namespace CyberInvasion
             }
 
             _bindLeft = Mathf.Max(_bindLeft, seconds);
+            if (visual != null && !_wasBound)
+            {
+                SkillFx.Play("deadlock_bind", transform.position, 0.4f, 0f, 1f, SkillFx.Above, null, transform);
+            }
+
+            _wasBound = visual != null;
             ShowBind(visual);
             NoticeUI.Show("被死鎖束縛！按 Space 掙脫", seconds);
             Apply();
@@ -93,6 +101,11 @@ namespace CyberInvasion
             _invertLeft = Mathf.Max(0f, _invertLeft - dt);
             _slowLeft = Mathf.Max(0f, _slowLeft - dt);
             Apply();
+            if (_wasBound && !IsBound)
+            {
+                _wasBound = false;
+                SkillFx.Play("deadlock_break", transform.position, 0.4f, 0f, 1f, SkillFx.Above, null, transform);
+            }
         }
 
         private void OnDisable()
@@ -109,6 +122,16 @@ namespace CyberInvasion
             if (_bindVisual != null)
             {
                 _bindVisual.enabled = IsBound;
+            }
+
+            if (IsInverted && _reverse == null)
+            {
+                _reverse = SkillFx.Hold("debuff_reverse", (Vector2)transform.position + Vector2.up * 1.25f, 1f, SkillFx.Above, transform);
+            }
+
+            if (_reverse != null)
+            {
+                _reverse.Paint(Color.white, IsInverted ? 1f : 0f);
             }
         }
 

@@ -132,6 +132,7 @@ namespace CyberInvasion
             }
             else
             {
+                AudioManager.PlaySfx(Sfx.Denied);
                 ShowMessage(SkillRules.Describe(result, node));
             }
 
@@ -162,6 +163,7 @@ namespace CyberInvasion
             }
             else
             {
+                AudioManager.PlaySfx(Sfx.Denied);
                 ShowMessage(result == UpgradeCheck.MaxLevel ? "已經是最高等級" : "晶片不足：破壞 Boss 部位、提高關卡評級可以獲得");
             }
 

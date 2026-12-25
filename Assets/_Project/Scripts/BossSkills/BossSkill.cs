@@ -181,6 +181,20 @@ namespace CyberInvasion
             }
         }
 
+        /// <summary>地面預告加上警示聲，結尾對齊生效。</summary>
+        protected IEnumerator WarnGround(float seconds, params FloorMark[] marks)
+        {
+            SkillMedia.Cue("ground_warn", Sfx.BossCharge, seconds);
+            return Warn(seconds, marks);
+        }
+
+        /// <summary>子彈類的蓄力。</summary>
+        protected IEnumerator Charge(float seconds)
+        {
+            SkillMedia.Cue("charge", Sfx.BossCharge, seconds);
+            return Wait(seconds);
+        }
+
         /// <summary>範圍生效：在裡面的玩家受傷一次，然後收掉預告。回傳是否真的扣血。</summary>
         protected bool Strike(FloorMark mark, int damage, DamageWay way = DamageWay.Blast)
         {
@@ -214,12 +228,12 @@ namespace CyberInvasion
         }
 
         /// <summary>從 from 往四周平均射出 count 發。</summary>
-        protected void Burst(Vector2 from, int count, float speed, int damage, float offset = 0f)
+        protected void Burst(Vector2 from, int count, float speed, int damage, float offset = 0f, string look = null)
         {
             for (int i = 0; i < count; i++)
             {
                 Vector2 direction = VectorUtil.Rotate(Vector2.right, offset + 360f * i / count);
-                Fire(from + direction * 0.3f, direction, speed, damage);
+                BulletMotion.Skin(Fire(from + direction * 0.3f, direction, speed, damage), look);
             }
         }
 
@@ -241,6 +255,7 @@ namespace CyberInvasion
             var fade = mark.gameObject.AddComponent<FadeMark>();
             fade._mark = mark;
             fade._left = Seconds;
+            mark.Strip();
             mark.Paint(Color.white, 0.85f);
         }
 

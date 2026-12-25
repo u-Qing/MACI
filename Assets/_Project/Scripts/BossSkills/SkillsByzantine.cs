@@ -25,7 +25,7 @@ namespace CyberInvasion
         protected override IEnumerator Run()
         {
             List<Decoy> decoys = Runner.TwoDecoys(Scope, 5f);
-            SkillMedia.Play("forge_start", Sfx.Shield);
+            SkillMedia.Cue("forge_start", Sfx.Shield, 0.8f);
             yield return Wait(0.8f);
             int rounds = SecondPhase ? 3 : 2;
             for (int i = 0; i < rounds; i++)
@@ -52,14 +52,17 @@ namespace CyberInvasion
                 Vector2 direction = VectorUtil.Rotate(aim, -30f + 60f * i / (count - 1)).normalized;
                 if (real)
                 {
-                    Fire(from, direction, 8f, 12);
+                    BulletMotion.Skin(Fire(from, direction, 8f, 12), "byz_bullet");
                     continue;
                 }
 
                 // 傷害 0：打到玩家只會消失
                 Projectile fake = PoolRegistry.FireProjectile(Runner.Boss.BulletPrefab, from, direction, 8f * ThreatLevel.BulletSpeed,
                     0, 5f, Runner.transform);
-                BulletMotion.Tint(fake, new Color(0.75f, 0.8f, 1f, 0.35f));
+                if (!BulletMotion.Skin(fake, "byz_bullet_fake")) // 圖本身就是半透明虛線
+                {
+                    BulletMotion.Tint(fake, new Color(0.75f, 0.8f, 1f, 0.35f));
+                }
             }
         }
     }
@@ -96,7 +99,7 @@ namespace CyberInvasion
         {
             Vector2 direction = ToPlayer;
             const float warn = 0.9f;
-            SkillMedia.Play("fork_charge", Sfx.Shield);
+            SkillMedia.Cue("fork_charge", Sfx.Shield, warn);
             for (float t = 0f; t < warn; t += Dt)
             {
                 bool locked = warn - t <= LockTime;
@@ -111,10 +114,21 @@ namespace CyberInvasion
             }
 
             SkillMedia.Play("fork_fire", Sfx.Shockwave);
+            bool drawn = false;
+            foreach (BeamLine line in _lines)
+            {
+                drawn = line.Wear("byz_beam", true, 0.9f);
+            }
+
+            if (_segments.Count > 2)
+            {
+                SkillFx.Play("byz_beam_split", _segments[1], 0.35f, VectorUtil.Angle(direction));
+            }
+
             bool hit = false;
             for (float t = 0f; t < 0.25f; t += Dt)
             {
-                Draw(HalfWidth * 2f, new Color(1f, 0.85f, 0.95f, 1f - t * 2.5f));
+                Draw(HalfWidth * 2f, new Color(1f, drawn ? 1f : 0.85f, drawn ? 1f : 0.95f, 1f - t * 2.5f));
                 for (int i = 0; i + 1 < _segments.Count && !hit; i += 2)
                 {
                     if (EnemyTools.DistanceToSegment(PlayerPosition, _segments[i], _segments[i + 1]) < HalfWidth + PlayerRadius)
@@ -201,7 +215,7 @@ namespace CyberInvasion
 
         private static readonly Color[] ZoneColors =
         {
-            new Color(0.3f, 0.85f, 1f, 1f), new Color(1f, 0.82f, 0.29f, 1f), new Color(0.78f, 0.55f, 1f, 1f)
+            new Color(0.3f, 0.85f, 1f, 1f), new Color(1f, 0.82f, 0.29f, 1f), new Color(1f, 0.5f, 0.78f, 1f)
         };
 
         public override string Id
@@ -251,21 +265,29 @@ namespace CyberInvasion
                 }
 
                 SkillMedia.Play("vote_start", Sfx.Warning);
+                float lift = SkillMedia.Picture("vote_0") != null ? 1.5f : 2.2f; // 牌子圖的軸心在下緣
+                bool fuse = false;
                 bool stopped = false;
                 for (float t = 0f; t < Countdown && !stopped; t += Dt)
                 {
-                    own.transform.position = BossPosition + Vector2.up * 2.2f;
+                    own.transform.position = BossPosition + Vector2.up * lift;
                     for (int d = 0; d < 2; d++)
                     {
                         bool alive = decoys[d] != null && decoys[d].IsAlive;
                         signs[d].enabled = alive;
                         if (alive)
                         {
-                            signs[d].transform.position = decoys[d].transform.position + Vector3.up * 2.2f;
+                            signs[d].transform.position = decoys[d].transform.position + Vector3.up * lift;
                         }
                     }
 
                     stopped = decoys[liar] == null || !decoys[liar].IsAlive;
+                    if (!fuse && t >= Countdown - 1.2f)
+                    {
+                        fuse = true;
+                        SkillMedia.Cue("vote_fuse", Sfx.Warning, Countdown - t);
+                    }
+
                     float pulse = 0.12f + 0.06f * Mathf.Sin(t * (6f + t * 6f));
                     for (int z = 0; z < 3; z++)
                     {
@@ -280,6 +302,7 @@ namespace CyberInvasion
                 signs[1].enabled = false;
                 if (stopped)
                 {
+                    SkillMedia.StopCues();
                     NoticeUI.Show("找出偽造的一票，投票中止", 1.4f);
                     Runner.RequestStagger(1.5f);
                     yield break;
@@ -295,8 +318,26 @@ namespace CyberInvasion
                     }
                 }
 
-                yield return Wait(0.6f);
+                yield return Bomb(zones[target].Area);
             }
+        }
+
+        /// <summary>轟炸：五個爆炸相隔 0.07 秒，圖不超出這一區。</summary>
+        private IEnumerator Bomb(FloorMark.Shape zone)
+        {
+            SkillFx floor = Scope.Keep(SkillFx.Hold("byz_zone", zone.Center, 1f, SkillFx.Floor));
+            floor.Tile(zone.Size);
+            float scale = Mathf.Min(1f, Mathf.Min(zone.Size.x, zone.Size.y) / 6.2f);
+            Vector2 room = Vector2.Max(Vector2.zero, zone.Size * 0.5f - Vector2.one * (3f * scale));
+            Vector2[] spots = { Vector2.zero, new Vector2(-1f, 1f), new Vector2(1f, -1f), new Vector2(1f, 1f), new Vector2(-1f, -1f) };
+            foreach (Vector2 spot in spots)
+            {
+                SkillFx.Play("byz_bomb", zone.Center + Vector2.Scale(spot, room), 0.5f, 0f, scale);
+                yield return Wait(0.07f);
+            }
+
+            yield return Wait(0.25f);
+            Object.Destroy(floor.gameObject);
         }
 
         /// <summary>牌子：顏色與形狀都不同，不靠顏色也分得出來。</summary>

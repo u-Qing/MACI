@@ -34,5 +34,11 @@
 | Resources/Characters（8）、Cosmetics（24）的 `acts_front`、`acts_side` | 四名角色的動作總圖（A 正面、B 側身，各 88 格），原色與三種配色；程式 `art_source/frames.py`、`acts.py`、`styles.py` | 2026-12-24 |
 | Resources/SkillIcons（68）、Fx（14） | 四名角色的技能圖示、揮擊與技能特效；程式 `art_source/gear.py` | 2026-12-24 |
 | Resources/Story（2，重畫）、遊戲圖示（重畫） | 開場第 4 頁、結局第 3 頁、app_icon | 2026-12-24 |
+| Resources/HeroSfx（29） | 四名角色的射擊、近戰與技能音效；程式 `audio_source/synth_heroes.py` | 2026-12-25 |
+| Resources/EnemySfx（23） | 怪物與 Boss 的攻擊音效；程式 `audio_source/synth_enemies.py` | 2026-12-25 |
+| Resources/BossSfx（36） | Boss 專屬普攻與技能音效；程式 `audio_source/synth_bosses.py` | 2026-12-25 |
+| Resources/BossFx（97） | Boss 專屬普攻與技能特效；程式 `art_source/gen_bossfx.py` | 2026-12-25 |
+| Resources/EnemyFx（150） | 小怪、菁英與詞綴特效，金色票證的標記與子彈；程式 `art_source/gen_enemyfx.py` | 2026-12-25 |
+| Resources/Sfx（11）、Ambience（5） | 陷阱、分身、護盾、干擾、車輛、閘門等場景音效，五關環境音 | 2026-12-25 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

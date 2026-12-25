@@ -228,6 +228,42 @@ namespace CyberInvasion.Tests
         // ---------------- 菁英詞綴 ----------------
 
         [Test]
+        public void Media_EveryPictureAndSoundIsInstalled()
+        {
+            foreach (FxTable.Entry entry in FxTable.All)
+            {
+                for (int i = 0; i < entry.Frames; i++)
+                {
+                    string path = SkillFx.PathOf(entry, i);
+                    Assert.IsNotNull(UnityEngine.Resources.Load<Sprite>(path), path);
+                }
+            }
+
+            foreach (string path in SkillMedia.SoundPaths)
+            {
+                Assert.IsNotNull(UnityEngine.Resources.Load<AudioClip>(path), path);
+            }
+
+            foreach (string key in SkillMedia.PictureKeys)
+            {
+                Assert.IsNotNull(SkillFx.Picture(key), key);
+            }
+        }
+
+        /// <summary>預告圖換算倍率後，大小要和判定範圍相同（圖的範圍外有光暈，容許 5%）。</summary>
+        [TestCase("tele_circle", 2f, 2f)]
+        [TestCase("tele_ring", 2f, 2f)]
+        [TestCase("tele_quarter", 2f, 2f)]
+        [TestCase("tele_lane", 4f, 1f)]
+        [TestCase("ransom_wave", 14f, 14f)]
+        public void Media_WarningArtHasTheDesignedSize(string key, float width, float height)
+        {
+            Vector2 size = SkillFx.Picture(key).bounds.size;
+            Assert.AreEqual(width, size.x, width * 0.05f);
+            Assert.AreEqual(height, size.y, height * 0.05f);
+        }
+
+        [Test]
         public void Affix_RespectsTheExclusions()
         {
             Assert.IsFalse(AffixRules.Allows("logic_bomb", "特化", AffixKind.Speed));

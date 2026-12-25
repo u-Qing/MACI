@@ -8,6 +8,9 @@ namespace CyberInvasion
     {
         private static Sprite _white;
         private SpriteRenderer _renderer;
+        private string _look;
+        private bool _tiled;
+        private float _scale = 1f;
 
         public static BeamLine Create(string objectName, int sortingOrder)
         {
@@ -26,12 +29,39 @@ namespace CyberInvasion
             return line;
         }
 
+        /// <summary>換成特效圖；沒有圖或 key 為 null 時用白線。重複呼叫同一張不花時間。</summary>
+        /// <param name="tiled">沿長度重複，粗細用圖本身的（width 不使用）；否則整張拉長。</param>
+        public bool Wear(string key, bool tiled = true, float scale = 1f)
+        {
+            if (key != _look)
+            {
+                _look = key;
+                Sprite picture = key != null ? SkillFx.Picture(key) : null;
+                _tiled = tiled && picture != null;
+                _scale = scale;
+                _renderer.sprite = picture != null ? picture : _white;
+                _renderer.drawMode = _tiled ? SpriteDrawMode.Tiled : SpriteDrawMode.Simple;
+            }
+
+            return _renderer.sprite != _white;
+        }
+
         public void Show(Vector2 from, Vector2 to, float width, Color color)
         {
             Vector2 delta = to - from;
+            Vector2 size = _renderer.sprite.bounds.size;
             transform.position = new Vector3(from.x, from.y, 0f);
             transform.rotation = Quaternion.Euler(0f, 0f, VectorUtil.Angle(delta));
-            transform.localScale = new Vector3(delta.magnitude, width, 1f);
+            if (_tiled)
+            {
+                _renderer.size = new Vector2(Mathf.Max(0.05f, delta.magnitude / _scale), size.y);
+                transform.localScale = new Vector3(_scale, _scale, 1f);
+            }
+            else
+            {
+                transform.localScale = new Vector3(delta.magnitude / size.x, width / size.y, 1f);
+            }
+
             _renderer.color = color;
             _renderer.enabled = true;
         }
@@ -46,6 +76,7 @@ namespace CyberInvasion
     public sealed class CircleMark : MonoBehaviour
     {
         private SpriteRenderer _renderer;
+        private float _artRadius = 0.5f;
 
         public static CircleMark Create(string objectName, int sortingOrder)
         {
@@ -58,10 +89,25 @@ namespace CyberInvasion
             return mark;
         }
 
+        /// <summary>換成特效圖，artRadius 為圖中圓圈的半徑；沒有圖時維持光圈並回傳 false。</summary>
+        public bool Wear(string key, float artRadius)
+        {
+            Sprite picture = SkillFx.Picture(key);
+            if (picture == null)
+            {
+                return false;
+            }
+
+            _renderer.sprite = picture;
+            _artRadius = artRadius;
+            return true;
+        }
+
         public void Show(Vector2 center, float radius, Color color)
         {
             transform.position = new Vector3(center.x, center.y, 0f);
-            transform.localScale = new Vector3(radius * 2f, radius * 2f, 1f);
+            float scale = radius / _artRadius;
+            transform.localScale = new Vector3(scale, scale, 1f);
             _renderer.color = color;
             _renderer.enabled = true;
         }

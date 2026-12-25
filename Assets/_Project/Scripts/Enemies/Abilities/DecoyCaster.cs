@@ -66,6 +66,7 @@ namespace CyberInvasion
             }
 
             _timer = cooldown;
+            AudioManager.PlaySfx(Sfx.Decoy);
             float start = UnityEngine.Random.Range(0f, 360f);
             for (int i = 0; i < _decoys.Length; i++)
             {

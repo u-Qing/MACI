@@ -59,6 +59,10 @@ namespace CyberInvasion
 
             bool placed = HazardZone.Place(zonePrefab, position, Data.abilityDamage, lifetime, Data.abilityDuration, Owner);
             _timer = placed ? Data.abilityCooldown : 0.5f;
+            if (placed)
+            {
+                AudioManager.PlaySfx(placement == Placement.NearPlayer ? Sfx.TrapPlace : Sfx.FieldPlace);
+            }
         }
     }
 }

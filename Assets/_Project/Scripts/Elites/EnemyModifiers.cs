@@ -96,7 +96,7 @@ namespace CyberInvasion
                 _ticketMark.color = picture != null ? Color.white : new Color(1f, 0.82f, 0.29f, 1f);
                 _ticketMark.sortingOrder = 30;
                 go.transform.localScale = picture != null
-                    ? Vector3.one * (0.55f / Mathf.Max(0.01f, picture.bounds.size.x))
+                    ? Vector3.one * (0.7f / Mathf.Max(0.01f, picture.bounds.size.x))
                     : new Vector3(0.42f, 0.24f, 1f);
             }
 
@@ -115,7 +115,11 @@ namespace CyberInvasion
             Shield -= blocked;
             if (Shield <= 0)
             {
-                RingBurst.Play(transform.position, 1.3f, EliteAffix.ColorOf(AffixKind.Shield));
+                if (SkillFx.Play("affix_shield_break", transform.position, 0.4f) == null)
+                {
+                    RingBurst.Play(transform.position, 1.3f, EliteAffix.ColorOf(AffixKind.Shield));
+                }
+
                 SkillMedia.Play("affix_shield_break", Sfx.PartBreak);
             }
 
@@ -140,6 +144,7 @@ namespace CyberInvasion
             {
                 _ticketLeft = 0f;
                 _ticketMark.enabled = false;
+                SkillFx.Play("forger_shatter", _ticketMark.transform.position, 0.44f);
             }
         }
 

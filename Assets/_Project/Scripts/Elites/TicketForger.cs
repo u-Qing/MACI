@@ -128,7 +128,10 @@ namespace CyberInvasion
                 if (ally != null && ally.IsAlive)
                 {
                     EnemyModifiers.For(ally).Grant(Owner, ticketSeconds);
-                    RingBurst.Play(ally.Position, 1f, new Color(1f, 0.82f, 0.29f, 0.9f));
+                    if (SkillFx.Play("forger_grant", ally.Position, 0.44f, 0f, 1f, SkillFx.Above, null, ally.transform) == null)
+                    {
+                        RingBurst.Play(ally.Position, 1f, new Color(1f, 0.82f, 0.29f, 0.9f));
+                    }
                 }
             }
 
@@ -141,8 +144,9 @@ namespace CyberInvasion
             for (int i = -1; i <= 1; i++)
             {
                 Vector2 direction = VectorUtil.Rotate(toTarget.normalized, i * Fan * 0.5f);
-                PoolRegistry.FireProjectile(bulletPrefab, Owner.Position + direction * 0.6f, direction,
+                Projectile bullet = PoolRegistry.FireProjectile(bulletPrefab, Owner.Position + direction * 0.6f, direction,
                     Data.bulletSpeed * ThreatLevel.BulletSpeed, Data.bulletDamage, 5f, Owner.transform);
+                BulletMotion.Skin(bullet, "ticket_bullet"); // prefab 的圖縮得太小，看不清楚
             }
 
             SkillMedia.Play("ticket_shoot", Sfx.Shoot);

@@ -36,6 +36,8 @@ namespace CyberInvasion
         private Vector2 _direction = Vector2.down;
         private float _timer;
         private bool _hit;
+        private bool _drawn;
+        private int _cue;
 
         public bool IsCharging
         {
@@ -60,6 +62,7 @@ namespace CyberInvasion
                     {
                         _phase = Phase.Windup;
                         _timer = Data.abilityWindup;
+                        _cue = AudioManager.PlayEnding(Sfx.BeamCharge, Data.abilityWindup);
                         _direction = VectorUtil.SafeNormalize(toTarget, Vector2.down);
                     }
 
@@ -73,13 +76,18 @@ namespace CyberInvasion
                     }
 
                     Color aim = color;
-                    aim.a = _timer > lockTime ? 0.35f : 0.75f; // 變亮 = 已鎖定，可以閃了
+                    bool drawn = Line().Wear(_timer > lockTime ? "beam_aim" : "beam_lock");
+                    aim.a = _timer > lockTime ? (drawn ? 0.6f : 0.35f) : (drawn ? 1f : 0.75f); // 變亮 = 已鎖定，可以閃了
                     Line().Show(Owner.Position, EndPoint(), 0.07f, aim);
                     if (_timer <= 0f)
                     {
                         _phase = Phase.Firing;
                         _timer = fireTime;
                         _hit = false;
+                        AudioManager.PlaySfx(Sfx.BeamFire);
+                        _drawn = Line().Wear(EnemyFx.BeamOf(Owner));
+                        SkillFx.Play("beam_flash", Owner.Position, 0.2f, 0f, 1f, SkillFx.Above, color);
+                        SkillFx.Play("beam_flash", EndPoint(), 0.2f, 0f, 1f, SkillFx.Above, color);
                     }
 
                     return;
@@ -87,7 +95,7 @@ namespace CyberInvasion
                 default:
                     Owner.SetDesiredVelocity(Vector2.zero);
                     Vector2 end = EndPoint();
-                    Color beam = color;
+                    Color beam = _drawn ? Color.white : color;
                     beam.a = Mathf.Clamp01(_timer / fireTime) * 0.95f;
                     Line().Show(Owner.Position, end, width, beam);
                     TryHit(end);
@@ -122,6 +130,7 @@ namespace CyberInvasion
             if (effect == BeamEffect.Bind)
             {
                 PlayerDebuffs.For(player).Bind(Data.abilityDuration, bindSprite);
+                AudioManager.PlaySfx(Sfx.BindHit);
             }
         }
 
@@ -145,6 +154,7 @@ namespace CyberInvasion
 
         private void OnDestroy()
         {
+            AudioManager.StopCue(_cue);
             if (_line != null)
             {
                 Destroy(_line.gameObject);

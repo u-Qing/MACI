@@ -30,6 +30,40 @@ namespace CyberInvasion.Tests
             Assert.AreEqual(1f, AudioManager.DuckFor(GameState.Gameplay));
         }
 
+        /// <summary>怪物與場景音效、五關環境音都要有檔案，編號和表格要一致（FR-7.2）。</summary>
+        [Test]
+        public void ExtraSounds_AllHaveClips()
+        {
+            var used = new System.Collections.Generic.HashSet<string>();
+            foreach (Sfx sound in System.Enum.GetValues(typeof(Sfx)))
+            {
+                if (sound < Sfx.Blackout)
+                {
+                    continue;
+                }
+
+                string path = AudioManager.ResourcePath(sound);
+                Assert.IsNotNull(path, sound.ToString());
+                Assert.IsTrue(used.Add(path), path + " 重複");
+                Assert.IsNotNull(UnityEngine.Resources.Load<UnityEngine.AudioClip>(path), path);
+            }
+
+            for (int level = 1; level <= 5; level++)
+            {
+                string path = AmbiencePlayer.ResourcePath(level);
+                Assert.IsNotNull(UnityEngine.Resources.Load<UnityEngine.AudioClip>(path), path);
+            }
+        }
+
+        [Test]
+        public void Ambience_OnlyInsideLevels()
+        {
+            Assert.AreEqual(3, AmbiencePlayer.LevelFor(GameState.Gameplay, 3));
+            Assert.AreEqual(3, AmbiencePlayer.LevelFor(GameState.Pause, 3));
+            Assert.AreEqual(0, AmbiencePlayer.LevelFor(GameState.MainMenu, 3));
+            Assert.AreEqual(0, AmbiencePlayer.LevelFor(GameState.LevelSelect, 3));
+        }
+
         /// <summary>響度約和振幅的 0.6 次方成正比，所以換算後的響度要等於滑桿值（FR-7.3）。</summary>
         [Test]
         public void Volume_LoudnessIsProportionalToSlider()

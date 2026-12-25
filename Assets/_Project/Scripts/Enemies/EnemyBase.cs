@@ -345,6 +345,7 @@ namespace CyberInvasion
                 _time = 0f;
                 Owner._desiredVelocity = Vector2.zero;
                 Owner.SetHitboxEnabled(false);
+                EnemyFx.Spawn(Owner);
                 Owner.transform.localScale = Owner._baseScale * 0.3f;
             }
 
@@ -443,7 +444,10 @@ namespace CyberInvasion
 
                 Owner._body.simulated = false;
                 Owner.DropCores();
-                BurstEffect.Play(Owner.deathEffect, Owner.Position);
+                if (!EnemyFx.Death(Owner))
+                {
+                    BurstEffect.Play(Owner.deathEffect, Owner.Position);
+                }
 
                 if (Owner.OnDied != null)
                 {

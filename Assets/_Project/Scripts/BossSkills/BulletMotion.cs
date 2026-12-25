@@ -29,6 +29,9 @@ namespace CyberInvasion
         private float _travel;
         private float _time;
         private bool _released;
+        private SpriteRenderer _skin;
+        private bool _called;
+        private static float _lastCall = -10f;
 
         private static BulletMotion For(Projectile bullet)
         {
@@ -86,7 +89,50 @@ namespace CyberInvasion
                 motion._wait = wait;
                 motion._speed = speed;
                 motion._released = false;
+                motion._called = false;
             }
+        }
+
+        /// <summary>換成特效圖；收回後恢復原本的外觀。沒有圖時回傳 false。</summary>
+        public static bool Skin(Projectile bullet, string key)
+        {
+            Sprite picture = bullet != null && key != null ? SkillFx.Picture(key) : null;
+            if (picture == null)
+            {
+                return false;
+            }
+
+            var motion = bullet.GetComponent<BulletMotion>();
+            if (motion == null || !motion.enabled)
+            {
+                motion = For(bullet);
+            }
+
+            return motion.WearSkin(picture);
+        }
+
+        private bool WearSkin(Sprite picture)
+        {
+            if (_renderer == null)
+            {
+                return false;
+            }
+
+            if (_skin == null)
+            {
+                var go = new GameObject("Skin");
+                go.transform.SetParent(transform, false);
+                Vector3 outer = transform.lossyScale;
+                go.transform.localScale = new Vector3(1f / Mathf.Max(0.001f, outer.x), 1f / Mathf.Max(0.001f, outer.y), 1f);
+                _skin = go.AddComponent<SpriteRenderer>();
+                _skin.sortingLayerID = _renderer.sortingLayerID;
+                _skin.sortingOrder = _renderer.sortingOrder;
+            }
+
+            _skin.sprite = picture;
+            _skin.enabled = true;
+            _renderer.enabled = false;
+            return true;
         }
 
         /// <summary>改變透明度與顏色（分身的假子彈）。</summary>
@@ -154,8 +200,28 @@ namespace CyberInvasion
 
             if (_time < _travel + _wait)
             {
+                if (_bullet.Speed > 0f)
+                {
+                    Skin(_bullet, "byz_bullet_hold");
+                }
+
                 _bullet.SetSpeed(0f);
+                if (!_called && _time > _travel + _wait - 0.12f)
+                {
+                    _called = true;
+                    if (Time.time - _lastCall > 0.3f) // 一批只播一次
+                    {
+                        _lastCall = Time.time;
+                        SkillMedia.Play("delayed_go", Sfx.BossShoot);
+                    }
+                }
+
                 return;
+            }
+
+            if (_skin != null && _skin.enabled)
+            {
+                Skin(_bullet, "byz_bullet");
             }
 
             _released = true;
@@ -177,6 +243,12 @@ namespace CyberInvasion
             }
 
             _tinted = false;
+            if (_skin != null && _skin.enabled)
+            {
+                _skin.enabled = false;
+                _renderer.enabled = true;
+            }
+
             enabled = false; // 下次從池中拿出來時是一般子彈
         }
     }

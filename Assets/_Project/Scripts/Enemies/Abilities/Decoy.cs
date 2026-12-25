@@ -62,15 +62,27 @@ namespace CyberInvasion
             _lifeLeft = lifetime;
             gameObject.SetActive(true);
             MoveTo(GoalPosition());
-            RingBurst.Play(transform.position, 1f, new Color(0.8f, 0.8f, 1f, 0.7f));
+            Pop(1f, 0.7f, true);
         }
 
         public void Vanish()
         {
             if (gameObject.activeSelf)
             {
-                RingBurst.Play(transform.position, 0.8f, new Color(0.8f, 0.8f, 1f, 0.5f));
+                Pop(0.8f, 0.5f, false);
                 gameObject.SetActive(false);
+            }
+        }
+
+        /// <summary>出現時倒著播，消失時正著播。</summary>
+        private void Pop(float radius, float alpha, bool appearing)
+        {
+            var enemy = _source != null ? _source.GetComponent<EnemyBase>() : null;
+            Color color = enemy != null ? EnemyFx.ColorOf(enemy) : new Color(0.78f, 0.61f, 1f, 1f);
+            float size = Mathf.Max(1f, GetComponent<CircleCollider2D>().radius / 0.55f);
+            if (SkillFx.Play("decoy_pop", transform.position, 0.4f, 0f, size, SkillFx.Above, color, null, false, appearing) == null)
+            {
+                RingBurst.Play(transform.position, radius, new Color(0.8f, 0.8f, 1f, alpha));
             }
         }
 

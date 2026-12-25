@@ -38,6 +38,10 @@ namespace CyberInvasion
         private float _age;
         private float _tickLeft;
         private bool _running;
+        private Sprite _plain; // prefab 原本的圖；放置的怪物有專屬的圖時才換
+        private bool _drawn;
+        private bool _dropping;
+        private SkillFx _ring;
 
         public float Radius
         {
@@ -74,6 +78,26 @@ namespace CyberInvasion
         {
             _renderer = GetComponent<SpriteRenderer>();
             _scale = transform.localScale;
+            _plain = _renderer.sprite;
+        }
+
+        private void Dress()
+        {
+            string key = kind == ZoneKind.Field ? EnemyFx.ZoneOf(_owner) : null;
+            Sprite picture = key != null ? SkillFx.Picture(key) : null;
+            _drawn = picture != null;
+            _renderer.sprite = _drawn ? picture : _plain;
+            _dropping = kind == ZoneKind.Trap && SkillFx.Play("phishing_drop", transform.position, armTime) != null;
+            if (_ring != null)
+            {
+                Destroy(_ring.gameObject);
+            }
+
+            if (_drawn && key == "apt_zone")
+            {
+                _ring = SkillFx.Hold("apt_zone_ring", transform.position, 1f, _renderer.sortingOrder, transform);
+                _ring.Spin = 50f;
+            }
         }
 
         private void Begin(Vector2 position, int damage, float lifetime, float effectSeconds, EnemyBase owner,
@@ -90,6 +114,7 @@ namespace CyberInvasion
             _tickLeft = 0f;
             _running = true;
             _active++;
+            Dress();
             UpdateLook();
         }
 
@@ -138,7 +163,12 @@ namespace CyberInvasion
             {
                 CombatSystem.ApplyDamage(player, _damage, _source);
                 debuffs.Invert(_effectSeconds);
-                RingBurst.Play(transform.position, radius * 1.4f, color);
+                if (SkillFx.Play("phishing_bite", transform.position, 0.4f) == null)
+                {
+                    RingBurst.Play(transform.position, radius * 1.4f, color);
+                }
+
+                AudioManager.PlaySfx(Sfx.TrapHit);
                 End();
                 return;
             }
@@ -156,9 +186,19 @@ namespace CyberInvasion
             float arm = armTime > 0f ? Mathf.Clamp01(_age / armTime) : 1f;
             float fade = Mathf.Clamp01(_lifeLeft / 0.4f);
             float pulse = arm < 1f ? 0.5f : 0.85f + 0.15f * Mathf.Sin(_age * 8f);
-            Color c = color;
+            Color c = _drawn ? Color.white : color;
             c.a *= fade * pulse;
+            if (_dropping && arm < 1f)
+            {
+                c.a = 0f; // 魚鉤動畫播完才換成陷阱本身
+            }
+
             _renderer.color = c;
+            if (_ring != null)
+            {
+                _ring.Paint(Color.white, c.a);
+            }
+
             transform.localScale = _scale * Mathf.Lerp(0.5f, 1f, arm);
         }
 

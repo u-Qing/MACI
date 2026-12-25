@@ -43,7 +43,7 @@ namespace CyberInvasion
             get { return transform.position; }
         }
 
-        public static SkillTarget Create(string objectName, Vector2 position, float radius, int hp, Sprite sprite, Color color)
+        public static SkillTarget Create(string objectName, Vector2 position, float radius, int hp, Sprite sprite, Color color, float artScale = 1f)
         {
             var go = new GameObject(objectName);
             go.layer = GameLayers.Enemy;
@@ -64,8 +64,9 @@ namespace CyberInvasion
             target._renderer.sprite = sprite != null ? sprite : ShapeSprites.Circle;
             target._renderer.color = sprite != null ? Color.white : color;
             target._renderer.sortingOrder = 22;
+            // 特效圖照設計的大小顯示，程式畫的圓依判定半徑縮放
             float size = target._renderer.sprite.bounds.size.x;
-            look.transform.localScale = Vector3.one * (radius * 2.4f / Mathf.Max(0.01f, size));
+            look.transform.localScale = Vector3.one * (sprite != null ? artScale : radius * 2.4f / Mathf.Max(0.01f, size));
             if (sprite != null)
             {
                 target._color = Color.white;

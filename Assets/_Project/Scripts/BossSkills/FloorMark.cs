@@ -52,7 +52,11 @@ namespace CyberInvasion
         private static readonly List<FloorMark> Marks = new List<FloorMark>();
 
         private SpriteRenderer _renderer;
+        private SpriteRenderer _fill; // 由小長到滿，表示還剩多少時間
         private Shape _shape;
+        private bool _art; // 用特效圖，不是程式畫的圖形
+        private bool _lane;
+        private float _turn;
 
         /// <summary>場上所有的地面範圍。</summary>
         public static IReadOnlyList<FloorMark> Active
@@ -83,14 +87,24 @@ namespace CyberInvasion
         {
             FloorMark mark = Create();
             mark._renderer.sprite = ShapeSprites.Sector(outer > 0f ? inner / outer : 0f, arc);
+            mark.WearSector(outer > 0f ? inner / outer : 0f, arc);
             mark.Set(new Shape { Center = center, Inner = inner, Outer = outer, Angle = angle, Arc = arc });
             return mark;
         }
 
-        public static FloorMark Box(Vector2 center, Vector2 size, float angle)
+        /// <param name="lane">直線攻擊：用箭頭的預告圖。</param>
+        public static FloorMark Box(Vector2 center, Vector2 size, float angle, bool lane = false)
         {
             FloorMark mark = Create();
             mark._renderer.sprite = ShapeSprites.Box;
+            if (lane && SkillFx.Picture("tele_lane") != null)
+            {
+                mark._renderer.sprite = SkillFx.Picture("tele_lane");
+                mark._art = true;
+                mark._lane = true;
+                mark.AddFill();
+            }
+
             mark.Set(new Shape { IsBox = true, Center = center, Size = size, Angle = angle });
             return mark;
         }
@@ -109,11 +123,93 @@ namespace CyberInvasion
         {
             _shape = shape;
             transform.position = new Vector3(shape.Center.x, shape.Center.y, 0f);
-            transform.rotation = Quaternion.Euler(0f, 0f, shape.Angle);
-            transform.localScale = shape.IsBox
-                ? new Vector3(shape.Size.x, shape.Size.y, 1f)
-                : new Vector3(shape.Outer * 2f, shape.Outer * 2f, 1f);
+            if (_lane)
+            {
+                // 圖的軸心在左端
+                transform.position -= (Vector3)(VectorUtil.Rotate(Vector2.right, shape.Angle) * (shape.Size.x * 0.5f));
+            }
+
+            transform.rotation = Quaternion.Euler(0f, 0f, shape.Angle + _turn);
+            Fit();
             Paint(Danger, 0.25f);
+        }
+
+        /// <summary>依圖的大小換算倍率，畫出來的範圍和判定相同。</summary>
+        private void Fit()
+        {
+            Vector2 size = _renderer.sprite.bounds.size;
+            transform.localScale = _shape.IsBox
+                ? new Vector3(_shape.Size.x / size.x, _shape.Size.y / size.y, 1f)
+                : new Vector3(_shape.Outer * 2f / size.x, _shape.Outer * 2f / size.y, 1f);
+        }
+
+        private void WearSector(float ratio, float arc)
+        {
+            bool ring = Mathf.Abs(ratio - 0.49f) < 0.02f;
+            string key = arc >= 360f ? (ratio <= 0f ? "tele_circle" : ring ? "tele_ring" : null)
+                : ratio > 0f ? null
+                : Mathf.Approximately(arc, 140f) ? "tele_arc140"
+                : Mathf.Approximately(arc, 180f) ? "tele_half"
+                : Mathf.Approximately(arc, 90f) ? "tele_quarter" : null;
+            Sprite picture = key != null ? SkillFx.Picture(key) : null;
+            if (picture == null)
+            {
+                return;
+            }
+
+            _renderer.sprite = picture;
+            _art = true;
+            _turn = arc < 135f ? -45f : 0f; // 四分之一圓的圖是 0–90 度
+            if (ratio <= 0f)
+            {
+                AddFill();
+            }
+        }
+
+        private void AddFill()
+        {
+            var go = new GameObject("Fill");
+            go.transform.SetParent(transform, false);
+            _fill = go.AddComponent<SpriteRenderer>();
+            _fill.sprite = _renderer.sprite;
+            _fill.sortingOrder = _renderer.sortingOrder;
+            _fill.enabled = false;
+        }
+
+        /// <summary>方形範圍換成整張的圖（地板格），照範圍拉伸；之後用 Paint(白色) 顯示原本的顏色。</summary>
+        public bool Wear(string key)
+        {
+            Sprite picture = SkillFx.Picture(key);
+            if (picture == null || !_shape.IsBox)
+            {
+                return false;
+            }
+
+            _renderer.sprite = picture;
+            Fit();
+            return true;
+        }
+
+        /// <summary>疊在範圍上的標記，跟著範圍移動；範圍生效時一起消失。</summary>
+        public SkillFx Decorate(string key, float scale = 1f, float spin = 0f)
+        {
+            SkillFx art = SkillFx.Hold(key, transform.position, scale, SkillFx.Floor, transform);
+            art.Spin = spin;
+            return art;
+        }
+
+        /// <summary>收掉標記與倒數的填色，只留範圍本身。</summary>
+        internal void Strip()
+        {
+            foreach (SkillFx art in GetComponentsInChildren<SkillFx>())
+            {
+                Destroy(art.gameObject);
+            }
+
+            if (_fill != null)
+            {
+                _fill.enabled = false;
+            }
         }
 
         public void MoveTo(Vector2 center)
@@ -129,7 +225,7 @@ namespace CyberInvasion
 
         public void Paint(Color color, float alpha)
         {
-            color.a = alpha;
+            color.a = _art && alpha > 0f ? Mathf.Clamp01(alpha * 1.6f + 0.12f) : alpha; // 圖的內部比較透明
             _renderer.color = color;
         }
 
@@ -140,6 +236,12 @@ namespace CyberInvasion
             float t = Mathf.Clamp01(progress);
             float blink = t > 0.7f ? 0.12f * Mathf.Sin(Time.time * 40f) : 0f;
             Paint(Danger, Mathf.Lerp(0.18f, 0.5f, t) + blink);
+            if (_fill != null)
+            {
+                _fill.enabled = true;
+                _fill.color = new Color(Danger.r, Danger.g, Danger.b, 0.4f);
+                _fill.transform.localScale = _lane ? new Vector3(t, 1f, 1f) : new Vector3(t, t, 1f);
+            }
         }
 
         private void OnEnable()

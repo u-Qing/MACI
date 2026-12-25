@@ -34,11 +34,15 @@ namespace CyberInvasion
                 Vector2 center = PlayerPosition;
                 FloorMark a = Scope.Keep(FloorMark.Sector(center, 0f, radius, cut, 180f));
                 FloorMark b = Scope.Keep(FloorMark.Sector(center, 0f, radius, cut + 180f, 180f));
-                SkillMedia.Play("superposition", Sfx.Shield);
+                SkillFx lookA = Half(center, cut, radius);
+                SkillFx lookB = Half(center, cut + 180f, radius);
+                SkillFx iconA = Icon(center, cut, radius);
+                SkillFx iconB = Icon(center, cut + 180f, radius);
+                SkillMedia.Cue("superposition", Sfx.Shield, Warning);
                 for (float t = 0f; t < Warning; t += Dt)
                 {
-                    Observe(a, t / Warning, safe);
-                    Observe(b, t / Warning, safe);
+                    Observe(a, t / Warning, safe, lookA, iconA);
+                    Observe(b, t / Warning, safe, lookB, iconB);
                     yield return null;
                 }
 
@@ -48,6 +52,12 @@ namespace CyberInvasion
                 b.Dangerous = false;
                 Collapse(a, observed == 0); // 被觀察的一半坍縮成安全
                 Collapse(b, observed == 1);
+                Object.Destroy(iconA.gameObject);
+                Object.Destroy(iconB.gameObject);
+                lookA.Switch(observed == 0 ? "quantum_super_safe" : "quantum_super_blast");
+                lookB.Switch(observed == 1 ? "quantum_super_safe" : "quantum_super_blast");
+                lookA.Paint(Color.white, observed == 0 ? 0.5f : 1f);
+                lookB.Paint(Color.white, observed == 1 ? 0.5f : 1f);
                 if (standing >= 0 && standing != observed)
                 {
                     Hurt(12, DamageWay.Blast);
@@ -56,7 +66,24 @@ namespace CyberInvasion
                 SkillMedia.Play("collapse", Sfx.Shockwave);
                 cut += 90f;
                 yield return Wait(0.35f);
+                Object.Destroy(lookA.gameObject);
+                Object.Destroy(lookB.gameObject);
             }
+        }
+
+        /// <summary>半圓的圖，軸心在圓心、朝右；圖的半徑是 5。</summary>
+        private SkillFx Half(Vector2 center, float angle, float radius)
+        {
+            SkillFx look = Scope.Keep(SkillFx.Hold("quantum_super_wait", center, radius / 5f, SkillFx.Floor));
+            look.Turn(angle);
+            return look;
+        }
+
+        /// <summary>「？」與「✓」，不旋轉。</summary>
+        private SkillFx Icon(Vector2 center, float angle, float radius)
+        {
+            float scale = radius / 5f;
+            return Scope.Keep(SkillFx.Hold("quantum_icon_wait", center + VectorUtil.Rotate(Vector2.right, angle) * (2.4f * scale), scale, SkillFx.Floor + 1));
         }
 
         private static void Collapse(FloorMark half, bool observed)
@@ -77,9 +104,11 @@ namespace CyberInvasion
         }
 
         /// <summary>即時顯示結果：準星在這一半時變成安全色。</summary>
-        private static void Observe(FloorMark half, float progress, Color safe)
+        private static void Observe(FloorMark half, float progress, Color safe, SkillFx look, SkillFx icon)
         {
             half.Dangerous = !half.Contains(Aim);
+            look.Switch(half.Dangerous ? "quantum_super_wait" : "quantum_super_safe");
+            icon.Switch(half.Dangerous ? "quantum_icon_wait" : "quantum_icon_safe");
             if (half.Dangerous)
             {
                 half.Warn(progress);
@@ -117,20 +146,27 @@ namespace CyberInvasion
             away = VectorUtil.SafeNormalize(away, Vector2.up);
             float[] angles = SecondPhase ? new[] { -60f, 60f } : new[] { 0f };
             var portals = new CircleMark[angles.Length];
+            var gates = new SkillFx[angles.Length];
             var spots = new Vector2[angles.Length];
             for (int i = 0; i < angles.Length; i++)
             {
                 spots[i] = Steering.ClampToWall(center, center + VectorUtil.Rotate(away, angles[i]) * distance);
                 portals[i] = Scope.Keep(CircleMark.Create("EntangledPortal", 21));
+                gates[i] = Scope.Keep(SkillFx.Hold("quantum_portal", spots[i], 0.2f, 21));
+                gates[i].Spin = 160f;
             }
 
-            SkillMedia.Play("portal", Sfx.Portal);
+            SkillMedia.Cue("portal", Sfx.Portal, 0.7f);
             var color = new Color(0.7f, 0.6f, 1f, 0.95f);
             for (float t = 0f; t < 0.7f; t += Dt)
             {
                 for (int i = 0; i < portals.Length; i++)
                 {
-                    portals[i].Show(spots[i], Mathf.Lerp(0.2f, 0.9f, t / 0.7f), color);
+                    gates[i].Resize(Mathf.Lerp(0.2f, 1f, t / 0.7f));
+                    if (!gates[i].Ready)
+                    {
+                        portals[i].Show(spots[i], Mathf.Lerp(0.2f, 0.9f, t / 0.7f), color);
+                    }
                 }
 
                 yield return null;
@@ -139,10 +175,10 @@ namespace CyberInvasion
             int shots = Weakened ? 3 : 5;
             for (int i = 0; i < shots; i++)
             {
-                Fire(BossPosition, ToPlayer, 9f, 12);
+                BulletMotion.Skin(Fire(BossPosition, ToPlayer, 9f, 12), "quantum_bullet");
                 foreach (Vector2 spot in spots)
                 {
-                    Fire(spot, PlayerPosition - spot, 9f, 12);
+                    BulletMotion.Skin(Fire(spot, PlayerPosition - spot, 9f, 12), "quantum_bullet");
                 }
 
                 SkillMedia.Play("entangled", Sfx.Shoot);
@@ -193,23 +229,31 @@ namespace CyberInvasion
             FloorMark area = Scope.Keep(FloorMark.Circle(hole, EatRadius));
             CircleMark edge = Scope.Keep(CircleMark.Create("HorizonEdge", 2));
             area.Dangerous = false;
-            SkillMedia.Play("horizon_start", Sfx.Warning);
+            SkillFx swirl = Scope.Keep(SkillFx.Hold("quantum_hole", hole, 0.1f, SkillFx.Floor));
+            SkillFx rim = Scope.Keep(SkillFx.Hold("quantum_hole_rim", hole, reach / 7f, SkillFx.Floor));
+            swirl.Spin = -140f;
+            rim.Spin = 12f;
+            bool drawn = swirl.Ready && rim.Ready;
+            SkillMedia.Cue("horizon_start", Sfx.Warning, 0.8f);
             for (float t = 0f; t < 0.8f; t += Dt)
             {
-                area.Paint(new Color(0.35f, 0.2f, 0.7f, 1f), 0.4f * t);
+                swirl.Resize(Mathf.Lerp(0.1f, 1f, t / 0.8f));
+                area.Paint(new Color(0.35f, 0.2f, 0.7f, 1f), drawn ? 0f : 0.4f * t);
                 core.Warn(t);
-                edge.Show(hole, Mathf.Lerp(reach + 2f, reach, t / 0.8f), new Color(0.7f, 0.6f, 1f, 0.5f));
+                edge.Show(hole, Mathf.Lerp(reach + 2f, reach, t / 0.8f), new Color(0.7f, 0.6f, 1f, drawn ? 0.2f : 0.5f));
                 yield return null;
             }
 
+            SkillMedia.Cue("horizon_open", Sfx.Overload, Life);
+            core.Strip();
             int eaten = 0;
             float tick = 0f;
             float scan = 0f;
             for (float t = 0f; t < Life; t += Dt)
             {
-                area.Paint(new Color(0.35f, 0.2f, 0.7f, 1f), 0.4f + 0.08f * Mathf.Sin(t * 9f));
-                core.Paint(Color.black, 0.95f);
-                edge.Show(hole, reach - Mathf.Repeat(t * 3f, 2f), new Color(0.7f, 0.6f, 1f, 0.4f));
+                area.Paint(new Color(0.35f, 0.2f, 0.7f, 1f), drawn ? 0f : 0.4f + 0.08f * Mathf.Sin(t * 9f));
+                core.Paint(Color.black, drawn ? 0f : 0.95f);
+                edge.Show(hole, reach - Mathf.Repeat(t * 3f, 2f), new Color(0.7f, 0.6f, 1f, drawn ? 0.2f : 0.4f));
                 scan -= Dt;
                 if (scan <= 0f)
                 {
@@ -232,8 +276,14 @@ namespace CyberInvasion
             core.Paint(Color.white, 0f);
             area.Paint(Color.white, 0f);
             edge.Hide();
-            RingBurst.Play(hole, 5f, new Color(0.7f, 0.6f, 1f, 0.9f));
-            Burst(hole, BossSkillRules.HorizonBullets(eaten), 7f, 14, Random.Range(0f, 45f));
+            Object.Destroy(swirl.gameObject);
+            Object.Destroy(rim.gameObject);
+            if (SkillFx.Play("quantum_burst", hole, 0.44f) == null)
+            {
+                RingBurst.Play(hole, 5f, new Color(0.7f, 0.6f, 1f, 0.9f));
+            }
+
+            Burst(hole, BossSkillRules.HorizonBullets(eaten), 7f, 14, Random.Range(0f, 45f), "quantum_bullet");
             SkillMedia.Play("horizon_end", Sfx.PartBreak);
             yield return Wait(0.4f);
             if (eaten < Quiet)

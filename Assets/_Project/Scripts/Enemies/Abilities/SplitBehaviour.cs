@@ -12,6 +12,7 @@ namespace CyberInvasion
 
         private float _timer;
         private int _made;
+        private bool _warned;
 
         public bool IsCharging
         {
@@ -31,10 +32,18 @@ namespace CyberInvasion
             }
 
             _timer -= deltaTime;
+            if (!_warned && _timer < 0.35f && EnemyTools.SectorEnemies.Count < SectorLimit)
+            {
+                _warned = true;
+                SkillFx.PlayRange("worm_split", 0, 2, Owner.Position, 0.35f, Owner.transform);
+            }
+
             if (_timer > 0f)
             {
                 return;
             }
+
+            _warned = false;
 
             _timer = Data.abilityCooldown;
             if (EnemyTools.SectorEnemies.Count >= SectorLimit)
@@ -46,7 +55,12 @@ namespace CyberInvasion
             Vector2 side = VectorUtil.Rotate(Vector2.right, UnityEngine.Random.Range(0f, 360f)) * 0.9f;
             Vector2 position = Steering.ClampToWall(Owner.Position, Owner.Position + side);
             EnemyBase copy = Instantiate(copyPrefab, new Vector3(position.x, position.y, 0f), Quaternion.identity);
-            RingBurst.Play(position, 1f, new Color(0.7f, 1f, 0.2f, 0.9f));
+            if (SkillFx.PlayRange("worm_split", 2, 2, position, 0.25f) == null)
+            {
+                RingBurst.Play(position, 1f, new Color(0.7f, 1f, 0.2f, 0.9f));
+            }
+
+            AudioManager.PlaySfx(Sfx.Split);
             Sector sector = LevelManager.Instance != null ? LevelManager.Instance.CurrentSector : null;
             if (sector != null)
             {

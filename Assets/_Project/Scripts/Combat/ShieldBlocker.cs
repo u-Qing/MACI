@@ -31,6 +31,7 @@ namespace CyberInvasion
         private Color _color = Color.white;
         private float _timer;
         private float _flashLeft;
+        private bool _restoring;
 
         public bool IsUp { get; private set; }
 
@@ -85,9 +86,17 @@ namespace CyberInvasion
             _flashLeft = 0.08f;
             if (Durability <= 0)
             {
-                RingBurst.Play(transform.position, mode == ShieldMode.Ring ? 3f : 1.4f, _color);
-                AudioManager.PlaySfx(Sfx.PartBreak);
+                if (mode == ShieldMode.Ring || SkillFx.Play("firewall_break", transform.position, 0.42f, transform.eulerAngles.z) == null)
+                {
+                    RingBurst.Play(transform.position, mode == ShieldMode.Ring ? 3f : 1.4f, _color);
+                }
+
+                AudioManager.PlaySfx(Sfx.ShieldBreak);
                 SetUp(false);
+            }
+            else
+            {
+                AudioManager.PlaySfx(Sfx.ShieldHit);
             }
 
             return 0; // 擋下來的傷害不算命中
@@ -118,9 +127,16 @@ namespace CyberInvasion
                 if (!IsUp)
                 {
                     _timer -= dt;
+                    if (!_restoring && _timer <= 0.4f)
+                    {
+                        _restoring = true;
+                        SkillFx.Play("firewall_restore", transform.position, 0.4f, transform.eulerAngles.z, 1f, SkillFx.Above, null, transform);
+                    }
+
                     if (_timer <= 0f)
                     {
                         SetUp(true);
+                        AudioManager.PlaySfx(Sfx.ShieldUp);
                     }
                 }
             }
@@ -130,6 +146,10 @@ namespace CyberInvasion
                 if (_timer <= 0f)
                 {
                     SetUp(!IsUp);
+                    if (IsUp)
+                    {
+                        AudioManager.PlaySfx(Sfx.ShieldUp);
+                    }
                 }
 
                 transform.Rotate(0f, 0f, 25f * dt);
@@ -161,6 +181,7 @@ namespace CyberInvasion
         private void SetUp(bool up)
         {
             IsUp = up;
+            _restoring = false;
             Durability = up ? durability : 0;
             _timer = up ? upSeconds : downSeconds;
             if (_collider != null)

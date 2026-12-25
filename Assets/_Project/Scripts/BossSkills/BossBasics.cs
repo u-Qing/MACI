@@ -24,13 +24,18 @@ namespace CyberInvasion
 
         protected override IEnumerator Run()
         {
-            yield return Wait(Windup);
+            yield return Charge(Windup);
             int pairs = SecondPhase ? 8 : 6;
             for (int i = 0; i < pairs; i++)
             {
                 Vector2 direction = ToPlayer;
-                BulletMotion.Weave(Fire(BossPosition, direction, 8f, 15), 1f);
-                BulletMotion.Weave(Fire(BossPosition, direction, 8f, 15), -1f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Projectile bullet = Fire(BossPosition, direction, 8f, 15);
+                    BulletMotion.Weave(bullet, side);
+                    BulletMotion.Skin(bullet, "neuro_bullet_wave");
+                }
+
                 SkillMedia.Play("brain_wave", Sfx.Shoot);
                 yield return Wait(0.18f);
             }
@@ -51,8 +56,9 @@ namespace CyberInvasion
             for (int i = 0; i < times; i++)
             {
                 FloorMark mark = Scope.Keep(FloorMark.Sector(BossPosition, 0f, 3.5f, VectorUtil.Angle(ToPlayer), 140f));
-                yield return Warn(GroundWarn, mark);
+                yield return WarnGround(GroundWarn, mark);
                 Strike(mark, 15);
+                SkillFx.Play("neuro_sweep", mark.Area.Center, 0.32f, mark.Area.Angle, 1f, SkillFx.Above, null, null, i % 2 == 1);
                 SkillMedia.Play("sweep", Sfx.Shockwave);
                 yield return Wait(0.2f);
             }
@@ -71,7 +77,7 @@ namespace CyberInvasion
 
         protected override IEnumerator Run()
         {
-            yield return Wait(Windup);
+            yield return Charge(Windup);
             int blocks = SecondPhase ? 4 : 3;
             for (int i = 0; i < blocks; i++)
             {
@@ -81,7 +87,7 @@ namespace CyberInvasion
                 {
                     for (int y = -1; y <= 1; y++)
                     {
-                        Fire(BossPosition + (forward * x + side * y) * Spacing, forward, 6f + 2f * i, 16);
+                        BulletMotion.Skin(Fire(BossPosition + (forward * x + side * y) * Spacing, forward, 6f + 2f * i, 16), "ransom_bullet_block");
                     }
                 }
 
@@ -108,14 +114,17 @@ namespace CyberInvasion
             float first = RandomSign() * 30f;
             FloorMark a = Lash(forward + first);
             FloorMark b = Lash(forward - first);
-            yield return Warn(GroundWarn, a, b);
+            SkillMedia.Cue("whip", Sfx.Shockwave, GroundWarn);
+            yield return WarnGround(GroundWarn, a, b);
             Hit(a);
+            SkillMedia.Cue("whip", Sfx.Shockwave, 0.35f);
             yield return Warn(0.35f, b);
             Hit(b);
             if (SecondPhase)
             {
                 FloorMark c = Lash(forward);
-                yield return Warn(GroundWarn, c);
+                SkillMedia.Cue("whip", Sfx.Shockwave, GroundWarn);
+                yield return WarnGround(GroundWarn, c);
                 Hit(c);
             }
 
@@ -125,12 +134,12 @@ namespace CyberInvasion
         private FloorMark Lash(float angle)
         {
             Vector2 direction = VectorUtil.Rotate(Vector2.right, angle);
-            return Scope.Keep(FloorMark.Box(BossPosition + direction * (Reach * 0.5f), new Vector2(Reach, Width), angle));
+            return Scope.Keep(FloorMark.Box(BossPosition + direction * (Reach * 0.5f), new Vector2(Reach, Width), angle, true));
         }
 
         private void Hit(FloorMark mark)
         {
-            SkillMedia.Play("whip", Sfx.Shockwave);
+            SkillFx.Lash("ransom_chain", BossPosition, mark.Area.Angle);
             if (Strike(mark, 16))
             {
                 PlayerDebuffs.For(Player).Slow(1f);
@@ -148,13 +157,15 @@ namespace CyberInvasion
 
         protected override IEnumerator Run()
         {
-            yield return Wait(Windup);
+            yield return Charge(Windup);
             int count = SecondPhase ? 12 : 8;
             float start = Random.Range(0f, 360f);
             for (int i = 0; i < count; i++)
             {
                 Vector2 direction = VectorUtil.Rotate(Vector2.right, start + 360f * i / count);
-                BulletMotion.Pause(Fire(BossPosition, direction, 8f, 16, 6f), 4f, 0.8f, 10f * ThreatLevel.BulletSpeed);
+                Projectile bullet = Fire(BossPosition, direction, 8f, 16, 6f);
+                BulletMotion.Pause(bullet, 4f, 0.8f, 10f * ThreatLevel.BulletSpeed);
+                BulletMotion.Skin(bullet, "byz_bullet");
             }
 
             SkillMedia.Play("delayed", Sfx.Shoot);
@@ -174,13 +185,14 @@ namespace CyberInvasion
         {
             Vector2 center = BossPosition;
             FloorMark ring = Scope.Keep(FloorMark.Ring(center, 2.2f, 4.5f));
-            yield return Warn(GroundWarn, ring);
+            yield return WarnGround(GroundWarn, ring);
             Strike(ring, 16);
+            SkillFx.Play("byz_ring", center, 0.44f);
             SkillMedia.Play("ring", Sfx.Shockwave);
             if (SecondPhase)
             {
                 FloorMark outer = Scope.Keep(FloorMark.Ring(center, 4.5f, 6.8f));
-                yield return Warn(GroundWarn, outer);
+                yield return WarnGround(GroundWarn, outer);
                 Strike(outer, 16);
                 SkillMedia.Play("ring", Sfx.Shockwave);
             }
@@ -202,7 +214,7 @@ namespace CyberInvasion
 
         protected override IEnumerator Run()
         {
-            yield return Wait(Windup);
+            yield return Charge(Windup);
             int rounds = SecondPhase ? 3 : 2;
             float side = RandomSign();
             for (int r = 0; r < rounds; r++)
@@ -212,7 +224,9 @@ namespace CyberInvasion
                 for (int i = 0; i < Count; i++)
                 {
                     Vector2 direction = VectorUtil.Rotate(aim, -35f + 70f * i / (Count - 1));
-                    BulletMotion.Curve(Fire(BossPosition, direction, 7f, 16), side * Turn);
+                    Projectile bullet = Fire(BossPosition, direction, 7f, 16);
+                    BulletMotion.Curve(bullet, side * Turn);
+                    BulletMotion.Skin(bullet, "quantum_bullet");
                 }
 
                 SkillMedia.Play("bent", Sfx.Shoot);
@@ -233,10 +247,11 @@ namespace CyberInvasion
         protected override IEnumerator Run()
         {
             FloorMark mark = Scope.Keep(FloorMark.Circle(BossPosition, SecondPhase ? 4.5f : 3.5f));
-            yield return Warn(GroundWarn, mark);
+            yield return WarnGround(GroundWarn, mark);
             bool inside = mark.Contains(PlayerPosition);
             Vector2 away = ToPlayer;
             Strike(mark, 12);
+            SkillFx.Play("quantum_push", mark.Area.Center, 0.4f, 0f, mark.Area.Outer / 3.5f);
             SkillMedia.Play("repulse", Sfx.Shockwave);
             if (inside && Player != null && !Player.IsDodgeInvincible)
             {
@@ -277,16 +292,17 @@ namespace CyberInvasion
                 rows.Add(row);
             }
 
-            yield return Warn(GroundWarn, all.ToArray());
+            yield return WarnGround(GroundWarn, all.ToArray());
             bool hit = false;
+            SkillMedia.Play("spike", Sfx.PartBreak); // 七根合播一次
             foreach (FloorMark[] row in rows)
             {
                 foreach (FloorMark mark in row)
                 {
                     hit |= Strike(mark, hit ? 0 : 16);
+                    SkillFx.Play("root_spike", mark.Area.Center + Vector2.down * 0.3f, 0.5f);
                 }
 
-                SkillMedia.Play("spike", Sfx.Hit);
                 yield return Wait(0.07f);
             }
 
@@ -310,22 +326,35 @@ namespace CyberInvasion
             float forward = VectorUtil.Angle(ToPlayer);
             float side = RandomSign();
             FloorMark first = Scope.Keep(FloorMark.Sector(center, 0f, Radius, forward + side * 45f, 90f));
-            yield return Warn(GroundWarn, first);
+            yield return WarnGround(GroundWarn, first);
             Strike(first, 18);
+            Smash(center, forward + side * 45f);
             SkillMedia.Play("slam", Sfx.Shockwave);
             FloorMark second = Scope.Keep(FloorMark.Sector(center, 0f, Radius, forward - side * 45f, 90f));
-            yield return Warn(0.5f, second);
+            yield return WarnGround(0.5f, second);
             Strike(second, 18);
+            Smash(center, forward - side * 45f);
             SkillMedia.Play("slam", Sfx.Shockwave);
             if (SecondPhase)
             {
                 FloorMark ring = Scope.Keep(FloorMark.Circle(center, Radius));
-                yield return Warn(GroundWarn, ring);
+                yield return WarnGround(GroundWarn, ring);
                 Strike(ring, 18);
+                for (int i = 0; i < 4; i++)
+                {
+                    Smash(center, 45f + 90f * i);
+                }
+
                 SkillMedia.Play("slam", Sfx.Shockwave);
             }
 
             yield return Wait(0.3f);
+        }
+
+        /// <summary>圖是 0–90 度的四分之一圓，轉到以 angle 為中央。</summary>
+        private static void Smash(Vector2 center, float angle)
+        {
+            SkillFx.Play("root_slam", center, 0.36f, angle - 45f);
         }
     }
 }

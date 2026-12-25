@@ -10,6 +10,8 @@ namespace CyberInvasion
     /// </summary>
     public class RangedShootBehaviour : EnemyBehaviour, IPoolUser
     {
+        private const float SniperSpeed = 10f; // 彈速到這裡就算狙擊，用比較尖銳的開火聲
+
         [SerializeField] private Projectile bulletPrefab;
         [SerializeField, Min(0f)] private float muzzleOffset = 0.5f;
         [SerializeField, Min(0.1f)] private float bulletLifetime = 3f;
@@ -57,7 +59,13 @@ namespace CyberInvasion
             bool ready = bulletPrefab != null && TryGetToTarget(out toTarget) && toTarget.magnitude <= Data.attackRange &&
                          EnemyAim.HasLineOfSight(Owner.Position, Owner.Position + toTarget);
             _cooldown = NextCooldown(_cooldown, deltaTime, ready, windup);
-            IsWindingUp = ready && _cooldown <= windup;
+            bool winding = ready && _cooldown <= windup;
+            if (winding && !IsWindingUp && Data.bulletSpeed >= SniperSpeed)
+            {
+                SkillFx.Play("sniper_glint", Owner.Position, 0.42f, 0f, 1f, SkillFx.Above, EnemyFx.ColorOf(Owner), Owner.transform);
+            }
+
+            IsWindingUp = winding;
             if (!ready || _cooldown > 0f)
             {
                 return;
@@ -71,9 +79,12 @@ namespace CyberInvasion
         private void Fire()
         {
             _shots++;
+            AudioManager.PlaySfx(Data.bulletSpeed >= SniperSpeed ? Sfx.SniperShoot : Sfx.EnemyShoot);
             Vector2 center = Owner.Position;
             Vector2 direction = (Lure.Active ? Lure.Position - center
                 : EnemyAim.Lead(center, Owner.Target, BulletSpeed, _shots % 2 == 0 ? lead : 0f)).normalized;
+            SkillFx.Play("enemy_muzzle", center + direction * muzzleOffset, 0.16f, VectorUtil.Angle(direction), 1f, SkillFx.Above,
+                EnemyFx.ColorOf(Owner));
             if (_canFan)
             {
                 int side = _shots % 3 == 0 ? 1 : 0;

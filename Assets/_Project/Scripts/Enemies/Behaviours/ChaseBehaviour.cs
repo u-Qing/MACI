@@ -34,6 +34,7 @@ namespace CyberInvasion
         private float _repathLeft;
         private Vector2 _waypoint;
         private bool _canLunge;
+        private int _cue;
 
         /// <summary>撲擊前的蓄力，外觀換成蓄力臉。</summary>
         public bool IsCharging
@@ -66,6 +67,8 @@ namespace CyberInvasion
                 {
                     SetSwell(1f);
                     _dashLeft = lungeDuration;
+                    AudioManager.PlaySfx(Sfx.EnemyDash);
+                    EnemyFx.Trail(Owner, _lungeDirection, lungeDuration + 0.12f);
                 }
 
                 return;
@@ -93,6 +96,7 @@ namespace CyberInvasion
                 _windupLeft = lungeWindup;
                 _cooldownLeft = lungeCooldown + lungeWindup + lungeDuration;
                 SetSwell(1.35f);
+                _cue = AudioManager.PlayEnding(Sfx.EnemyCharge, lungeWindup);
                 Owner.SetDesiredVelocity(Vector2.zero);
                 return;
             }
@@ -110,6 +114,11 @@ namespace CyberInvasion
             }
 
             Owner.SetDesiredVelocity(direction.normalized * Data.moveSpeed);
+        }
+
+        private void OnDestroy()
+        {
+            AudioManager.StopCue(_cue); // 蓄力中倒下
         }
 
         private void SetSwell(float factor)

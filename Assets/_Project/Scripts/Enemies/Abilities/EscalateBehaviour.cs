@@ -13,6 +13,8 @@ namespace CyberInvasion
         [SerializeField] private Color tint = new Color(1f, 0.55f, 0.5f, 1f);
 
         private float _left;
+        private int _lit;
+        private SkillFx _dial; // 腳邊的倒數圈，每秒亮一格
 
         public bool Escalated { get; private set; }
 
@@ -34,6 +36,7 @@ namespace CyberInvasion
             }
 
             _left -= deltaTime;
+            ShowDial();
             if (_left > 0f)
             {
                 return;
@@ -53,9 +56,42 @@ namespace CyberInvasion
                 beam.enabled = true;
             }
 
-            RingBurst.Play(Owner.Position, 2.5f, tint);
-            AudioManager.PlaySfx(Sfx.Overload);
+            if (_dial != null)
+            {
+                Destroy(_dial.gameObject);
+            }
+
+            Vector2 foot = Owner.Position + Vector2.down * EnemyFx.RadiusOf(Owner);
+            SkillFx.Hold("rootghost_aura", foot, 1f, -4, transform).Fps = 9f;
+            if (SkillFx.Play("rootghost_escalate", Owner.Position, 0.6f) == null)
+            {
+                RingBurst.Play(Owner.Position, 2.5f, tint);
+            }
+
+            AudioManager.PlaySfx(Sfx.Escalate);
             NoticeUI.Show(Data.displayName + " 取得 Root 權限！", 1.6f);
+        }
+
+        private void ShowDial()
+        {
+            const int Cells = 12;
+            if (_dial == null)
+            {
+                _dial = SkillFx.Hold("rootghost_dial", Owner.Position, 1f, -5, transform);
+            }
+
+            int passed = Mathf.Min(Cells, Mathf.FloorToInt((1f - _left / escalateSeconds) * Cells));
+            while (_lit < passed)
+            {
+                SkillFx cell = SkillFx.Hold("rootghost_dial_tick", Owner.Position, 1f, -5, _dial.transform);
+                cell.Turn(-30f * _lit);
+                if (_lit >= Cells - 3)
+                {
+                    cell.Paint(new Color(1f, 0.54f, 0.42f, 1f), 1f);
+                }
+
+                _lit++;
+            }
         }
     }
 }

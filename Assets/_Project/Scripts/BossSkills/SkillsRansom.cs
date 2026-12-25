@@ -36,25 +36,48 @@ namespace CyberInvasion
             }
 
             var marks = new FloorMark[count];
+            var icons = new SpriteRenderer[count];
             for (int i = 0; i < count; i++)
             {
                 marks[i] = Scope.Keep(FloorMark.Circle(spots[i], 1.7f));
-                SpriteRenderer icon = Icon(marks[i].transform.position);
-                Scope.Keep(icon);
+                icons[i] = Scope.Keep(Icon(marks[i].transform.position));
             }
 
-            SkillMedia.Play("cover_lock", Sfx.Warning);
-            yield return Warn(0.9f, marks);
+            SkillMedia.Cue("cover_lock", Sfx.Warning, 0.9f);
+            yield return Warn(0.55f, marks);
+            Sprite calm = SkillMedia.Picture("lock");
+            Sprite alert = SkillFx.Picture("ransom_lock_alert");
+            for (float t = 0f; t < 0.35f; t += Dt)
+            {
+                foreach (FloorMark mark in marks)
+                {
+                    mark.Warn(0.6f + t);
+                }
+
+                for (int i = 0; i < count && calm != null && alert != null; i++)
+                {
+                    icons[i].sprite = Mathf.Repeat(t, 0.14f) < 0.07f ? alert : calm; // 快炸開了
+                }
+
+                yield return null;
+            }
+
+            foreach (SpriteRenderer icon in icons)
+            {
+                icon.enabled = false;
+            }
+
             foreach (FloorMark mark in marks)
             {
                 mark.Dangerous = false;
                 FadeMark.Play(mark);
+                SkillFx.Play("ransom_lock_burst", mark.Area.Center, 0.36f);
                 float offset = Random.Range(0f, 45f);
                 for (int k = 0; k < 8; k++)
                 {
                     // 從掩體外緣射出，才不會一出現就撞到掩體自己
                     Vector2 direction = VectorUtil.Rotate(Vector2.right, offset + 45f * k);
-                    Fire(mark.Area.Center + direction * 1.45f, direction, 7f, 12);
+                    BulletMotion.Skin(Fire(mark.Area.Center + direction * 1.45f, direction, 7f, 12), "ransom_bullet_wall");
                 }
             }
 
@@ -71,7 +94,7 @@ namespace CyberInvasion
             renderer.sprite = picture != null ? picture : ShapeSprites.Sector(0.6f, 360f);
             renderer.color = picture != null ? Color.white : FloorMark.Danger;
             renderer.sortingOrder = 25;
-            go.transform.localScale = Vector3.one * (1.1f / Mathf.Max(0.01f, renderer.sprite.bounds.size.x));
+            go.transform.localScale = Vector3.one * (picture != null ? 1f : 1.1f / Mathf.Max(0.01f, renderer.sprite.bounds.size.x));
             return renderer;
         }
 
@@ -145,7 +168,7 @@ namespace CyberInvasion
                 float center = BossSkillRules.GapCenter(PlayerPosition.y, offset, gap, arena.yMin, arena.yMax);
                 FloorMark low = Column(x, arena.yMin, center - gap * 0.5f);
                 FloorMark high = Column(x, center + gap * 0.5f, arena.yMax);
-                SkillMedia.Play("spread_warn", Sfx.Warning);
+                SkillMedia.Cue("spread_warn", Sfx.Warning, 0.8f);
                 yield return Warn(0.8f, low, high);
                 Object.Destroy(low.gameObject);
                 Object.Destroy(high.gameObject);
@@ -156,7 +179,7 @@ namespace CyberInvasion
                     if (!BossSkillRules.InGap(y, center, gap) &&
                         Physics2D.OverlapCircle(from, 0.15f, 1 << GameLayers.Environment) == null)
                     {
-                        Fire(from, direction, Speed, 14, arena.width / Speed + 1f);
+                        BulletMotion.Skin(Fire(from, direction, Speed, 14, arena.width / Speed + 1f), "ransom_bullet_wall");
                     }
                 }
 
@@ -205,13 +228,15 @@ namespace CyberInvasion
             Vector2 center = BossPosition;
             FloorMark warn = Scope.Keep(FloorMark.Circle(center, 2f));
             warn.Dangerous = false;
-            SkillMedia.Play("ransom_start", Sfx.Warning);
+            SkillMedia.Cue("ransom_start", Sfx.Warning, 1f);
             yield return Warn(1f, warn);
             Object.Destroy(warn.gameObject);
             CircleMark ring = Scope.Keep(CircleMark.Create("RansomWave", 21));
+            Color tint = ring.Wear("ransom_wave", 7f) ? Color.white : new Color(1f, 0.3f, 0.35f, 0.9f);
+            SkillMedia.Play("ransom_wave", Sfx.Shockwave);
             for (float radius = 0.5f; radius < WaveReach; radius += WaveSpeed * Dt)
             {
-                ring.Show(center, radius, new Color(1f, 0.3f, 0.35f, 0.9f));
+                ring.Show(center, radius, tint);
                 PlayerController player = Player;
                 if (player != null && Mathf.Abs(Vector2.Distance(PlayerPosition, center) - radius) < WaveWidth * 0.5f)
                 {
@@ -270,6 +295,7 @@ namespace CyberInvasion
                 keys += SkillLock.KeyName(held);
             }
 
+            SlotMarks.Watch();
             NoticeUI.Show(keys + " 被加密！打掉金鑰就能解鎖", 2.4f);
             SkillMedia.Play("ransom_lock", Sfx.Warning);
             scope.Start(HoldKeys(scope, runner, locked, scale));
@@ -290,14 +316,23 @@ namespace CyberInvasion
                 key.Broken += broken =>
                 {
                     SkillLock.Unlock(slot);
+                    SkillFx.Play("ransom_key_broken", broken.Position, 0.8f);
+                    SkillFx.Play("ransom_lock_burst", broken.Position, 0.36f, 0f, 0.7f);
                     SkillMedia.Play("ransom_unlock", Sfx.SkillUnlock);
                 };
                 targets.Add(key);
             }
 
+            int second = 0;
             for (float t = 0f; t < Countdown; t += scope.Dt)
             {
                 bool any = false;
+                if (t >= second)
+                {
+                    second++;
+                    SkillMedia.Play("ransom_tick", Sfx.Hover);
+                }
+
                 foreach (SkillTarget key in targets)
                 {
                     if (key == null || !key.IsAlive)

@@ -405,6 +405,10 @@ namespace CyberInvasion
             {
                 _phaseIndex++;
                 Debug.Log("[Boss] 進入第 " + (_phaseIndex + 1) + " 階段");
+                if (Hp > 0)
+                {
+                    AudioManager.PlaySfx(Sfx.BossPhase);
+                }
             }
         }
 
@@ -505,6 +509,8 @@ namespace CyberInvasion
             return a.x * b.y - a.y * b.x;
         }
 
+        private int _chargeCue;
+
         private void BeginAttack(BossAttackData attack, PlayerController player)
         {
             if (attack.pattern == BossAttackPattern.AimedBurst)
@@ -514,7 +520,9 @@ namespace CyberInvasion
             }
 
             _holdTime = 0f;
-            _runner.Begin(attack, BossBrain.Windup(attack.windupMin, attack.windupMax, player.DodgeReady, UnityEngine.Random.value));
+            float windup = BossBrain.Windup(attack.windupMin, attack.windupMax, player.DodgeReady, UnityEngine.Random.value);
+            _chargeCue = AudioManager.PlayEnding(Sfx.BossCharge, windup);
+            _runner.Begin(attack, windup);
         }
 
         /// <summary>推進目前的招式。蓄力好了卻看不到玩家就先忍住，露頭才開火，不對著掩體浪費子彈。</summary>
@@ -576,6 +584,9 @@ namespace CyberInvasion
             Vector2 aim = player != null ? Aim(attack, waveIndex, origin, player) : Vector2.down;
             Vector2[] directions = BossAttackMath.WaveDirections(attack.pattern, aim, attack.bulletsPerWave,
                 attack.spreadAngle, waveIndex);
+            AudioManager.PlaySfx(attack.pattern == BossAttackPattern.Radial ? Sfx.BossBurst
+                : attack.pattern == BossAttackPattern.Spiral ? Sfx.BossSpiral
+                : attack.pattern == BossAttackPattern.Spread ? Sfx.BossSpread : Sfx.BossShoot);
             foreach (Vector2 direction in directions)
             {
                 PoolRegistry.FireProjectile(bulletPrefab, origin + direction * 0.3f, direction, BulletSpeed(attack),
@@ -864,6 +875,7 @@ namespace CyberInvasion
             public override void Enter()
             {
                 Boss._runner.Cancel();
+                AudioManager.StopCue(Boss._chargeCue);
                 if (Boss._skills != null)
                 {
                     Boss._skills.Cancel(); // 硬直會中斷進行中的技能
@@ -895,6 +907,7 @@ namespace CyberInvasion
             {
                 Boss._dead = true;
                 Boss._runner.Cancel();
+                AudioManager.StopCue(Boss._chargeCue);
                 Boss._desiredVelocity = Vector2.zero;
                 if (Boss._hitbox != null)
                 {

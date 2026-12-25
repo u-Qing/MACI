@@ -35,7 +35,9 @@ namespace CyberInvasion
             {
                 if (marks.Count < count && time >= marks.Count * Interval)
                 {
-                    marks.Add(Scope.Keep(FloorMark.Circle(PlayerPosition, 1.4f)));
+                    FloorMark circle = Scope.Keep(FloorMark.Circle(PlayerPosition, 1.4f));
+                    circle.Decorate("neuro_synapse_mark", 1f, 60f);
+                    marks.Add(circle);
                     SkillMedia.Play("synapse_place", Sfx.Hover);
                 }
 
@@ -49,6 +51,7 @@ namespace CyberInvasion
                     else if (i == fired)
                     {
                         Strike(marks[i], 10);
+                        SkillFx.Play("neuro_synapse_hit", marks[i].Area.Center, 0.34f);
                         SkillMedia.Play("synapse_shock", Sfx.Hit);
                         fired++;
                     }
@@ -88,8 +91,9 @@ namespace CyberInvasion
             {
                 Vector2 goal = Runner.ClampBoss(BossPosition + ToPlayer * Steps[i]);
                 FloorMark mark = Scope.Keep(FloorMark.Circle(goal, 2f));
-                yield return Warn(0.9f - Slide, mark);
-                SkillMedia.Play("slide", Sfx.Dodge);
+                mark.Decorate("neuro_descent_mark");
+                yield return WarnGround(0.9f - Slide, mark);
+                SkillMedia.Cue("slide", Sfx.Dodge, Slide);
                 for (float t = 0f; t < Slide; t += Dt)
                 {
                     mark.Warn(1f - (Slide - t) * 0.5f);
@@ -100,6 +104,7 @@ namespace CyberInvasion
 
                 Runner.Velocity = Vector2.zero;
                 Strike(mark, 12);
+                SkillFx.Play("neuro_descent_hit", mark.Area.Center, 0.36f);
                 SkillMedia.Play("slide_stop", Sfx.Shockwave);
                 if (SecondPhase && i == count - 1)
                 {
@@ -122,6 +127,8 @@ namespace CyberInvasion
         private readonly List<int> _edges = new List<int>();
         private readonly List<BeamLine> _lines = new List<BeamLine>();
         private readonly List<Vector2> _spots = new List<Vector2>();
+        private SkillFx _pulse;
+        private bool _drawn;
 
         public override string Id
         {
@@ -153,7 +160,13 @@ namespace CyberInvasion
             {
                 Vector2 spot = Steering.ClampToWall(center, center + VectorUtil.Rotate(Vector2.right, start + 360f * i / count) * Radius);
                 _spots.Add(spot);
-                _nodes.Add(Scope.Keep(SkillTarget.Create("BackpropNode", spot, 0.45f, 30, SkillMedia.Picture("node"), color)));
+                SkillTarget node = Scope.Keep(SkillTarget.Create("BackpropNode", spot, 0.45f, 30, SkillMedia.Picture("node"), color));
+                node.Broken += broken =>
+                {
+                    SkillFx.Play("neuro_node_broken", broken.Position, 0.8f);
+                    SkillFx.Play("neuro_synapse_hit", broken.Position, 0.34f, 0f, 0.7f);
+                };
+                _nodes.Add(node);
                 _edges.Add(i);
                 _edges.Add((i + 1) % count);
             }
@@ -165,10 +178,12 @@ namespace CyberInvasion
 
             for (int i = 0; i < _edges.Count; i += 2)
             {
-                _lines.Add(Scope.Keep(BeamLine.Create("BackpropLine", 3)));
+                BeamLine line = Scope.Keep(BeamLine.Create("BackpropLine", 3));
+                _drawn = line.Wear("neuro_link");
+                _lines.Add(line);
             }
 
-            SkillMedia.Play("backprop_start", Sfx.Shield);
+            SkillMedia.Cue("backprop_start", Sfx.Shield, 1f);
             for (float t = 0f; t < 1f; t += Dt)
             {
                 DrawLines(0.25f + 0.35f * t, color);
@@ -183,6 +198,8 @@ namespace CyberInvasion
 
             BeamLine tail = Scope.Keep(BeamLine.Create("BackpropHead", 24));
             FloorMark head = Scope.Keep(FloorMark.Circle(path[0], HeadRadius));
+            _pulse = Scope.Keep(SkillFx.Hold("neuro_pulse", path[0], 1f, SkillFx.Above));
+            _pulse.Paint(Color.white, 0f);
             yield return Travel(path, head, tail, false, color);
             head.Dangerous = false;
             tail.Hide();
@@ -206,7 +223,7 @@ namespace CyberInvasion
             float duration = BossSkillRules.Length(path) / HeadSpeed;
             bool hit = false;
             head.Dangerous = true;
-            SkillMedia.Play("backprop_run", Sfx.Streak);
+            SkillMedia.Play(backwards ? "backprop_back" : "backprop_run", Sfx.Streak);
             Vector2 previous = BossSkillRules.Along(path, backwards ? 1f : 0f);
             for (float t = 0f; t < duration && !AllBroken; t += Dt)
             {
@@ -215,10 +232,17 @@ namespace CyberInvasion
                 bool live = EdgeAlive(path, ratio);
                 head.MoveTo(position);
                 head.Dangerous = live;
-                head.Paint(Color.white, live ? 0.9f : 0f);
+                head.Paint(Color.white, live && !_pulse.Ready ? 0.9f : 0f);
+                _pulse.MoveTo(position);
+                _pulse.Paint(Color.white, live ? 1f : 0f);
+                if ((position - previous).sqrMagnitude > 0.0001f)
+                {
+                    _pulse.Turn(VectorUtil.Angle(position - previous));
+                }
+
                 if (live && Vector2.Distance(previous, position) < 2f)
                 {
-                    tail.Show(previous, position, 0.35f, Color.white);
+                    tail.Show(previous, position, 0.35f, _pulse.Ready ? Color.clear : Color.white);
                     if (!hit && EnemyTools.DistanceToSegment(PlayerPosition, previous, position) < HeadRadius)
                     {
                         hit = Hurt(12, DamageWay.Beam);
@@ -235,6 +259,7 @@ namespace CyberInvasion
             }
 
             head.Paint(Color.white, 0f);
+            _pulse.Paint(Color.white, 0f);
         }
 
         private bool EdgeAlive(List<Vector2> path, float ratio)
@@ -261,7 +286,8 @@ namespace CyberInvasion
 
         private void DrawLines(float alpha, Color color)
         {
-            color.a = alpha;
+            color = _drawn ? Color.white : color;
+            color.a = _drawn ? Mathf.Clamp01(0.2f + alpha * 1.3f) : alpha; // 預告約 0.5，通電後 1
             for (int i = 0; i < _lines.Count; i++)
             {
                 int a = _edges[i * 2];
