@@ -1,8 +1,8 @@
 # 怪物討伐：賽博入侵 — 實作排程與結果
 
-第14組　羅雨涵（411580300）｜對應 SRS v5.9、SDD v2.12、STD v2.1、STR v1.0｜課程 W13–W17（MACI #5）｜最終繳交 2026-12-31
+第14組　羅雨涵｜對應 SRS v5.9、SDD v2.12、STD v2.1、STR v1.0｜課程 W13–W17（MACI #5）｜最終繳交 2026-12-31
 
-T01–T30 是實作與交付的 30 個任務，進度記在 Google 試算表「[賽博入侵 實作進度（T01–T30）](https://docs.google.com/spreadsheets/d/1Cqt-3pX9JU6g1PhXCJf1zGosk8fSWFWrq1iGyy4_ETg/edit)」。架構、類別與資料格式見 SDD，測試案例見 STD，結果見 STR。
+T01–T30 是實作與交付的 30 個任務，進度記在 Google 試算表「賽博入侵 實作進度（T01–T30）」。架構、類別與資料格式見 SDD，測試案例見 STD，結果見 STR。
 
 ## 1. 里程碑
 
