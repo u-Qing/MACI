@@ -1,6 +1,6 @@
 # 怪物討伐：賽博入侵（Cyber Invasion: Monster Hunt）
 
-軟體工程概論專案｜第14組 羅雨涵（411580300）｜Unity 2D URP＋C#｜對應 SRS v5.9、SDD v2.12、STD v2.1
+軟體工程概論專案｜第14組 羅雨涵｜Unity 2D URP＋C#｜對應 SRS v5.9、SDD v2.12、STD v2.1
 
 > **本分支是擴充版 v1.1**，新功能與測試結果見 [docs/RELEASE_NOTES_v1.1.md](docs/RELEASE_NOTES_v1.1.md)。正式驗收的 v1.0 在 `main` 分支。
 
@@ -83,7 +83,7 @@ art_source/、audio_source/   圖片與聲音的產生程式
 ## 提交規則
 
 - 實作期間的 commit 都引用 `Refs #5`，並標出需求與任務，例如 `feat(FR-6.1): JSON 存檔 (T16, Refs #5)`；修缺陷用 `fix(案例編號)`。只有最終繳交的 commit 寫 `Closes #5`。
-- 進度記在 Google 試算表「[賽博入侵 實作進度（T01–T30）](https://docs.google.com/spreadsheets/d/1Cqt-3pX9JU6g1PhXCJf1zGosk8fSWFWrq1iGyy4_ETg/edit)」。
+- 進度記在 Google 試算表「賽博入侵 實作進度（T01–T30）」。
 
 ## 素材與授權
 
