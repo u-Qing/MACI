@@ -64,7 +64,7 @@ namespace CyberInvasion
             {
                 "hunter", new KitInfo
                 {
-                    GunName = "狙擊光束槍", GunText = "停火 1.2 秒後，下一發是瞄準彈",
+                    GunName = "狙擊光束槍", GunText = "停火 1.2 秒後，下一發是瞄準彈；對 Boss 傷害 +10%",
                     MeleeName = "雙刀", MeleeText = "一次兩刀，對 HP 低於 30% 的敵人更痛",
                     SkillId = "hunter_lock", SkillName = "鎖定", SkillText = "鎖定準星旁的敵人，子彈會轉向它、傷害 +25%",
                     SkillSound = "hunter_lockon", Cooldown = 16f, GunPower = 40.5f, MeleePower = 57.8f

@@ -10,6 +10,10 @@ namespace CyberInvasion
     {
         private const float AimedWait = 1.2f;
         private const float LowHp = 0.3f;
+
+        /// <summary>獵手的持續火力最低，Boss 戰拖太久；對 Boss 與守關者補一點傷害。</summary>
+        internal const float BossBonus = 1.1f;
+
         private const float FarRange = 9f;
         private const float LockTurn = 300f;
         private const float LockSeconds = 5f;
@@ -387,6 +391,11 @@ namespace CyberInvasion
         public override float Bonus(IDamageable target, HitKind kind)
         {
             float bonus = IsLocked(target) ? 1.25f : 1f;
+            if (KitHits.IsBoss(target))
+            {
+                bonus *= BossBonus;
+            }
+
             if (kind == HitKind.Melee && KitHits.HpRatio(target) < LowHp)
             {
                 bonus *= KitHits.IsBoss(target) && Host.Has("hunter_execute") ? 1.8f : 1.5f;

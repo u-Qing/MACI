@@ -46,7 +46,7 @@ namespace CyberInvasion
                 Bio = "殷朔，威脅獵捕分析師，從日誌追蹤入侵者。冷靜、有耐心。",
                 Quote = "找到你的紀錄了。",
                 Trait = "射程長，子彈可以打穿 1 隻小怪",
-                MaxHp = 90, MoveSpeed = 4.8f, BulletDamage = 27, FireRate = 1.5f, BulletSpeed = 24f, DodgeCooldown = 1.1f,
+                MaxHp = 100, MoveSpeed = 4.8f, BulletDamage = 27, FireRate = 1.5f, BulletSpeed = 24f, DodgeCooldown = 1.1f,
                 Pierce = 1
             }
         };
