@@ -16,10 +16,10 @@ namespace CyberInvasion
     /// 精準閃避與三選一強化和正式遊玩一樣開啟，強化由畫面上的游標點選。
     /// 戰鬥由 AutoPilot 操作，選單移動畫面上的游標再按按鈕。
     /// </summary>
-    public class DemoFilm : ProbeBase
+    public partial class DemoFilm : ProbeBase
     {
         private const string Folder = "Logs/demo";
-        private static readonly string[] Marks = { "[Rec]", "[Film]", "[Perk]", "[Dodge]", "[Threat]" };
+        private static readonly string[] Marks = { "[Rec]", "[Film]", "[Perk]", "[Dodge]", "[Threat]", "[Kit]", "[Boss]", "[Route]", "[Affix]" };
 
         private static string[] _only;
 
@@ -38,6 +38,7 @@ namespace CyberInvasion
         public static void Run(string[] only)
         {
             _only = only;
+            _tour = false;
             Launch<DemoFilm>();
         }
 
@@ -92,6 +93,13 @@ namespace CyberInvasion
             _pointer = gameObject.AddComponent<DemoPointer>();
             Extras.AllowInTests = true;
             TestSave.Reset();
+            if (_tour)
+            {
+                yield return Tour();
+                Extras.AllowInTests = false;
+                yield break;
+            }
+
             yield return Go(GameStateManager.MainMenuScene);
             yield return new WaitForSecondsRealtime(1f);
 
