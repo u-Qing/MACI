@@ -14,7 +14,7 @@
 
 ## 下載與執行
 
-1. 到本頁右側的 **Releases** 下載 `CyberInvasion_v1.0.zip`，解壓縮到任一資料夾。
+1. 把隨作業繳交的 `CyberInvasion_v1.0.zip` 解壓縮到任一資料夾；也可以依下方「開啟專案」自行建置。
 2. 執行 `CyberInvasion.exe`（Windows 10／11 64 位元，不需安裝，也不需要網路）。
 
 存檔在 `%USERPROFILE%\AppData\LocalLow\FJU SE Team14\怪物討伐：賽博入侵\save.json`，刪除遊戲資料夾不會影響進度。在 Unity 編輯器中執行時，存檔在 `Group14\Cyber Invasion`，兩邊互不影響。
