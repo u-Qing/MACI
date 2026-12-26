@@ -679,6 +679,12 @@ namespace CyberInvasion
 
         // ---------------- 找路 ----------------
 
+        /// <summary>岔路開放時走岔路（錄影用）；平常走一般路線。</summary>
+        public static bool TakeFork { get; set; }
+
+        /// <summary>已經走到岔路的出口，接著往 Boss 區。</summary>
+        private bool _leftFork;
+
         /// <summary>沒有敵人時：受傷先撿修復包，再撿附近的核心，然後往下一個還沒清除的區域走。</summary>
         private Vector2 NextGoal(Vector2 position)
         {
@@ -713,6 +719,18 @@ namespace CyberInvasion
             if (found)
             {
                 return goal;
+            }
+
+            RouteFork fork = RouteFork.Instance;
+            if (TakeFork && fork != null && fork.Phase == RoutePhase.Open)
+            {
+                return fork.Branch.GetComponent<Collider2D>().bounds.center;
+            }
+
+            if (fork != null && fork.Phase == RoutePhase.Taken && !_leftFork && fork.Contains(position))
+            {
+                _leftFork = Vector2.Distance(position, fork.Way.position) < 0.6f;
+                return fork.Way.position;
             }
 
             Sector next = null;

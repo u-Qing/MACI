@@ -162,7 +162,7 @@ namespace CyberInvasion
         }
 
         /// <summary>第五關結算的「觀看結局」：三頁劇情，接著是製作群。</summary>
-        private IEnumerator Ending()
+        private IEnumerator Ending(string clip = "08_ending")
         {
             Button ending = Find("觀看結局");
             if (ending == null)
@@ -171,7 +171,7 @@ namespace CyberInvasion
                 yield break;
             }
 
-            Roll("08_ending");
+            Roll(clip);
             yield return Hold(0.5f);
             yield return Click(ending);
             yield return WaitScene(GameStateManager.MainMenuScene);
@@ -542,7 +542,7 @@ namespace CyberInvasion
             {
                 if (text.text != null && text.text.EndsWith("Development"))
                 {
-                    text.text = text.text.Replace("Development", string.Empty).Trim();
+                    text.text = _tour ? "v1.1.0" : text.text.Replace("Development", string.Empty).Trim();
                 }
             }
         }
