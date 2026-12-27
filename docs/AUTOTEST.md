@@ -25,9 +25,10 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | P3 功能量測 | TC-EXP-01–17、TC-LVL-10、TC-RES-05；另檢查第五關 Boss 戰的閘門、擊敗演出與結算按鈕（BUG-010–012） | `[P3]` |
 | 重玩玩法量測 | TC-RUN-01–07 | `[Run]` |
 | 角色專屬戰鬥量測 | TC-KIT-01–08 | `[Kit]` |
+| 主題地圖量測 | TC-MAP-01–09（五關背景與場地、破洞掉落、怪物繞過斷橋） | `[Map]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（241 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（281 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 
@@ -45,7 +46,7 @@ CyberInvasion.exe -autotest "keep back clean uncap perf soak:720:level5,level2,l
 | `levelN`、`levelN:body` | 玩到通關（`tries:N` 設定每關最多幾次）；`body` 只打 Boss 身體 |
 | `buy` | 到技能樹把買得起的都買 |
 | `soak:秒`、`soak:秒:level4,level5` | 連續遊玩指定的時間（可限定關卡），結束時印出例外數 |
-| `probe:P1`、`P2`、`P3`、`Enm`、`Collision`、`Run`、`Hero`、`Polish`、`Kit` | 執行上表的量測工具 |
+| `probe:P1`、`P2`、`P3`、`Enm`、`Collision`、`Run`、`Hero`、`Polish`、`Kit`、`Map` | 執行上表的量測工具 |
 | `extras` | 之後的關卡也啟用精準閃避、三選一強化（直接選第一項）、威脅等級，以及 n2 的隨機波次、第 3、4 關守關者、連殺、硬直加傷與成就晶片；沒有這個指令時全部關閉 |
 | `kits` | 之後改用角色專屬戰鬥（FR-12）：自己的遠攻、近戰、專屬技能與技能樹；自動遊玩會用右鍵與 F，`buy` 買目前角色的技能。沒有這個指令時沿用共用的技能樹 |
 | `hero:agent`、`phantom`、`breaker`、`hunter` | 之後的關卡使用這名角色，不受解鎖限制 |

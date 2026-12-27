@@ -152,7 +152,7 @@ namespace CyberInvasion
 
         private static bool Free(Vector2 point, float radius)
         {
-            return Physics2D.OverlapCircle(point, radius, Walls) == null;
+            return Physics2D.OverlapCircle(point, radius, GameLayers.Unwalkable) == null;
         }
 
         private struct WallSpot

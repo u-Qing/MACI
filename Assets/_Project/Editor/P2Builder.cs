@@ -374,7 +374,7 @@ namespace CyberInvasion.EditorTools
             return existing != null ? existing : (GameObject)PrefabUtility.InstantiatePrefab(Prefab(name), scene);
         }
 
-        private static void BuildLevelScene(int number, StringBuilder report)
+        internal static void BuildLevelScene(int number, StringBuilder report)
         {
             // 開啟場景會釋放沒有被引用的資產，所以全部在開啟之後才載入
             Scene scene = ProjectSetup.OpenOrCreateScene("Level" + number, report);

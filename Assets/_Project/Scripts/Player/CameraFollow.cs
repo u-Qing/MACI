@@ -70,7 +70,7 @@ namespace CyberInvasion
         private Vector3 Goal()
         {
             Vector3 p = target.position;
-            return new Vector3(p.x + offset.x, p.y + offset.y, transform.position.z);
+            return new Vector3(p.x + offset.x, p.y + offset.y + NorthView.Shift(p), transform.position.z);
         }
     }
 }

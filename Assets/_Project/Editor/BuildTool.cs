@@ -87,6 +87,9 @@ namespace CyberInvasion.EditorTools
             BuildReport report;
             try
             {
+                // 地圖圖片很多：先釋放匯入時留下的記憶體，否則同一次編輯器接著建置會當掉
+                EditorUtility.UnloadUnusedAssetsImmediate();
+                System.GC.Collect();
                 report = BuildPipeline.BuildPlayer(options);
             }
             finally

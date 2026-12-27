@@ -41,6 +41,7 @@
 | Resources/EnemyFx（150） | 小怪、菁英與詞綴特效，金色票證的標記與子彈；程式 `art_source/gen_enemyfx.py` | 2026-12-25 |
 | Resources/Sfx（11）、Ambience（5） | 陷阱、分身、護盾、干擾、車輛、閘門等場景音效，五關環境音 | 2026-12-25 |
 | Art/Game/UI 的 bg_menu_heroes、full_*（5） | 擴充版主選單背景、「角色」頁全身圖；過程中由 AI 協助製作（PixAI、Gemini 生成後修改） | 2026-12-26 |
+| Art/Game/Maps/levelN/theme（123）、Resources/City1–5（235 張與 5 份 layers.json）、LevelMaps（5） | 擴充版五關主題地圖：場地切塊、主題掩體、城市背景圖層、關卡縮圖；過程中由 AI 協助製作（Claude，以程式繪製），程式在 `art_source/maps/` | 2026-12-27 |
 | Art/Game/UI/title_logo_en（1） | 擴充版英文標題，字形自製 | 2026-12-26 |
 | square／circle／ring（EditorKit.cs 產生） | 開發期佔位圖、特效 | 2026-12-06 |
 | RingEffect.cs、RingBurst.cs（程式產生） | 衝擊波與護盾光圈、爆炸光圈 | 2026-12-13 |

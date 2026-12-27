@@ -454,8 +454,8 @@ namespace CyberInvasion
                     for (float x = 0f; x <= 10f; x += 1f)
                     {
                         Vector2 spot = start + new Vector2(-x, y * sign);
-                        if (Physics2D.OverlapCircle(spot, 0.6f, 1 << GameLayers.Environment) == null &&
-                            Physics2D.CircleCast(spot, 0.6f, Vector2.right, 9f, 1 << GameLayers.Environment).collider == null)
+                        if (Physics2D.OverlapCircle(spot, 0.6f, GameLayers.Unwalkable) == null &&
+                            Physics2D.CircleCast(spot, 0.6f, Vector2.right, 9f, GameLayers.Unwalkable).collider == null)
                         {
                             return spot;
                         }

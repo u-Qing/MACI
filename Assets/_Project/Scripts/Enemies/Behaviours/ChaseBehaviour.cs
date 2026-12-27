@@ -22,6 +22,10 @@ namespace CyberInvasion
 
         private const float CastRadius = 0.46f;
         private const float CellSize = 0.75f;
+
+        // 都從腳底量，而且格子 > 直線（Footing.FootRadius）> 洞邊，走直線才不會被當成貼著洞邊而一直後退
+        private const float PitMargin = 0.3f;
+        private const float PitEdge = 0.1f;
         private const int MaxExpanded = 700;
         private const float RepathInterval = 0.3f;
 
@@ -129,20 +133,22 @@ namespace CyberInvasion
             }
         }
 
-        private static int Blocking
-        {
-            get { return 1 << GameLayers.Environment; }
-        }
-
         private static bool IsClear(Vector2 from, Vector2 to)
         {
             Vector2 delta = to - from;
-            return Physics2D.CircleCast(from, CastRadius, delta.normalized, delta.magnitude, Blocking).collider == null;
+            return Physics2D.CircleCast(from, CastRadius, delta.normalized, delta.magnitude,
+                       GameLayers.Mask(GameLayers.Environment)).collider == null && Footing.IsLineSafe(from, to);
         }
 
         /// <summary>A* 找路，回傳路徑上最遠、且能直線走到的點。找不到完整路徑時走向最接近玩家的格子。</summary>
         internal static Vector2 FindWaypoint(Vector2 from, Vector2 to)
         {
+            Vector2 ground;
+            if (IsAtPitEdge(from) && TryStepBack(from, out ground))
+            {
+                return ground;
+            }
+
             Vector2Int start = Vector2Int.RoundToInt(from / CellSize);
             Vector2Int goal = Vector2Int.RoundToInt(to / CellSize);
             var open = new List<Vector2Int> { start };
@@ -231,9 +237,39 @@ namespace CyberInvasion
             return to;
         }
 
+        private static bool IsAtPitEdge(Vector2 position)
+        {
+            return !Footing.IsSafe(position, PitEdge);
+        }
+
+        /// <summary>貼著洞邊時四周的格子大多不能走，先退到最近的完整地板再找路。</summary>
+        private static bool TryStepBack(Vector2 from, out Vector2 ground)
+        {
+            Vector2Int center = Vector2Int.RoundToInt(from / CellSize);
+            float nearest = float.MaxValue;
+            ground = from;
+            for (int x = -2; x <= 2; x++)
+            {
+                for (int y = -2; y <= 2; y++)
+                {
+                    Vector2 point = (Vector2)(center + new Vector2Int(x, y)) * CellSize;
+                    float distance = (point - from).sqrMagnitude;
+                    if (distance < nearest && IsWalkable(center + new Vector2Int(x, y)) && IsClear(from, point))
+                    {
+                        nearest = distance;
+                        ground = point;
+                    }
+                }
+            }
+
+            return nearest < float.MaxValue;
+        }
+
         private static bool IsWalkable(Vector2Int cell)
         {
-            return Physics2D.OverlapCircle((Vector2)cell * CellSize, CastRadius, Blocking) == null;
+            Vector2 point = (Vector2)cell * CellSize;
+            return Physics2D.OverlapCircle(point, CastRadius, GameLayers.Mask(GameLayers.Environment)) == null &&
+                   Footing.IsSafe(point, PitMargin);
         }
     }
 }

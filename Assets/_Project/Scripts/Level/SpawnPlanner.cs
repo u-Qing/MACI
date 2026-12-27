@@ -12,10 +12,10 @@ namespace CyberInvasion
     {
         public const int DefaultMaxRings = 6;
 
-        /// <summary>生成時要避開的圖層：玩家、怪物、牆。</summary>
+        /// <summary>生成時要避開的圖層：玩家、怪物、牆、破洞。</summary>
         public static int BlockingMask
         {
-            get { return GameLayers.Mask(GameLayers.Player) | GameLayers.Mask(GameLayers.Enemy) | GameLayers.Mask(GameLayers.Environment); }
+            get { return GameLayers.Mask(GameLayers.Player) | GameLayers.Mask(GameLayers.Enemy) | GameLayers.Unwalkable; }
         }
 
         /// <summary>找一個空位並加入 reserved；找不到時退回期望位置。</summary>

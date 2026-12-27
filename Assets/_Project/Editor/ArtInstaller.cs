@@ -60,6 +60,7 @@ namespace CyberInvasion.EditorTools
             try
             {
                 AssetDatabase.Refresh();
+                ProjectSetup.EnsurePhysics(report);
                 foreach (string id in AllSkillIds)
                 {
                     Import(Icons + "/" + id + ".png", 256f);

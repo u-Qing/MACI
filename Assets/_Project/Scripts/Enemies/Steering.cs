@@ -47,10 +47,10 @@ namespace CyberInvasion
         public static bool IsClear(Vector2 position, Vector2 direction, float distance)
         {
             return Physics2D.CircleCast(position, BodyRadius, direction, distance,
-                GameLayers.Mask(GameLayers.Environment)).collider == null;
+                GameLayers.Unwalkable).collider == null;
         }
 
-        /// <summary>從 from 往 to 走，遇到牆就停在牆前。</summary>
+        /// <summary>從 from 往 to 走，遇到牆或破洞就停在前面。</summary>
         public static Vector2 ClampToWall(Vector2 from, Vector2 to)
         {
             Vector2 delta = to - from;
@@ -61,7 +61,7 @@ namespace CyberInvasion
             }
 
             RaycastHit2D hit = Physics2D.CircleCast(from, BodyRadius, delta / distance, distance,
-                GameLayers.Mask(GameLayers.Environment));
+                GameLayers.Unwalkable);
             return hit.collider == null ? to : from + delta / distance * Mathf.Max(0f, hit.distance - 0.05f);
         }
     }

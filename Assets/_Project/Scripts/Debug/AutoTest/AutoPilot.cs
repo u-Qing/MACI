@@ -489,7 +489,7 @@ namespace CyberInvasion
 
             if (direction.sqrMagnitude > 0.01f)
             {
-                RaycastHit2D wall = Physics2D.CircleCast(position, 0.42f, direction, 2.5f, 1 << GameLayers.Environment);
+                RaycastHit2D wall = Physics2D.CircleCast(position, 0.42f, direction, 2.5f, GameLayers.Unwalkable);
                 if (wall.collider != null)
                 {
                     cost += (2.5f - wall.distance) * 0.35f + (wall.distance < 0.5f ? 4f : 0f);
@@ -567,7 +567,7 @@ namespace CyberInvasion
             for (int i = 0; i < DirectionCount; i++)
             {
                 Vector2 direction = VectorUtil.Rotate(Vector2.right, 360f * i / DirectionCount);
-                RaycastHit2D wall = Physics2D.CircleCast(position, 0.42f, direction, 3.6f, 1 << GameLayers.Environment);
+                RaycastHit2D wall = Physics2D.CircleCast(position, 0.42f, direction, 3.6f, GameLayers.Unwalkable);
                 float travel = wall.collider != null ? wall.distance : 3.6f;
                 Vector2 end = position + direction * travel;
                 float score = travel * 1.2f;
@@ -781,7 +781,7 @@ namespace CyberInvasion
             return _path.Count == 0 ? (goal - position).normalized : (_path[0] - position).normalized;
         }
 
-        /// <summary>0.75 單位格子的 A*，只避開牆與關閉的閘門。</summary>
+        /// <summary>0.75 單位格子的 A*，避開牆、破洞與關閉的閘門。</summary>
         private static class GridPath
         {
             private const float Cell = 0.75f;
@@ -791,7 +791,7 @@ namespace CyberInvasion
             public static bool IsClear(Vector2 from, Vector2 to)
             {
                 Vector2 delta = to - from;
-                return Physics2D.CircleCast(from, Radius, delta.normalized, delta.magnitude, 1 << GameLayers.Environment).collider == null;
+                return Physics2D.CircleCast(from, Radius, delta.normalized, delta.magnitude, GameLayers.Unwalkable).collider == null;
             }
 
             public static List<Vector2> Find(Vector2 from, Vector2 to)
@@ -879,7 +879,7 @@ namespace CyberInvasion
                 bool result;
                 if (!cache.TryGetValue(cell, out result))
                 {
-                    result = Physics2D.OverlapCircle((Vector2)cell * Cell, Radius, 1 << GameLayers.Environment) == null;
+                    result = Physics2D.OverlapCircle((Vector2)cell * Cell, Radius, GameLayers.Unwalkable) == null;
                     cache[cell] = result;
                 }
 

@@ -56,3 +56,7 @@ crashlytics-build.properties
 # 系統檔
 .DS_Store
 Thumbs.db
+
+# Unity 當掉時的場景備份
+/Assets/_Recovery/
+/Assets/_Recovery.meta

@@ -163,7 +163,7 @@ namespace CyberInvasion
                 foreach (float y in new[] { area.center.y + offset, area.center.y - offset })
                 {
                     if (Physics2D.BoxCast(new Vector2(area.center.x - 3.5f, y), new Vector2(0.2f, 1.2f), 0f, Vector2.right, 7f,
-                            1 << GameLayers.Environment).collider == null)
+                            GameLayers.Unwalkable).collider == null)
                     {
                         return y;
                     }

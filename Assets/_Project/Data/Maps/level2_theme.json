@@ -1,0 +1,259 @@
+{
+ "chunks": [
+  {
+   "file": "floor_0_0",
+   "x": 6.02,
+   "y": -6.02
+  },
+  {
+   "file": "floor_1_0",
+   "x": 26.02,
+   "y": -6.02
+  },
+  {
+   "file": "floor_2_0",
+   "x": 46.02,
+   "y": -6.02
+  },
+  {
+   "file": "floor_3_0",
+   "x": 66.02,
+   "y": -6.02
+  },
+  {
+   "file": "floor_4_0",
+   "x": 82.0,
+   "y": -6.02
+  },
+  {
+   "file": "floor_0_1",
+   "x": 6.02,
+   "y": -26.02
+  },
+  {
+   "file": "floor_1_1",
+   "x": 26.02,
+   "y": -26.02
+  },
+  {
+   "file": "floor_2_1",
+   "x": 46.02,
+   "y": -26.02
+  },
+  {
+   "file": "floor_3_1",
+   "x": 66.02,
+   "y": -26.02
+  },
+  {
+   "file": "floor_4_1",
+   "x": 82.0,
+   "y": -26.02
+  },
+  {
+   "file": "floor_1_2",
+   "x": 26.02,
+   "y": -43.0
+  },
+  {
+   "file": "floor_2_2",
+   "x": 46.02,
+   "y": -43.0
+  },
+  {
+   "file": "floor_3_2",
+   "x": 66.02,
+   "y": -43.0
+  },
+  {
+   "file": "floor_4_2",
+   "x": 82.0,
+   "y": -43.0
+  }
+ ],
+ "covers": [
+  {
+   "x": 2,
+   "y": 1,
+   "type": "terminal",
+   "flip": false
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "type": "firewall",
+   "flip": false
+  },
+  {
+   "x": 5,
+   "y": 6,
+   "type": "rack_broken",
+   "flip": true
+  },
+  {
+   "x": 15,
+   "y": 3,
+   "type": "rack",
+   "flip": false
+  },
+  {
+   "x": 16,
+   "y": 3,
+   "type": "crates",
+   "flip": false
+  },
+  {
+   "x": 21,
+   "y": 3,
+   "type": "tank",
+   "flip": false
+  },
+  {
+   "x": 22,
+   "y": 3,
+   "type": "rack",
+   "flip": true
+  },
+  {
+   "x": 15,
+   "y": 7,
+   "type": "terminal",
+   "flip": false
+  },
+  {
+   "x": 16,
+   "y": 7,
+   "type": "rack_broken",
+   "flip": false
+  },
+  {
+   "x": 21,
+   "y": 7,
+   "type": "rack",
+   "flip": false
+  },
+  {
+   "x": 22,
+   "y": 7,
+   "type": "crates",
+   "flip": true
+  },
+  {
+   "x": 16,
+   "y": 13,
+   "type": "rack_locked",
+   "flip": false
+  },
+  {
+   "x": 20,
+   "y": 13,
+   "type": "cube",
+   "flip": false
+  },
+  {
+   "x": 16,
+   "y": 15,
+   "type": "cube",
+   "flip": true
+  },
+  {
+   "x": 20,
+   "y": 16,
+   "type": "rack_locked",
+   "flip": true
+  },
+  {
+   "x": 28,
+   "y": 13,
+   "type": "rack",
+   "flip": false
+  },
+  {
+   "x": 33,
+   "y": 13,
+   "type": "cube",
+   "flip": false
+  },
+  {
+   "x": 38,
+   "y": 12,
+   "type": "tank",
+   "flip": false
+  },
+  {
+   "x": 31,
+   "y": 16,
+   "type": "crates",
+   "flip": false
+  },
+  {
+   "x": 28,
+   "y": 19,
+   "type": "terminal",
+   "flip": false
+  },
+  {
+   "x": 34,
+   "y": 19,
+   "type": "rack_locked",
+   "flip": false
+  },
+  {
+   "x": 38,
+   "y": 20,
+   "type": "tank",
+   "flip": true
+  },
+  {
+   "x": 30,
+   "y": 4,
+   "type": "rack_broken",
+   "flip": false
+  },
+  {
+   "x": 30,
+   "y": 7,
+   "type": "crates",
+   "flip": false
+  },
+  {
+   "x": 35,
+   "y": 4,
+   "type": "rack_broken",
+   "flip": true
+  },
+  {
+   "x": 36,
+   "y": 7,
+   "type": "tank",
+   "flip": false
+  },
+  {
+   "x": 32,
+   "y": 8,
+   "type": "rack",
+   "flip": false
+  }
+ ],
+ "pits": [],
+ "north": [
+  {
+   "left": 2,
+   "right": 22,
+   "top": -2,
+   "bottom": -16
+  },
+  {
+   "left": 24,
+   "right": 52,
+   "top": -2,
+   "bottom": -20
+  },
+  {
+   "left": 54,
+   "right": 80,
+   "top": -4,
+   "bottom": -20
+  }
+ ]
+}

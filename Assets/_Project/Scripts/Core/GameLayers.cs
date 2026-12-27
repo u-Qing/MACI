@@ -12,11 +12,13 @@ namespace CyberInvasion
         public const int Environment = 10;
         public const int Pickup = 11;
         public const int Trigger = 12;
+        /// <summary>破洞的範圍，不和任何圖層碰撞，只供找路與掉落判定查詢。</summary>
+        public const int Pit = 13;
 
         /// <summary>圖層編號與名稱，順序同編號。</summary>
-        public static readonly int[] All = { Player, Enemy, PlayerBullet, EnemyBullet, Environment, Pickup, Trigger };
+        public static readonly int[] All = { Player, Enemy, PlayerBullet, EnemyBullet, Environment, Pickup, Trigger, Pit };
 
-        public static readonly string[] Names = { "Player", "Enemy", "PlayerBullet", "EnemyBullet", "Environment", "Pickup", "Trigger" };
+        public static readonly string[] Names = { "Player", "Enemy", "PlayerBullet", "EnemyBullet", "Environment", "Pickup", "Trigger", "Pit" };
 
         /// <summary>會互相碰撞的組合；沒列出的組合一律不碰撞。</summary>
         private static readonly int[,] CollidingPairs =
@@ -46,6 +48,12 @@ namespace CyberInvasion
             }
 
             return false;
+        }
+
+        /// <summary>怪物不能走的地方：牆、掩體、閘門與破洞。</summary>
+        public static int Unwalkable
+        {
+            get { return (1 << Environment) | (1 << Pit); }
         }
 
         public static int Mask(int layer)

@@ -687,7 +687,7 @@ namespace CyberInvasion
                 foreach (float y in new[] { area.center.y + offset, area.center.y - offset })
                 {
                     var from = new Vector2(area.center.x - 4f, y);
-                    if (Physics2D.BoxCast(from, new Vector2(0.4f, 1.2f), 0f, Vector2.right, 8f, 1 << GameLayers.Environment).collider == null)
+                    if (Physics2D.BoxCast(from, new Vector2(0.4f, 1.2f), 0f, Vector2.right, 8f, GameLayers.Unwalkable).collider == null)
                     {
                         return from;
                     }
@@ -741,6 +741,7 @@ namespace CyberInvasion
 
                 // 遠程怪：子彈速度與開火間隔
                 EnemyBase shooter = Instantiate(LevelPrefab(true), left + Vector2.right * 6f, Quaternion.identity);
+                shooter.GetComponent<KeepDistanceBehaviour>().enabled = false; // 橫移到掩體後面會停火，量不到真正的間隔
                 var gun = shooter.GetComponent<RangedShootBehaviour>();
                 FieldInfo count = typeof(RangedShootBehaviour).GetField("_shots", Hidden);
                 int fired = 0;

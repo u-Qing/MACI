@@ -68,8 +68,10 @@ namespace CyberInvasion
                 return;
             }
 
-            // 被掩體擋住視線時繞到看得見玩家的位置
-            if (!EnemyAim.HasLineOfSight(from, from + toTarget))
+            // 被掩體擋住視線，或太遠而中間有破洞時，繞過去
+            float gap = toTarget.magnitude - Data.keepDistanceMax;
+            if (!EnemyAim.HasLineOfSight(from, from + toTarget) ||
+                (gap > 0f && !Footing.IsLineSafe(from, from + toTarget.normalized * gap)))
             {
                 if (_repathLeft <= 0f || (_waypoint - from).sqrMagnitude < 0.04f)
                 {
@@ -103,7 +105,7 @@ namespace CyberInvasion
 
         private static bool IsBlocked(Vector2 from, Vector2 direction)
         {
-            return Physics2D.CircleCast(from, 0.4f, direction, 0.6f, 1 << GameLayers.Environment).collider != null;
+            return Physics2D.CircleCast(from, 0.4f, direction, 0.6f, GameLayers.Unwalkable).collider != null;
         }
     }
 }

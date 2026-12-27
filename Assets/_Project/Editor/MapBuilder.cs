@@ -4,7 +4,6 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 namespace CyberInvasion.EditorTools
@@ -13,13 +12,14 @@ namespace CyberInvasion.EditorTools
     /// 依文字地圖建立關卡地圖：Data/Maps/levelN.txt，一個字 = 2×2 單位。
     /// 圖例：. 關卡外、# 牆、0–3 該區地板、a–d 該區生成點、e–h 該區守關者位置、_ 不屬於任何區的地板、X 掩體、G 閘門、P 玩家、B Boss；
     /// 岔路（RouteBuilder）：4 地板、i 生成點、R 岔路閘門、T 傳送點。
-    /// 地板與牆畫在 Tilemap（可以用 Tile Palette 微調外觀）；碰撞用合併過的 BoxCollider2D，子彈與怪物才不會卡在磁磚接縫。
+    /// 場地外觀、掩體種類與破洞在 levelN_theme.json（MapTheme）；牆的碰撞用合併過的 BoxCollider2D，子彈與怪物才不會卡在接縫。
     /// 修改文字檔後重跑選單 7，地圖會依檔案重建。
     /// </summary>
     internal static class MapBuilder
     {
         private const float Cell = 2f;
-        private const int OutsidePadding = 9; // 21:9 時畫面邊緣仍看得到背景
+        internal const float CoverLift = -0.13f; // 掩體圖中心相對格子中心
+        internal const float CoverFoot = -0.95f; // 掩體底部，和碰撞框下緣相同
         private const string MapDir = Paths.Data + "/Maps";
 
         private static readonly Color[] CameraColors =
@@ -149,9 +149,10 @@ namespace CyberInvasion.EditorTools
             player.transform.position = map.Find('P');
             bossObject.transform.position = map.Find('B');
 
-            PaintTiles(root, map, level);
+            MapThemeData theme = MapTheme.Load(level);
+            MapTheme.Build(root, level, theme, new Vector2(map.Width, map.Height) * Cell);
             BuildWalls(root, map);
-            BuildCovers(root, map, level);
+            BuildCovers(root, map, level, theme);
             List<Door> doors = BuildDoors(root, map);
             BuildSectors(root, map, data, doors, bossObject.GetComponent<BossController>(), player.transform.position);
             RouteBuilder.Build(root, map.Rows, data);
@@ -163,88 +164,6 @@ namespace CyberInvasion.EditorTools
                 cameraObject.transform.position = new Vector3(p.x, p.y, -10f);
                 cameraObject.GetComponent<Camera>().backgroundColor = CameraColors[level - 1];
             }
-        }
-
-        // ---------------- 磁磚 ----------------
-
-        private static TileBase LoadTile(int level, string name)
-        {
-            string path = MapDir + "/Tiles/L" + level + "_" + name + ".asset";
-            // 每單位 127.5 像素：磁磚略大於格子，避免縮放時出現細縫
-            Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Maps/level" + level + "/" + name + ".png", 127.5f);
-            var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
-            if (tile == null)
-            {
-                EditorKit.EnsureFolder(MapDir + "/Tiles");
-                tile = ScriptableObject.CreateInstance<Tile>();
-                AssetDatabase.CreateAsset(tile, path);
-            }
-
-            tile.sprite = sprite;
-            tile.colliderType = Tile.ColliderType.None;
-            EditorUtility.SetDirty(tile);
-            return tile;
-        }
-
-        private static Tilemap Layer(GameObject parent, string name, int order)
-        {
-            GameObject go = Level1Builder.Group(parent, name);
-            var tilemap = go.AddComponent<Tilemap>();
-            go.AddComponent<TilemapRenderer>().sortingOrder = order;
-            return tilemap;
-        }
-
-        private static void PaintTiles(GameObject root, Map map, int level)
-        {
-            GameObject gridObject = Level1Builder.Group(root, "Tiles");
-            gridObject.AddComponent<Grid>().cellSize = new Vector3(Cell, Cell, 1f);
-            Tilemap outside = Layer(gridObject, "Outside", -120);
-            Tilemap ground = Layer(gridObject, "Ground", -100);
-            Tilemap walls = Layer(gridObject, "Walls", -50);
-
-            TileBase[] floors = { LoadTile(level, "floor_0"), LoadTile(level, "floor_1"), LoadTile(level, "floor_2") };
-            TileBase door = LoadTile(level, "door");
-            TileBase wall = LoadTile(level, "wall");
-            TileBase wallFront = LoadTile(level, "wall_front");
-            TileBase empty = LoadTile(level, "void");
-
-            for (int y = -OutsidePadding; y < map.Height + OutsidePadding; y++)
-            {
-                for (int x = -OutsidePadding; x < map.Width + OutsidePadding; x++)
-                {
-                    var cell = new Vector3Int(x, -y - 1, 0);
-                    switch (map.At(x, y))
-                    {
-                        case '.':
-                            outside.SetTile(cell, empty);
-                            break;
-                        case '#':
-                            char below = map.At(x, y + 1);
-                            walls.SetTile(cell, below != '#' && below != '.' ? wallFront : wall); // 南邊是地板時看得到牆的正面
-                            break;
-                        case 'G':
-                        case 'R':
-                            ground.SetTile(cell, door);
-                            break;
-                        default:
-                            ground.SetTile(cell, floors[FloorVariant(x, y, level)]);
-                            break;
-                    }
-                }
-            }
-        }
-
-        /// <summary>地板花樣：固定由座標決定，重建後長得一樣。高架橋每 4 列畫一條車道線。</summary>
-        internal static int FloorVariant(int x, int y, int level)
-        {
-            int roll = ((x * 73856093) ^ (y * 19349663)) & 0x7fffffff;
-            roll %= 100;
-            if (level == 1)
-            {
-                return y % 4 == 2 ? 1 : (roll < 6 ? 2 : 0);
-            }
-
-            return roll < 9 ? 1 : (roll < 17 ? 2 : 0);
         }
 
         // ---------------- 碰撞 ----------------
@@ -304,10 +223,9 @@ namespace CyberInvasion.EditorTools
             return true;
         }
 
-        private static void BuildCovers(GameObject root, Map map, int level)
+        private static void BuildCovers(GameObject root, Map map, int level, MapThemeData theme)
         {
             GameObject group = Level1Builder.Group(root, "Covers");
-            Sprite sprite = ArtInstaller.Import(Paths.Art + "/Game/Maps/level" + level + "/cover.png", 128f);
             for (int y = 0; y < map.Height; y++)
             {
                 for (int x = 0; x < map.Width; x++)
@@ -323,10 +241,16 @@ namespace CyberInvasion.EditorTools
                     box.size = new Vector2(1.8f, 1.6f);
                     box.offset = new Vector2(0f, -0.15f);
 
-                    // 圖高 2.5 單位，底部對齊格子，上半部會遮住站在後面的角色
-                    GameObject visual = EditorKit.Child(cover, "Visual", new Vector2(0f, 0.25f), Vector2.one);
-                    EditorKit.AddSprite(visual, sprite, Color.white, 5);
-                    EditorKit.SetFloat(visual.AddComponent<YSort>(), "footOffset", -1.2f);
+                    MapThemeData.Cover kind = theme.CoverAt(x, y);
+                    if (kind == null)
+                    {
+                        throw new InvalidDataException("levelN_theme.json 沒有第 " + x + " 欄第 " + y + " 列的掩體種類");
+                    }
+
+                    // 圖高 2 單位，底部對齊格子，上半部會遮住站在後面的角色
+                    GameObject visual = EditorKit.Child(cover, "Visual", new Vector2(0f, CoverLift), Vector2.one);
+                    EditorKit.AddSprite(visual, MapTheme.CoverSprite(level, kind.type), Color.white, 5).flipX = kind.flip;
+                    EditorKit.SetFloat(visual.AddComponent<YSort>(), "footOffset", CoverFoot - CoverLift);
                 }
             }
         }

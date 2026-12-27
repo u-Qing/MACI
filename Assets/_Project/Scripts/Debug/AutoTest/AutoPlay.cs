@@ -245,6 +245,9 @@ namespace CyberInvasion
                 case "Fx":
                     FxProbe.Run();
                     break;
+                case "Map":
+                    MapProbe.Run();
+                    break;
                 case "Mix":
                     AmbienceProbe.Run();
                     break;

@@ -147,6 +147,14 @@ namespace CyberInvasion.EditorTools
             return new SerializedObject(assets[0]);
         }
 
+        /// <summary>只更新圖層與碰撞規則（新增圖層之後），不動其他設定。</summary>
+        internal static void EnsurePhysics(StringBuilder report)
+        {
+            EnsureLayers(report);
+            ApplyCollisionMatrix(report);
+            AssetDatabase.SaveAssets();
+        }
+
         private static void EnsureLayers(StringBuilder report)
         {
             SerializedObject tagManager = TagManager();
@@ -185,7 +193,7 @@ namespace CyberInvasion.EditorTools
             }
 
             tagManager.ApplyModifiedPropertiesWithoutUndo();
-            report.AppendLine("✔ 圖層 Player(6)、Enemy(7)、PlayerBullet(8)、EnemyBullet(9)、Environment(10)、Pickup(11)、Trigger(12)");
+            report.AppendLine("✔ 圖層 Player(6)、Enemy(7)、PlayerBullet(8)、EnemyBullet(9)、Environment(10)、Pickup(11)、Trigger(12)、Pit(13)");
         }
 
         private static void ApplyCollisionMatrix(StringBuilder report)
