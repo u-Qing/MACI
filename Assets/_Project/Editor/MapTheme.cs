@@ -59,6 +59,7 @@ namespace CyberInvasion.EditorTools
             ImportCity(city);
             GameObject background = Level1Builder.Group(root, "City");
             background.AddComponent<ParallaxCity>().Configure(city, new Rect(0f, -size.y, size.x, size.y));
+            Level1Builder.Group(root, "Lights").AddComponent<MapLights>().Configure(level);
         }
 
         private static void BuildPits(GameObject root, MapThemeData theme)

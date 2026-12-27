@@ -136,6 +136,35 @@ namespace CyberInvasion.Tests
         }
 
         [Test]
+        public void Lights_CoverEveryZone()
+        {
+            string[] needed = { "chev,cable", "net,belt,hub,lock,vault,chain,timer,reel", "fans,lift,rotor,finger,vote,gear,ladder,pulley", "orbit,key,wave,eye,sing,ring,portal,crack,arch", "rings,mem,tree,root,beam,term" };
+            for (int level = 1; level <= 5; level++)
+            {
+                MapLightData data = MapLightData.Parse(File.ReadAllText("Assets/_Project/Resources/City" + level + "/lights.json"));
+                Assert.GreaterOrEqual(data.zones.Length, 4);
+                foreach (MapLightData.Zone zone in data.zones)
+                {
+                    Assert.Greater(zone.right, zone.left);
+                    Assert.Greater(zone.bottom, zone.top);
+                    Assert.AreEqual(1f, zone.tint.a, 0.001f);
+                }
+
+                foreach (string name in needed[level - 1].Split(','))
+                {
+                    float[][] shapes = data.All(name);
+                    Assert.Greater(shapes.Length, 0, "關卡 " + level + " " + name);
+                    foreach (float[] shape in shapes)
+                    {
+                        Assert.GreaterOrEqual(shape.Length, 2, name);
+                    }
+                }
+            }
+
+            Assert.IsNotNull(Resources.Load<Shader>("Shaders/MapGlow"));
+        }
+
+        [Test]
         public void PitLayer_TouchesNothing()
         {
             foreach (int layer in GameLayers.All)

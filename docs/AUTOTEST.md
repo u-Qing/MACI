@@ -28,7 +28,7 @@ STD 的案例大多可以由 Unity 編輯器裡的工具重跑，結果寫在 Co
 | 主題地圖量測 | TC-MAP-01–09（五關背景與場地、破洞掉落、怪物繞過斷橋） | `[Map]` |
 | 介面截圖 | TC-UI-01（目前的 Game 視窗解析度） | `[UI]`，圖片在 `Logs/ui/` |
 
-單元測試：Window → General → Test Runner → EditMode → Run All（281 個）。
+單元測試：Window → General → Test Runner → EditMode → Run All（282 個）。
 
 ## 自動測試版（TC-PERF、TC-STB、建置版回歸）
 

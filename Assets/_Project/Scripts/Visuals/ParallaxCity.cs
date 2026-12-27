@@ -49,6 +49,7 @@ namespace CyberInvasion
         private Mesh[] _meshes = new Mesh[0];
         private Material[] _materials = new Material[0];
         private Camera _camera;
+        private CityTraffic _traffic;
 
         /// <summary>已經載入圖片的層數。</summary>
         public int LoadedLayers { get; private set; }
@@ -81,6 +82,10 @@ namespace CyberInvasion
             for (int i = 0; i < _layers.Length; i++)
             {
                 Create(i, shader);
+                if (_traffic == null && _layers[i].file.EndsWith("_main.png"))
+                {
+                    _traffic = CityTraffic.Create(transform, folder[folder.Length - 1] - '0', FirstOrder + i * 2 + 1);
+                }
             }
         }
 
@@ -107,7 +112,7 @@ namespace CyberInvasion
             var view = child.AddComponent<MeshRenderer>();
             _materials[index] = new Material(shader) { mainTexture = texture };
             view.sharedMaterial = _materials[index];
-            view.sortingOrder = FirstOrder + index;
+            view.sortingOrder = FirstOrder + index * 2; // 中間留給飛行車
             _meshes[index] = mesh;
             LoadedLayers++;
         }
@@ -144,6 +149,11 @@ namespace CyberInvasion
                 _corners[3] = Place(layer, layer.x, layer.y + layer.h, dx, dy, unit, height);
                 _meshes[i].SetVertices(_corners);
             }
+
+            if (_traffic != null)
+            {
+                _traffic.Draw(Time.time, new Vector2(dx, dy), unit, height, Focal, CenterY);
+            }
         }
 
         private static Vector3 Place(Layer layer, float x, float y, float dx, float dy, float unit, float height)
@@ -167,6 +177,11 @@ namespace CyberInvasion
 
         private void OnDestroy()
         {
+            if (_traffic != null)
+            {
+                _traffic.Destroy();
+            }
+
             foreach (Mesh mesh in _meshes)
             {
                 if (mesh != null)

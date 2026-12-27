@@ -27,14 +27,59 @@ namespace CyberInvasion
             Launch<MapProbe>();
         }
 
+#if UNITY_EDITOR
+        [UnityEditor.MenuItem("CyberInvasion/工具/主題地圖截圖（Play 中執行）")]
+#endif
+        public static void RunShots()
+        {
+            _shotsOnly = true;
+            Launch<MapProbe>();
+        }
+
+        private static bool _shotsOnly;
+
+        /// <summary>每一區拍兩張，間隔 0.7 秒，用來看動態光效；圖在 Logs/lights。</summary>
+        private IEnumerator Shots()
+        {
+            System.IO.Directory.CreateDirectory("Logs/lights");
+            for (int level = 1; level <= 5; level++)
+            {
+                yield return Go("Level" + level);
+                Player.Invulnerable = true;
+                var lights = FindAnyObjectByType<MapLights>();
+                // 最後一張是北側：看得到城市、飛行車、倒數螢幕與終端機
+                var north = new[] { new Vector2(44f, -3.4f), new Vector2(76f, -23.6f), new Vector2(20f, -3.4f), new Vector2(19f, -3.4f), new Vector2(46f, -7.4f) };
+                for (int zone = 0; zone <= lights.ZoneCount; zone++)
+                {
+                    Player.Teleport(zone < lights.ZoneCount ? lights.ZoneCenter(zone) : north[level - 1]);
+                    yield return new WaitForSecondsRealtime(1.6f);
+                    for (int i = 0; i < 2; i++)
+                    {
+                        ScreenCapture.CaptureScreenshot("Logs/lights/L" + level + "_" + zone + "_" + i + ".png");
+                        yield return new WaitForSecondsRealtime(0.7f);
+                    }
+                }
+            }
+        }
+
         protected override IEnumerator Steps()
         {
+            if (_shotsOnly)
+            {
+                _shotsOnly = false;
+                yield return Shots();
+                yield break;
+            }
+
             for (int level = 5; level >= 1; level--)
             {
                 yield return Go("Level" + level);
                 ParallaxCity city = FindAnyObjectByType<ParallaxCity>();
                 Check("背景 " + level, city == null ? "沒有城市背景" : "城市 " + city.LoadedLayers + "／" + city.LayerCount + " 層",
                     city != null && city.LayerCount > 40 && city.LoadedLayers == city.LayerCount);
+                var lights = FindAnyObjectByType<MapLights>();
+                Check("光效 " + level, lights == null ? "沒有動態光效" : lights.ZoneCount + " 區，畫面中 " + lights.Vertices + " 個頂點",
+                    lights != null && lights.enabled && lights.ZoneCount > 3 && lights.Vertices > 0);
                 int missing = 0;
                 int parts = 0;
                 foreach (SpriteRenderer part in GameObject.Find("Level" + level + "_Map/Floor").GetComponentsInChildren<SpriteRenderer>())
@@ -126,6 +171,12 @@ namespace CyberInvasion
             yield return new WaitForSeconds(1f);
             Player.Invulnerable = true;
             Player.Teleport(new Vector2(53.5f, -4f));
+            foreach (EnemyBase enemy in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                enemy.Kill(); // 這一區的怪會擋到子彈
+            }
+
+            yield return new WaitForSeconds(0.3f);
 
             var bullet = (Projectile)typeof(PlayerController).GetField("bulletPrefab", Hidden).GetValue(Player);
             Projectile shot = Instantiate(bullet);
